@@ -5,7 +5,7 @@ import { Icon } from '@/components/Icon';
 import { useStore } from '@/components/StoreProvider';
 import { Code, DesignNotes, ScreenHead, Strip, SyncChip } from '@/components/ui';
 import { useLang } from '@/lib/i18n';
-import { EVENT_TYPES, formatSigned } from '@/lib/replay';
+import { EVENT_TYPES, formatLedgerTime, formatSigned } from '@/lib/replay';
 import type { EventType, SyncState } from '@/lib/types';
 
 type Filter = 'all' | EventType;
@@ -62,7 +62,7 @@ export default function LedgerPage() {
     const nameById = new Map(items.map((item) => [item.id, item.nameFr]));
     return events.map((e) => ({
       id: e.id,
-      time: e.occurredAt.slice(11, 16),
+      time: formatLedgerTime(e.occurredAt),
       item: nameById.get(e.itemId) ?? e.itemId,
       type: e.type,
       qtySigned: e.qtySigned,

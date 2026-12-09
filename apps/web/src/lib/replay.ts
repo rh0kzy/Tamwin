@@ -55,6 +55,22 @@ export function replay(events: StockEvent[]): ReplayResult {
   };
 }
 
+/**
+ * Format an ISO timestamp as local HH:MM for the ledger table.
+ * Appended rows carry UTC (`Z`) stamps while seeded rows carry
+ * `+01:00` — formatting the instant (not slicing the string) makes
+ * both display the same wall-clock time on the clerk's device.
+ */
+export function formatLedgerTime(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return iso.slice(11, 16);
+  return new Intl.DateTimeFormat('fr-FR', {
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(date);
+}
+
 /** Format a signed quantity the way the mockup does: +120 / −45. */
 export function formatSigned(qty: number): string {
   if (qty > 0) return `+${qty}`;
