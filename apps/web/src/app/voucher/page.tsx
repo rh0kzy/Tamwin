@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Icon } from '@/components/Icon';
 import { useStore } from '@/components/StoreProvider';
 import { Code, DesignNotes, ScreenHead, Strip } from '@/components/ui';
 import { useLang } from '@/lib/i18n';
@@ -470,6 +471,7 @@ export default function VoucherPage() {
             className="btn primary"
             onClick={() => void parseManualEntry(manualText).then(handleScanResult)}
           >
+            <Icon id="icon-scan" variant="stroke" size="sm" />
             {t('qr.manualBtn')}
           </button>
           {cameraOn ? (
@@ -478,6 +480,7 @@ export default function VoucherPage() {
             </button>
           ) : (
             <button type="button" className="btn ghost" onClick={() => void startCamera()}>
+              <Icon id="icon-scan" variant="stroke" size="sm" />
               {t('vou.btnScan')}
             </button>
           )}
@@ -503,6 +506,7 @@ export default function VoucherPage() {
             </p>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
               <button type="button" className="btn primary" disabled={submitting} onClick={() => void confirmScan()}>
+                <Icon id="icon-check" variant="stroke" size="sm" />
                 {t('qr.confirmBtn')}
               </button>
               <button

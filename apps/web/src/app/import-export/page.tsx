@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useRef, useState } from 'react';
+import { Icon } from '@/components/Icon';
 import SyncPanel from '@/components/SyncPanel';
 import { useStore } from '@/components/StoreProvider';
 import { Code, ScreenHead, Strip } from '@/components/ui';
@@ -262,6 +263,7 @@ export default function ImportExportPage() {
                 onChange={(e) => void readFile(e.target.files?.[0], setItemsText)}
               />
               <button type="button" className="btn sm" onClick={validateItems}>
+                <Icon id="icon-check" variant="stroke" size="sm" />
                 {t('csv.validate')}
               </button>
               <button
@@ -272,6 +274,7 @@ export default function ImportExportPage() {
                 }
                 onClick={() => void importItems()}
               >
+                <Icon id="icon-import" variant="stroke" size="sm" />
                 {t('csv.importItems')}
               </button>
               {itemsPlan ? (
@@ -328,6 +331,7 @@ export default function ImportExportPage() {
                 onChange={(e) => void readFile(e.target.files?.[0], setEventsText)}
               />
               <button type="button" className="btn sm" onClick={validateEvents}>
+                <Icon id="icon-check" variant="stroke" size="sm" />
                 {t('csv.validate')}
               </button>
               <button
@@ -341,6 +345,7 @@ export default function ImportExportPage() {
                 }
                 onClick={() => void importEvents()}
               >
+                <Icon id="icon-import" variant="stroke" size="sm" />
                 {t('csv.importEvents')}
               </button>
               {eventsPlan ? (
@@ -369,6 +374,7 @@ export default function ImportExportPage() {
                   )
                 }
               >
+                <Icon id="icon-export" variant="stroke" size="sm" />
                 {t('csv.exportEvents')}
               </button>
               <button
@@ -382,6 +388,7 @@ export default function ImportExportPage() {
                   )
                 }
               >
+                <Icon id="icon-export" variant="stroke" size="sm" />
                 {t('csv.exportItems')}
               </button>
               <button
@@ -397,6 +404,7 @@ export default function ImportExportPage() {
                   );
                 }}
               >
+                <Icon id="icon-export" variant="stroke" size="sm" />
                 {t('csv.exportBackup')}
               </button>
               <button
@@ -404,6 +412,7 @@ export default function ImportExportPage() {
                 className="btn primary sm"
                 onClick={() => void verifyRoundTrip()}
               >
+                <Icon id="icon-check" variant="stroke" size="sm" />
                 {t('csv.verifyBackup')}
               </button>
             </div>

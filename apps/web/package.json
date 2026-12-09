@@ -18,7 +18,9 @@
     "test:csv": "node --test src/lib/csv/csv.test.mjs",
     "test:qr": "node --test src/lib/qr/qr.test.mjs",
     "test:sync": "node --test src/lib/sync/sync.test.mjs",
-    "test:planner-derive": "node --test src/lib/planner/derive.test.mjs"
+    "test:planner-derive": "node --test src/lib/planner/derive.test.mjs",
+    "test:i18njsx": "node --test scripts/check-i18n-jsx.test.mjs",
+    "test:arabic": "node --test src/lib/searchArabic.test.mjs"
   },
   "dependencies": {
     "next": "16.5.1",

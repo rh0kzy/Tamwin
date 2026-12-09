@@ -20,6 +20,9 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm run typecheck
+      - run: npm run test:i18njsx
+      - run: npm run test:arabic
+      - run: node scripts/check-i18n-jsx.mjs
       - run: npm run test:replay
       - run: npm run test:i18n
       - run: npm run test:store

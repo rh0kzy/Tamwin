@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { useConflict } from '@/components/ConflictModal';
+import { Icon } from '@/components/Icon';
 import { useStore } from '@/components/StoreProvider';
 import { Code, DesignNotes, ScreenHead, Strip } from '@/components/ui';
 import { CORRIDOR, PLANNER_DEMO_PLAN, PLANNER_MATRIX, PLANNER_SCENARIO, TRUCKS } from '@/lib/fixtures';
@@ -253,6 +254,7 @@ export default function RequestsPage() {
                     </td>
                     <td>
                       <button type="button" className="btn sm" onClick={openConflict}>
+                        <Icon id="icon-route" variant="stroke" size="sm" />
                         {t('req.plan')}
                       </button>
                     </td>
@@ -386,9 +388,11 @@ export default function RequestsPage() {
         <p style={{ fontSize: 13 }}>{t('plan.hint')}</p>
         <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
           <button type="button" className="btn primary" disabled={planBusy || !ready} onClick={() => void runLivePlan()}>
+            <Icon id="icon-route" variant="stroke" size="sm" />
             {t('plan.liveBtn')}
           </button>
           <button type="button" className="btn" disabled={planBusy} onClick={() => void runDemoPlan()}>
+            <Icon id="icon-route" variant="stroke" size="sm" />
             {t('plan.demoBtn')}
           </button>
         </div>
