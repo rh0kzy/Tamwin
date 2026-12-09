@@ -1,0 +1,5 @@
+# Tamwin planner core — pinned to the spike-proven build. Python 3.11
+# required: OR-Tools 9.15 has no wheel for Python 3.15+ (see spike README).
+# Integration step (not done by this module): merge into server/requirements.txt
+# and pin the hub image to Python 3.11.
+ortools==9.15.6755
