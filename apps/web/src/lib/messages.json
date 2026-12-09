@@ -1186,5 +1186,25 @@
   "plan.errGeneric": {
     "fr": "Échec de la planification.",
     "ar": "فشل التخطيط."
+  },
+  "store.err.qty": {
+    "fr": "Saisissez une quantité entière valide (positive, ou signée pour un ajustement).",
+    "ar": "أدخل كمية صحيحة صالحة (موجبة، أو موقّعة للتسوية)."
+  },
+  "store.err.actor": {
+    "fr": "Saisissez le nom de l'agent.",
+    "ar": "أدخل اسم العامل."
+  },
+  "store.err.ref": {
+    "fr": "Saisissez la référence du document.",
+    "ar": "أدخل مرجع المستند."
+  },
+  "store.err.item": {
+    "fr": "Choisissez un article du registre.",
+    "ar": "اختر صنفاً من السجل."
+  },
+  "form.errorSummaryTitle": {
+    "fr": "Vérifiez les champs suivants",
+    "ar": "تحقق من الحقول التالية"
   }
 }

@@ -41,6 +41,8 @@ export default function VoucherPage() {
     error: string;
   } | null>(null);
   const [manualText, setManualText] = useState('');
+  const [manualError, setManualError] = useState('');
+  const manualRef = useRef<HTMLTextAreaElement | null>(null);
   const [scanMsg, setScanMsg] = useState('');
   const [pending, setPending] = useState<QrPayloadV1 | null>(null);
   const [scanActor, setScanActor] = useState('S. Belkadi');
@@ -157,6 +159,7 @@ export default function VoucherPage() {
     }
     const payload = result.payload;
     setManualText('');
+    setManualError('');
     if (payload.type === 'transfer') {
       setPending(null);
       setScanMsg(t('qr.transferUnsupported'));
@@ -407,20 +410,18 @@ export default function VoucherPage() {
               <div className="qrblock">
                 {qrUrl ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={qrUrl} alt={t('vou.qr')} width={140} height={140} />
+                  <img src={qrUrl} alt={t('vou.qr')} width={120} height={120} />
                 ) : (
                   <span>{qrError || t('vou.qr')}</span>
                 )}
                 <span>{t('vou.qr')}</span>
-                {payloadText ? (
-                  <span style={{ fontSize: 11 }}>
-                    {t('vou.qrPayload')}:{' '}
-                    <code dir="ltr" style={{ wordBreak: 'break-all' }}>
-                      {payloadText}
-                    </code>
-                  </span>
-                ) : null}
               </div>
+              {payloadText ? (
+                <p className="qrpayload">
+                  {t('vou.qrPayload')}:{' '}
+                  <code dir="ltr">{payloadText}</code>
+                </p>
+              ) : null}
             </div>
             <div className="vfoot">
               <span>{t('vou.note')}</span>
@@ -450,13 +451,25 @@ export default function VoucherPage() {
         <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontWeight: 700, fontSize: 13, maxWidth: 520 }}>
           {t('qr.manualLabel')}
           <textarea
+            ref={manualRef}
+            id="qr-manual"
             value={manualText}
-            onChange={(e) => setManualText(e.target.value)}
+            onChange={(e) => {
+              setManualText(e.target.value);
+              if (manualError) setManualError('');
+            }}
             rows={3}
             dir="ltr"
+            aria-invalid={manualError ? true : undefined}
+            aria-describedby={manualError ? 'qr-manual-error' : undefined}
             style={{ minHeight: 64, padding: '9px 10px', border: '1px solid var(--line)', borderRadius: 8, background: 'var(--surface)', color: 'var(--ink)', font: 'inherit', fontSize: 12 }}
           />
         </label>
+        {manualError ? (
+          <p id="qr-manual-error" className="field-error" role="alert">
+            {manualError}
+          </p>
+        ) : null}
         <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontWeight: 700, fontSize: 13, maxWidth: 320, marginTop: 10 }}>
           {t('qr.actor')}
           <input
@@ -469,7 +482,18 @@ export default function VoucherPage() {
           <button
             type="button"
             className="btn primary"
-            onClick={() => void parseManualEntry(manualText).then(handleScanResult)}
+            onClick={() => {
+              void parseManualEntry(manualText).then((result) => {
+                if (!result.ok) {
+                  setManualError(errFor(result.error.code));
+                  setScanMsg('');
+                  manualRef.current?.focus();
+                  return;
+                }
+                setManualError('');
+                handleScanResult(result);
+              });
+            }}
           >
             <Icon id="icon-scan" variant="stroke" size="sm" />
             {t('qr.manualBtn')}

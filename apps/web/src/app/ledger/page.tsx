@@ -62,8 +62,18 @@ export default function LedgerPage() {
   const [actor, setActor] = useState('S. Belkadi');
   const [refDoc, setRefDoc] = useState('');
   const [note, setNote] = useState('');
-  const [formError, setFormError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Partial<Record<string, string>>>({});
+  const [formSummaryError, setFormSummaryError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const clearField = (key: string): void => {
+    setFieldErrors((prev) => {
+      if (!prev[key]) return prev;
+      const next = { ...prev };
+      delete next[key];
+      return next;
+    });
+    setFormSummaryError('');
+  };
 
   const effectiveItemId =
     itemId && items.some((item) => item.id === itemId) ? itemId : (items[0]?.id ?? '');
@@ -128,14 +138,28 @@ export default function LedgerPage() {
 
   const filters: Filter[] = ['all', ...ALL_EVENT_TYPES];
 
-  const errorFor = (code: AppendValidationCode): string =>
-    code === 'insufficient'
-      ? t('store.insufficient')
-      : code === 'reason'
-        ? t('store.reasonRequired')
-        : code === 'dest'
-          ? t('store.destRequired')
-          : t('store.formError');
+  const errorFor = (
+    code: AppendValidationCode,
+  ): { field: string | null; msg: string } => {
+    switch (code) {
+      case 'insufficient':
+        return { field: 'qty', msg: t('store.insufficient') };
+      case 'reason':
+        return { field: 'note', msg: t('store.reasonRequired') };
+      case 'dest':
+        return { field: 'dest', msg: t('store.destRequired') };
+      case 'qty':
+        return { field: 'qty', msg: t('store.err.qty') };
+      case 'actor':
+        return { field: 'actor', msg: t('store.err.actor') };
+      case 'ref':
+        return { field: 'ref', msg: t('store.err.ref') };
+      case 'item':
+        return { field: 'item', msg: t('store.err.item') };
+      default:
+        return { field: null, msg: t('store.formError') };
+    }
+  };
 
   async function onSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
@@ -174,11 +198,22 @@ export default function LedgerPage() {
       destDepotExists: Boolean(effectiveDestDepotId),
     });
     if (!validation.ok || !depotId) {
-      setFormError(validation.ok ? t('store.formError') : errorFor(validation.code));
+      const mapped = validation.ok
+        ? { field: null, msg: t('store.formError') }
+        : errorFor(validation.code);
+      if (mapped.field) {
+        setFieldErrors({ [mapped.field]: mapped.msg });
+        setFormSummaryError('');
+        document.getElementById(`led-${mapped.field}`)?.focus();
+      } else {
+        setFieldErrors({});
+        setFormSummaryError(mapped.msg);
+      }
       return;
     }
     setSubmitting(true);
-    setFormError('');
+    setFieldErrors({});
+    setFormSummaryError('');
     try {
       await appendEvent({
         depotId,
@@ -194,7 +229,8 @@ export default function LedgerPage() {
       setRefDoc('');
       setNote('');
     } catch {
-      setFormError(t('store.formError'));
+      setFieldErrors({});
+      setFormSummaryError(t('store.formError'));
     } finally {
       setSubmitting(false);
     }
@@ -221,10 +257,24 @@ export default function LedgerPage() {
             <div className="sec-head">
               <h2>{t('ledger.appendTitle')}</h2>
             </div>
+            {Object.keys(fieldErrors).length > 0 || formSummaryError ? (
+              <div className="error-summary" role="alert" tabIndex={-1} id="led-error-summary">
+                <p>{t('form.errorSummaryTitle')}</p>
+                <ul>
+                  {Object.entries(fieldErrors).map(([field, msg]) => (
+                    <li key={field}>
+                      <a href={`#led-${field}`}>{msg}</a>
+                    </li>
+                  ))}
+                  {formSummaryError ? <li>{formSummaryError}</li> : null}
+                </ul>
+              </div>
+            ) : null}
             <form onSubmit={onSubmit} style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'end' }}>
               <label style={labelStyle}>
                 {t('form.type')}
                 <select
+                  id="led-type"
                   style={controlStyle}
                   value={formType}
                   onChange={(e) => setFormType(e.target.value as EventType)}
@@ -238,22 +288,41 @@ export default function LedgerPage() {
               </label>
               <label style={labelStyle}>
                 {t('form.item')}
-                <select style={controlStyle} value={effectiveItemId} onChange={(e) => setItemId(e.target.value)}>
+                <select
+                  id="led-item"
+                  style={controlStyle}
+                  value={effectiveItemId}
+                  onChange={(e) => {
+                    setItemId(e.target.value);
+                    clearField('item');
+                  }}
+                  aria-invalid={fieldErrors.item ? true : undefined}
+                  aria-describedby={fieldErrors.item ? 'led-item-error' : undefined}
+                >
                   {sortedItems.map((item) => (
                     <option key={item.id} value={item.id}>
                       <bdi dir="auto">{langName(item)}</bdi>
                     </option>
                   ))}
                 </select>
+                {fieldErrors.item ? (
+                  <span id="led-item-error" className="field-error">{fieldErrors.item}</span>
+                ) : null}
               </label>
               {formType === 'transfer' ? (
                 <label style={labelStyle}>
                   {t('form.destDepot')}
                   <select
+                    id="led-dest"
                     style={controlStyle}
                     value={destDepotId}
-                    onChange={(e) => setDestDepotId(e.target.value)}
+                    onChange={(e) => {
+                      setDestDepotId(e.target.value);
+                      clearField('dest');
+                    }}
                     required
+                    aria-invalid={fieldErrors.dest ? true : undefined}
+                    aria-describedby={fieldErrors.dest ? 'led-dest-error' : undefined}
                   >
                     <option value="">{t('form.destDepot')}</option>
                     {depots
@@ -264,41 +333,90 @@ export default function LedgerPage() {
                         </option>
                       ))}
                   </select>
+                  {fieldErrors.dest ? (
+                    <span id="led-dest-error" className="field-error">{fieldErrors.dest}</span>
+                  ) : null}
                 </label>
               ) : null}
               <label style={labelStyle}>
                 {formType === 'adjust' ? t('form.qtySigned') : t('form.qty')}
                 <input
+                  id="led-qty"
                   style={controlStyle}
                   type="number"
                   min={formType === 'adjust' ? undefined : '1'}
                   step="1"
                   inputMode="numeric"
                   value={qty}
-                  onChange={(e) => setQty(e.target.value)}
+                  onChange={(e) => {
+                    setQty(e.target.value);
+                    clearField('qty');
+                  }}
+                  aria-invalid={fieldErrors.qty ? true : undefined}
+                  aria-describedby={fieldErrors.qty ? 'led-qty-error' : undefined}
                 />
+                {fieldErrors.qty ? (
+                  <span id="led-qty-error" className="field-error">{fieldErrors.qty}</span>
+                ) : null}
               </label>
               <label style={labelStyle}>
                 {t('form.actor')}
-                <input style={controlStyle} type="text" value={actor} onChange={(e) => setActor(e.target.value)} />
+                <input
+                  id="led-actor"
+                  style={controlStyle}
+                  type="text"
+                  value={actor}
+                  onChange={(e) => {
+                    setActor(e.target.value);
+                    clearField('actor');
+                  }}
+                  aria-invalid={fieldErrors.actor ? true : undefined}
+                  aria-describedby={fieldErrors.actor ? 'led-actor-error' : undefined}
+                />
+                {fieldErrors.actor ? (
+                  <span id="led-actor-error" className="field-error">{fieldErrors.actor}</span>
+                ) : null}
               </label>
               <label style={labelStyle}>
                 {t('form.ref')}
-                <input style={controlStyle} type="text" value={refDoc} onChange={(e) => setRefDoc(e.target.value)} />
+                <input
+                  id="led-ref"
+                  style={controlStyle}
+                  type="text"
+                  value={refDoc}
+                  onChange={(e) => {
+                    setRefDoc(e.target.value);
+                    clearField('ref');
+                  }}
+                  aria-invalid={fieldErrors.ref ? true : undefined}
+                  aria-describedby={fieldErrors.ref ? 'led-ref-error' : undefined}
+                />
+                {fieldErrors.ref ? (
+                  <span id="led-ref-error" className="field-error">{fieldErrors.ref}</span>
+                ) : null}
               </label>
               <label style={labelStyle}>
                 {t('form.note')}
-                <input style={controlStyle} type="text" value={note} onChange={(e) => setNote(e.target.value)} />
+                <input
+                  id="led-note"
+                  style={controlStyle}
+                  type="text"
+                  value={note}
+                  onChange={(e) => {
+                    setNote(e.target.value);
+                    clearField('note');
+                  }}
+                  aria-invalid={fieldErrors.note ? true : undefined}
+                  aria-describedby={fieldErrors.note ? 'led-note-error' : undefined}
+                />
+                {fieldErrors.note ? (
+                  <span id="led-note-error" className="field-error">{fieldErrors.note}</span>
+                ) : null}
               </label>
               <button type="submit" className="btn primary" disabled={submitting}>
                 {t('form.submit')}
               </button>
             </form>
-            {formError ? (
-              <p role="alert" style={{ marginTop: 10 }}>
-                {formError}
-              </p>
-            ) : null}
           </div>
 
           <div className="inputwrap" style={{ maxWidth: 340 }}>

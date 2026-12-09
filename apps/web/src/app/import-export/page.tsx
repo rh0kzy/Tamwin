@@ -1,6 +1,6 @@
 'use client';
 
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '@/components/Icon';
 import SyncPanel from '@/components/SyncPanel';
 import { useStore } from '@/components/StoreProvider';
@@ -82,6 +82,14 @@ export default function ImportExportPage() {
   const [busy, setBusy] = useState(false);
   const itemsFileRef = useRef<HTMLInputElement | null>(null);
   const eventsFileRef = useRef<HTMLInputElement | null>(null);
+  useEffect(() => {
+    if (itemsPlan && itemsPlan.errors.length > 0)
+      document.getElementById('csv-items-error-summary')?.focus();
+  }, [itemsPlan]);
+  useEffect(() => {
+    if (eventsPlan && eventsPlan.errors.length > 0)
+      document.getElementById('csv-events-error-summary')?.focus();
+  }, [eventsPlan]);
 
   const effectiveTargetDepotId =
     targetDepotId && depots.some((d) => d.id === targetDepotId)
@@ -176,9 +184,9 @@ export default function ImportExportPage() {
     );
   };
 
-  const errorTable = (errors: CsvRowError[]) =>
+  const errorTable = (errors: CsvRowError[], summaryId: string) =>
     errors.length === 0 ? null : (
-      <div role="alert" style={{ marginTop: 10 }}>
+      <div role="alert" className="error-summary" id={summaryId} tabIndex={-1}>
         <p style={{ fontWeight: 800 }}>{t('csv.errorsTitle')}</p>
         <div className="tablewrap">
           <table>
@@ -236,10 +244,15 @@ export default function ImportExportPage() {
             </div>
             <p style={{ fontSize: 13 }}>{t('csv.itemsHint')}</p>
             <textarea
+              id="csv-items-text"
               value={itemsText}
               onChange={(e) => setItemsText(e.target.value)}
               placeholder={t('csv.pastePlaceholder')}
               aria-label={t('csv.itemsTitle')}
+              aria-invalid={itemsPlan && itemsPlan.errors.length > 0 ? true : undefined}
+              aria-describedby={
+                itemsPlan && itemsPlan.errors.length > 0 ? 'csv-items-error-summary' : undefined
+              }
               rows={6}
               style={{ ...controlStyle, width: '100%', fontFamily: 'monospace' }}
               dir="ltr"
@@ -281,7 +294,7 @@ export default function ImportExportPage() {
                 </span>
               ) : null}
             </div>
-            {itemsPlan ? errorTable(itemsPlan.errors) : null}
+            {itemsPlan ? errorTable(itemsPlan.errors, 'csv-items-error-summary') : null}
           </div>
 
           <div className="section">
@@ -304,10 +317,15 @@ export default function ImportExportPage() {
               </select>
             </label>
             <textarea
+              id="csv-events-text"
               value={eventsText}
               onChange={(e) => setEventsText(e.target.value)}
               placeholder={t('csv.pastePlaceholder')}
               aria-label={t('csv.eventsTitle')}
+              aria-invalid={eventsPlan && eventsPlan.errors.length > 0 ? true : undefined}
+              aria-describedby={
+                eventsPlan && eventsPlan.errors.length > 0 ? 'csv-events-error-summary' : undefined
+              }
               rows={6}
               style={{ ...controlStyle, width: '100%', fontFamily: 'monospace' }}
               dir="ltr"
@@ -352,7 +370,7 @@ export default function ImportExportPage() {
                 </span>
               ) : null}
             </div>
-            {eventsPlan ? errorTable(eventsPlan.errors) : null}
+            {eventsPlan ? errorTable(eventsPlan.errors, 'csv-events-error-summary') : null}
           </div>
 
           <div className="section">

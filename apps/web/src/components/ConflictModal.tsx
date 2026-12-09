@@ -4,7 +4,9 @@ import {
   createContext,
   useCallback,
   useContext,
+  useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react';
@@ -55,6 +57,50 @@ export function ConflictModal() {
   const [picked, setPicked] = useState<'A' | 'B' | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [saveError, setSaveError] = useState(false);
+  const dialogRef = useRef<HTMLDivElement | null>(null);
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+
+  // Focus trap + Escape + return focus (WCAG 2.4.3 / gov pattern):
+  // capture the invoking element when the dialog opens, move focus
+  // inside, keep Tab cycling within the dialog, restore on close.
+  useEffect(() => {
+    if (!open) return;
+    returnFocusRef.current =
+      document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const first = dialogRef.current?.querySelector<HTMLElement>(
+      'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+    );
+    first?.focus();
+    return () => {
+      returnFocusRef.current?.focus?.();
+    };
+  }, [open]);
+
+  const onDialogKeyDown = (e: React.KeyboardEvent<HTMLDivElement>): void => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      closeConflict();
+      return;
+    }
+    if (e.key !== 'Tab') return;
+    const root = dialogRef.current;
+    if (!root) return;
+    const focusable = Array.from(
+      root.querySelectorAll<HTMLElement>(
+        'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])',
+      ),
+    ).filter((el) => el.offsetParent !== null || el === document.activeElement);
+    if (focusable.length === 0) return;
+    const firstEl = focusable[0];
+    const lastEl = focusable[focusable.length - 1];
+    if (e.shiftKey && document.activeElement === firstEl) {
+      e.preventDefault();
+      lastEl.focus();
+    } else if (!e.shiftKey && document.activeElement === lastEl) {
+      e.preventDefault();
+      firstEl.focus();
+    }
+  };
 
   if (!open) return null;
 
@@ -112,11 +158,12 @@ export function ConflictModal() {
       onClick={(e) => {
         if (e.target === e.currentTarget) closeConflict();
       }}
+      onKeyDown={onDialogKeyDown}
     >
-      <div className="modal">
+      <div className="modal" ref={dialogRef}>
         <div className="modal-head">
           <h3>{t('conf.title')}</h3>
-          <button type="button" className="btn icon ghost" onClick={closeConflict} aria-label={t('conf.close')} autoFocus>
+          <button type="button" className="btn icon ghost" onClick={closeConflict} aria-label={t('conf.close')}>
             <Icon id="icon-x" variant="stroke" />
           </button>
         </div>
