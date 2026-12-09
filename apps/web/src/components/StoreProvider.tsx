@@ -46,6 +46,9 @@ export interface StoreContextValue {
   syncedIds: ReadonlySet<string>;
   deviceId: string;
   appendEvent(input: AppendEventInput): Promise<void>;
+  /** Fresh authoritative event list straight from the store (not React
+   * state) — used by the QR scan-back duplicate re-check at write time. */
+  readEvents(): Promise<StockEventRecord[]>;
   appendEventsBatch(inputs: AppendEventInput[]): Promise<void>;
   upsertItem(item: ItemRecord): Promise<void>;
   markEventsSynced(ids: string[]): Promise<void>;
@@ -182,6 +185,12 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [refresh],
   );
 
+  const readEvents = useCallback(async (): Promise<StockEventRecord[]> => {
+    const store = storeRef.current;
+    if (!store) throw new Error('Store not ready');
+    return store.listEvents();
+  }, []);
+
   const appendEventsBatch = useCallback(
     async (inputs: AppendEventInput[]): Promise<void> => {
       const store = storeRef.current;
@@ -237,6 +246,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     syncedIds,
     deviceId,
     appendEvent,
+    readEvents,
     appendEventsBatch,
     upsertItem,
     markEventsSynced,

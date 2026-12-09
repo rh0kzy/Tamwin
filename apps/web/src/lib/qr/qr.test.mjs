@@ -147,3 +147,70 @@ test('detectQrCode reports detector_unavailable when no detector exists', async 
   assert.equal(scanned.ok, false);
   assert.equal(scanned.error.code, 'detector_unavailable');
 });
+
+import { confirmScannedPayload, createSubmitGuard } from './confirm.ts';
+
+// --- Reviewer blocker regression: double-submit confirmScan races ---
+// Two overlapping confirm calls for the same payload must append
+// exactly 1 event; a sequential re-confirm must be a duplicate.
+
+function fakeConfirmDeps(overrides = {}) {
+  const appended = [];
+  const storeEvents = [];
+  const deps = {
+    appendEvent: async (input) => {
+      await new Promise((r) => setTimeout(r, 25)); // slow persist: overlap window
+      appended.push(input);
+      storeEvents.push({ id: input.id ?? 'generated', note: input.note ?? '' });
+    },
+    listEvents: async () => [...storeEvents],
+    resolveItemId: (sku) => (sku === 'CIM-425' ? 'item-ciment' : null),
+    depotId: 'depot-blida',
+    actor: 'S. Belkadi',
+    scannedIds: () => [],
+    recordScanned: () => {},
+    guard: createSubmitGuard(),
+    ...overrides,
+  };
+  return { deps, appended, storeEvents };
+}
+
+const CONFIRM_PAYLOAD = {
+  v: 1,
+  event_id: 'EVT-CONFIRM-001',
+  ref_doc: 'BON-CONFIRM',
+  sku: 'CIM-425',
+  qty: -45,
+  type: 'issue',
+  issued_at: '2026-12-09T09:22:00+01:00',
+  device_id: 'device-test-1',
+};
+
+test('double-submit: two overlapping confirms append exactly 1 event', async () => {
+  const { deps, appended } = fakeConfirmDeps();
+  const [r1, r2] = await Promise.all([
+    confirmScannedPayload(CONFIRM_PAYLOAD, deps),
+    confirmScannedPayload(CONFIRM_PAYLOAD, deps),
+  ]);
+  assert.equal(appended.length, 1, 'exactly one append despite double submit');
+  assert.deepEqual([r1.status, r2.status].sort(), ['busy', 'written']);
+  assert.equal(appended[0].note, 'qr-scan:EVT-CONFIRM-001');
+});
+
+test('sequential re-confirm after write is duplicate, still 1 event', async () => {
+  const { deps, appended } = fakeConfirmDeps();
+  const first = await confirmScannedPayload(CONFIRM_PAYLOAD, deps);
+  assert.equal(first.status, 'written');
+  const second = await confirmScannedPayload(CONFIRM_PAYLOAD, deps);
+  assert.equal(second.status, 'duplicate');
+  assert.equal(appended.length, 1);
+});
+
+test('confirm refuses unknown sku and transfer without appending', async () => {
+  const { deps, appended } = fakeConfirmDeps();
+  const unknown = await confirmScannedPayload({ ...CONFIRM_PAYLOAD, sku: 'NOPE-1' }, deps);
+  assert.equal(unknown.status, 'unknown-sku');
+  const transfer = await confirmScannedPayload({ ...CONFIRM_PAYLOAD, type: 'transfer' }, deps);
+  assert.equal(transfer.status, 'transfer-unsupported');
+  assert.equal(appended.length, 0);
+});

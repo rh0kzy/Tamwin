@@ -13,6 +13,7 @@ import {
   type ParseScannedResult,
   type QrPayloadV1,
 } from '@/lib/qr';
+import { confirmScannedPayload, createSubmitGuard } from '@/lib/qr/confirm';
 
 /**
  * Voucher (P0): derived from the store, not the voucher fixture. A
@@ -26,7 +27,7 @@ import {
  */
 export default function VoucherPage() {
   const { lang, t } = useLang();
-  const { ready, error, events, items, depots, appendEvent } = useStore();
+  const { ready, error, events, items, depots, appendEvent, readEvents } = useStore();
   const [selectedRef, setSelectedRef] = useState('');
   const [selectedEventId, setSelectedEventId] = useState('');
   const [qrData, setQrData] = useState<{
@@ -39,6 +40,8 @@ export default function VoucherPage() {
   const [scanMsg, setScanMsg] = useState('');
   const [pending, setPending] = useState<QrPayloadV1 | null>(null);
   const [scanActor, setScanActor] = useState('S. Belkadi');
+  const [submitting, setSubmitting] = useState(false);
+  const submitGuardRef = useRef(createSubmitGuard());
   const [cameraOn, setCameraOn] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -212,36 +215,48 @@ export default function VoucherPage() {
   };
 
   const confirmScan = async (): Promise<void> => {
-    if (!pending || !depots[0]) return;
-    if (handleScanResult({ ok: true, payload: pending }) === false && pending) {
-      // handleScanResult re-checks duplicates/sku and may clear pending.
-      if (!pending) return;
-    }
-    const item = items.find((i) => i.sku === pending.sku);
-    if (!item) return;
+    if (!pending || !depots[0] || submitting) return;
+    const payload = pending;
+    setSubmitting(true);
     try {
-      await appendEvent({
+      const result = await confirmScannedPayload(payload, {
+        appendEvent,
+        listEvents: readEvents,
+        resolveItemId: (sku) => items.find((i) => i.sku === sku)?.id ?? null,
         depotId: depots[0].id,
-        itemId: item.id,
-        type: pending.type,
-        qtySigned: pending.qty,
-        refDoc: pending.ref_doc,
-        actor: scanActor.trim() || pending.device_id,
-        occurredAt: pending.issued_at,
-        note: `qr-scan:${pending.event_id}`,
+        actor: scanActor,
+        scannedIds,
+        recordScanned: (eventId) => {
+          try {
+            window.localStorage.setItem(
+              'tamwin-qr-scanned',
+              JSON.stringify([...scannedIds(), eventId]),
+            );
+          } catch {
+            // device-local guard is best-effort; store note guard still applies
+          }
+        },
+        guard: submitGuardRef.current,
       });
-      try {
-        window.localStorage.setItem(
-          'tamwin-qr-scanned',
-          JSON.stringify([...scannedIds(), pending.event_id]),
-        );
-      } catch {
-        // device-local guard is best-effort; store note guard still applies
+      if (result.status === 'written') {
+        setPending(null);
+        setScanMsg(t('vou.scanDone'));
+      } else if (result.status === 'duplicate') {
+        setPending(null);
+        setScanMsg(t('qr.alreadyScanned'));
+      } else if (result.status === 'unknown-sku') {
+        setPending(null);
+        setScanMsg(t('qr.unknownSku'));
+      } else if (result.status === 'transfer-unsupported') {
+        setPending(null);
+        setScanMsg(t('qr.transferUnsupported'));
       }
-      setPending(null);
-      setScanMsg(t('vou.scanDone'));
+      // 'busy': a first confirm is already in flight and will update the
+      // UI when it lands — deliberate no-op here.
     } catch {
       setScanMsg(t('qr.err.generic'));
+    } finally {
+      setSubmitting(false);
     }
   };
 
@@ -480,12 +495,13 @@ export default function VoucherPage() {
               {t(`type.${pending.type}`)} · <Code>{pending.ref_doc}</Code>
             </p>
             <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
-              <button type="button" className="btn primary" onClick={() => void confirmScan()}>
+              <button type="button" className="btn primary" disabled={submitting} onClick={() => void confirmScan()}>
                 {t('qr.confirmBtn')}
               </button>
               <button
                 type="button"
                 className="btn ghost"
+                disabled={submitting}
                 onClick={() => {
                   setPending(null);
                   setScanMsg('');
