@@ -62,6 +62,8 @@ export interface StoreContextValue {
   readEvents(): Promise<StockEventRecord[]>;
   appendEventsBatch(inputs: AppendEventInput[]): Promise<void>;
   upsertItem(item: ItemRecord): Promise<void>;
+  /** Atomic items import: one store transaction for the whole batch (any failure rolls back all). */
+  upsertItemsBatch(items: ItemRecord[]): Promise<void>;
   markEventsSynced(ids: string[]): Promise<void>;
   refresh(): Promise<void>;
 }
@@ -258,6 +260,23 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [refresh],
   );
 
+  const upsertItemsBatch = useCallback(
+    async (items: ItemRecord[]): Promise<void> => {
+      const store = storeRef.current;
+      if (!store) throw new Error('Store not ready');
+      if (items.length === 0) return;
+      // Same cross-tab discipline as appendEventsBatch: reload latest
+      // persisted bytes inside the write lock, then one atomic batch.
+      await withLedgerWriteLock(async () => {
+        const latest = await loadDbBytes();
+        if (latest) await store.importBytes(latest);
+        await store.upsertItemsBatch(items);
+      });
+      await refresh();
+    },
+    [refresh],
+  );
+
   const markEventsSynced = useCallback(
     async (ids: string[]): Promise<void> => {
       const store = storeRef.current;
@@ -285,6 +304,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     readEvents,
     appendEventsBatch,
     upsertItem,
+    upsertItemsBatch,
     markEventsSynced,
     refresh,
   };

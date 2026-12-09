@@ -54,7 +54,9 @@ function download(name: string, text: string, type: string): void {
  * errors); if any error exists, show the full localized report (by error
  * CODE, never raw library English) and import NOTHING. A clean plan is
  * applied in one store batch. Items import first (upsert by sku,
- * persisting min_stock/category/shelf/weight/volume), then events.
+ * persisting min_stock/category/shelf/weight/volume) as ONE
+ * transactional batch — any failure rolls back the whole batch,
+ * never a partial import — then events.
  */
 export default function ImportExportPage() {
   const { lang, t } = useLang();
@@ -65,7 +67,7 @@ export default function ImportExportPage() {
     items,
     depots,
     deviceId,
-    upsertItem,
+    upsertItemsBatch,
     appendEventsBatch,
     refresh,
   } = useStore();
@@ -124,9 +126,9 @@ export default function ImportExportPage() {
         () => Date.now(),
         () => Math.random(),
       );
-      for (const draft of itemsPlan.items) {
+      const records: ItemRecord[] = itemsPlan.items.map((draft) => {
         const existing = items.find((i) => i.sku === draft.sku);
-        const record: ItemRecord = {
+        return {
           id: existing?.id ?? nextId(),
           sku: draft.sku,
           nameFr: draft.nameFr,
@@ -139,8 +141,9 @@ export default function ImportExportPage() {
           unitWeightKg: draft.unitWeightKg ?? existing?.unitWeightKg ?? null,
           unitVolumeM3: draft.unitVolumeM3 ?? existing?.unitVolumeM3 ?? null,
         };
-        await upsertItem(record);
-      }
+      });
+      // One transactional batch: all items or none (store rollback).
+      await upsertItemsBatch(records);
       setStatus(`${t('csv.imported')} (${itemsPlan.items.length} ${t('csv.rowsValid')})`);
       setItemsPlan(null);
       await refresh();

@@ -25,6 +25,14 @@ export interface LedgerStore {
   ensureDevice(id: string, name?: string): Promise<void>;
   upsertDepot(depot: DepotRecord): Promise<DepotRecord>;
   upsertItem(item: ItemRecord): Promise<ItemRecord>;
+  /**
+   * Transactional batch upsert (CSV items import): every item is
+   * written inside ONE sql.js transaction and persisted once; any
+   * failure (SQL error mid-batch or persist failure) rolls back /
+   * restores so ZERO items of that batch are persisted — never a
+   * partial import.
+   */
+  upsertItemsBatch(items: ItemRecord[]): Promise<ItemRecord[]>;
   appendEvent(input: AppendEventInput): Promise<StockEventRecord>;
   /**
    * Atomic check-then-append (QR scan-back confirm): inside ONE
@@ -201,8 +209,8 @@ class SqlJsLedgerStore implements LedgerStore {
     return depot;
   }
 
-  async upsertItem(item: ItemRecord): Promise<ItemRecord> {
-    this.requireDb();
+  // Caller owns any transaction (BEGIN already issued for batches).
+  private upsertItemRow(item: ItemRecord): void {
     this.runOne(
       `INSERT INTO items (id, sku, name_fr, name_ar, unit, category, shelf_life_days, min_stock, unit_weight_kg, unit_volume_m3)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -222,7 +230,28 @@ class SqlJsLedgerStore implements LedgerStore {
         item.unitVolumeM3 ?? null,
       ],
     );
+  }
+
+  async upsertItem(item: ItemRecord): Promise<ItemRecord> {
+    this.requireDb();
+    this.upsertItemRow(item);
     return item;
+  }
+
+  async upsertItemsBatch(items: ItemRecord[]): Promise<ItemRecord[]> {
+    if (items.length === 0) return [];
+    const db = this.requireDb();
+    db.run('BEGIN');
+    try {
+      for (const item of items) this.upsertItemRow(item);
+      db.run('COMMIT');
+    } catch (err) {
+      db.run('ROLLBACK');
+      throw err;
+    }
+    // Persist once, after commit; a persist failure restores the last
+    // durable snapshot (commitAndPersist), so the batch is all-or-nothing.
+    return this.commitAndPersist([...items]);
   }
 
   async upsertDropPoint(drop: DropPointRecord): Promise<DropPointRecord> {

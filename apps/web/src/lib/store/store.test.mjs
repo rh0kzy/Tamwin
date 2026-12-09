@@ -615,3 +615,130 @@ test('item weight/volume round-trip through upsert/list (planner fields, null un
   assert.equal(ciment.unitVolumeM3, 0.04);
   store.close();
 });
+
+// --- T5: transactional items batch upsert (CSV import atomicity) ---
+
+test('upsertItemsBatch persists a valid batch incl. min_stock/weight/volume', async () => {
+  const { store } = await seededStore();
+  const before = (await store.listItems()).length;
+  const batch = [
+    {
+      id: 'ITEM-BATCH-1',
+      sku: 'BATCH-001',
+      nameFr: 'Article batch un',
+      nameAr: 'مادة الدفعة الأولى',
+      unit: 'pcs',
+      category: 'batch',
+      shelfLifeDays: 365,
+      minStock: 7,
+      unitWeightKg: 1.5,
+      unitVolumeM3: 0.02,
+    },
+    {
+      id: 'ITEM-BATCH-2',
+      sku: 'BATCH-002',
+      nameFr: 'Article batch deux',
+      nameAr: 'مادة الدفعة الثانية',
+      unit: 'kg',
+      minStock: 3,
+      unitWeightKg: 2.25,
+      unitVolumeM3: 0.005,
+    },
+  ];
+  const written = await store.upsertItemsBatch(batch);
+  assert.deepEqual(written.map((i) => i.sku), ['BATCH-001', 'BATCH-002']);
+  const after = await store.listItems();
+  assert.equal(after.length, before + 2);
+  const first = after.find((i) => i.sku === 'BATCH-001');
+  assert.equal(first.minStock, 7);
+  assert.equal(first.unitWeightKg, 1.5);
+  assert.equal(first.unitVolumeM3, 0.02);
+  assert.equal(first.shelfLifeDays, 365);
+  const second = after.find((i) => i.sku === 'BATCH-002');
+  assert.equal(second.minStock, 3);
+  assert.equal(second.unitWeightKg, 2.25);
+  assert.equal(second.unitVolumeM3, 0.005);
+  store.close();
+});
+
+test('upsertItemsBatch rolls back ALL items when a row fails mid-batch', async () => {
+  const { store } = await seededStore();
+  const before = await store.listItems();
+  const existingSku = before[0].sku;
+  // Mid-batch failure: the second row reuses an existing SKU under a new
+  // id (UNIQUE(sku) violation) after the first row already wrote inside
+  // the transaction. The whole batch must roll back: neither the good
+  // row before it nor the good row after it may be persisted.
+  const batch = [
+    {
+      id: 'ITEM-FAIL-1',
+      sku: 'FAIL-001',
+      nameFr: 'Ne doit pas persister un',
+      nameAr: 'يجب ألا يحفظ',
+      unit: 'pcs',
+      minStock: 1,
+      unitWeightKg: 1,
+      unitVolumeM3: 0.01,
+    },
+    {
+      id: 'ITEM-FAIL-2',
+      sku: existingSku,
+      nameFr: 'Doublon sku',
+      nameAr: 'مكرر',
+      unit: 'pcs',
+    },
+    {
+      id: 'ITEM-FAIL-3',
+      sku: 'FAIL-003',
+      nameFr: 'Ne doit pas persister trois',
+      nameAr: 'يجب ألا يحفظ أيضا',
+      unit: 'pcs',
+      minStock: 9,
+    },
+  ];
+  await assert.rejects(store.upsertItemsBatch(batch));
+  const after = await store.listItems();
+  assert.equal(after.length, before.length, 'no item of the failed batch persisted');
+  assert.ok(!after.some((i) => i.sku === 'FAIL-001'));
+  assert.ok(!after.some((i) => i.sku === 'FAIL-003'));
+  assert.ok(!after.some((i) => i.id === 'ITEM-FAIL-1' || i.id === 'ITEM-FAIL-3'));
+  // Pre-existing rows untouched by the rolled-back batch.
+  assert.deepEqual(
+    after.map((i) => i.sku),
+    before.map((i) => i.sku),
+  );
+  store.close();
+});
+
+test('upsertItemsBatch persist failure leaves zero batch items behind', async () => {
+  let fail = false;
+  const store = await createSqlJsLedgerStore({
+    onPersist: () => {
+      if (fail) throw new Error('quota exceeded');
+    },
+  });
+  await store.init();
+  await seedFromEvents(store, EVENTS, 'device-test');
+  const seededCount = (await store.listItems()).length;
+  fail = true;
+  await assert.rejects(
+    store.upsertItemsBatch([
+      {
+        id: 'ITEM-PERSIST-1',
+        sku: 'PERSIST-001',
+        nameFr: 'Ne doit pas persister',
+        nameAr: 'يجب ألا يحفظ',
+        unit: 'pcs',
+        minStock: 5,
+        unitWeightKg: 3,
+        unitVolumeM3: 0.03,
+      },
+    ]),
+    /quota/,
+  );
+  fail = false;
+  const after = await store.listItems();
+  assert.equal(after.length, seededCount);
+  assert.ok(!after.some((i) => i.sku === 'PERSIST-001'));
+  store.close();
+});
