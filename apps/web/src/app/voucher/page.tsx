@@ -117,20 +117,13 @@ export default function VoucherPage() {
         ) : null}
       </div>
 
-      <DesignNotes>
-        <li>
-          <b>Impression propre.</b> Feuille @media print : seule la zone du bon sort sur papier ; chrome et navigation
-          masqués.
-        </li>
-        <li>
-          <b>QR clairement identifié comme démo.</b> Aucun faussairement : la zone QR est étiquetée « emplacement à
-          valider ».
-        </li>
-        <li>
-          <b>Bilingue AR/FR.</b> Le même bon rend identiquement en arabe et en français (bascule en un clic en haut de
-          page).
-        </li>
-      </DesignNotes>
+      <DesignNotes
+        items={[
+          { lead: t('notes.voucher.1.lead'), body: t('notes.voucher.1.body') },
+          { lead: t('notes.voucher.2.lead'), body: t('notes.voucher.2.body') },
+          { lead: t('notes.voucher.3.lead'), body: t('notes.voucher.3.body') },
+        ]}
+      />
     </section>
   );
 }

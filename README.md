@@ -39,6 +39,11 @@ python3 -m unittest discover -s spikes/week1-routing/tests -v   # unit tests onl
 
 **Honest limits of this scaffold** (no AC-1/AC-5 product pass claimed):
 
+- i18n: every user-visible string — including the design notes and the
+  corridor label — comes from `apps/web/src/lib/messages.json` with FR + AR
+  values (`npm run test:i18n` in CI fails if any key lacks either language).
+  This is **not** a full spec AC-3 product pass (Arabic search/sort etc.
+  remain future work).
 - Fixture data only (`fixtures/*.json`, imported by `apps/web`); no real
   store yet — no browser SQLite (M-1) in the web app. The only persisted
   state is the AR/FR language preference in `localStorage`.

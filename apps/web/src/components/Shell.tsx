@@ -63,7 +63,7 @@ export function Shell({ children }: { children: ReactNode }) {
               {pending}
             </span>
           </span>
-          <div className="langtoggle" role="group" aria-label="Langue / اللغة">
+          <div className="langtoggle" role="group" aria-label={t('common.languageGroup')}>
             <button type="button" aria-pressed={lang === 'fr'} onClick={() => setLang('fr')}>
               FR
             </button>
@@ -76,7 +76,7 @@ export function Shell({ children }: { children: ReactNode }) {
       </div>
 
       <div className="shell">
-        <aside className="sidebar" aria-label="Navigation">
+        <aside className="sidebar" aria-label={t('common.navigation')}>
           {nav.map((item) => {
             const active = pathname === item.href;
             return (

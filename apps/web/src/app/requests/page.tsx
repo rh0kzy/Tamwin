@@ -99,7 +99,7 @@ export default function RequestsPage() {
             </g>
           ))}
           <text x="40" y="242" className="stoplbl" style={{ fontSize: 11, fill: '#5B6770' }}>
-            N1 · corridor sud
+            {t('map.corridorLabel')}
           </text>
         </svg>
         <div className="routeleg" style={{ padding: '0 12px 10px' }}>
@@ -168,20 +168,13 @@ export default function RequestsPage() {
         </div>
       </div>
 
-      <DesignNotes>
-        <li>
-          <b>La logique s&apos;affiche.</b> Chaque affectation camion affiche une ligne « pourquoi ce camion » (capacité,
-          créneau, distance) au lieu d&apos;une boîte noire.
-        </li>
-        <li>
-          <b>La carte n&apos;est jamais miroirée.</b> L&apos;itinéraire reste de gauche à droite même en arabe ; les points,
-          chiffres et codes SKU utilisent <code>&lt;bdi dir=ltr&gt;</code>.
-        </li>
-        <li>
-          <b>Honnêteté du prototype.</b> Schéma non mesuré — pas de kilomètres ou ETAs inventés présentés comme du
-          routage réel.
-        </li>
-      </DesignNotes>
+      <DesignNotes
+        items={[
+          { lead: t('notes.requests.1.lead'), body: t('notes.requests.1.body') },
+          { lead: t('notes.requests.2.lead'), body: t('notes.requests.2.body') },
+          { lead: t('notes.requests.3.lead'), body: t('notes.requests.3.body') },
+        ]}
+      />
     </section>
   );
 }

@@ -11,7 +11,8 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test:replay": "node --test src/lib/replay.test.mjs"
+    "test:replay": "node --test src/lib/replay.test.mjs",
+    "test:i18n": "node --test src/lib/i18n.test.mjs"
   },
   "dependencies": {
     "next": "16.5.1",

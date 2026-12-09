@@ -474,5 +474,117 @@
   "map.aria": {
     "fr": "Corridor Blida vers Laghouat (schéma stylisé)",
     "ar": "ممر البليدة نحو الأغواط (رسم تخطيطي)"
+  },
+  "map.corridorLabel": {
+    "fr": "N1 · corridor sud",
+    "ar": "N1 · الممر الجنوبي"
+  },
+  "common.languageGroup": {
+    "fr": "Langue",
+    "ar": "اللغة"
+  },
+  "common.navigation": {
+    "fr": "Navigation",
+    "ar": "التنقل"
+  },
+  "meta.description": {
+    "fr": "Prototype hors ligne de stock de dépôt et de réapprovisionnement (données d'exemple). Arabe et français, RTL.",
+    "ar": "نموذج أولي دون اتصال لإدارة مخزون المستودع وإعادة التموين (بيانات تجريبية). عربي وفرنسي، RTL."
+  },
+  "notes.dash.1.lead": {
+    "fr": "Exceptions d'abord.",
+    "ar": "الاستثناءات أولاً."
+  },
+  "notes.dash.1.body": {
+    "fr": "Pas de graphiques d'accueil : la file d'action répond à « que dois-je faire maintenant ? » avant toute analyse.",
+    "ar": "لا رسوم بيانية في الواجهة: قائمة الإجراءات تجيب عن «ماذا أفعل الآن؟» قبل أي تحليل."
+  },
+  "notes.dash.2.lead": {
+    "fr": "Le statut n'est jamais la couleur seule.",
+    "ar": "الحالة ليست لوناً فقط."
+  },
+  "notes.dash.2.body": {
+    "fr": "Chaque puce = icône + libellé texte, lisible daltonien et en plein soleil.",
+    "ar": "كل شارة = أيقونة + نص مكتوب، مقروءة لعمى الألوان وتحت الشمس القوية."
+  },
+  "notes.dash.3.lead": {
+    "fr": "Palette blanc + vert dépôt.",
+    "ar": "لوحة بيضاء + أخضر المستودع."
+  },
+  "notes.dash.3.body": {
+    "fr": "Un seul accent (vert), réservé aux actions principales et aux états OK ; le rouge est réservé aux vraies exceptions.",
+    "ar": "لون مميز واحد (الأخضر) محفوظ للإجراءات الرئيسية وحالات النجاح؛ والأحمر محفوظ للاستثناءات الحقيقية."
+  },
+  "notes.ledger.1.lead": {
+    "fr": "Source de vérité unique.",
+    "ar": "مصدر الحقيقة الوحيد."
+  },
+  "notes.ledger.1.body": {
+    "fr": "Pas de bouton « modifier » sur une ligne d'événement : le stock dérivé est calculé, jamais écrit à la main.",
+    "ar": "لا زر «تعديل» في سطر الحدث: المخزون المشتق يُحسب دائماً، ولا يُكتب يدوياً أبداً."
+  },
+  "notes.ledger.2.lead": {
+    "fr": "Filtres réactifs.",
+    "ar": "مرشحات فورية."
+  },
+  "notes.ledger.2.body": {
+    "fr": "Type de mouvement + recherche texte ; le compteur de ligne se met à jour à chaque clic.",
+    "ar": "نوع الحركة + بحث نصي؛ ويُحدَّث عدّاد الصفوف مع كل نقرة."
+  },
+  "notes.ledger.3.lead": {
+    "fr": "États de synchronisation visibles sur chaque ligne",
+    "ar": "حالات المزامنة ظاهرة في كل سطر"
+  },
+  "notes.ledger.3.body": {
+    "fr": "(synchronisé / en file / local uniquement / échec), jamais une boule de chargement mystérieuse.",
+    "ar": "(تمت المزامنة / في الانتظار / محلي فقط / فشلت)، وليس مؤشر تحميل غامضاً أبداً."
+  },
+  "notes.requests.1.lead": {
+    "fr": "La logique s'affiche.",
+    "ar": "المنطق ظاهر للعيان."
+  },
+  "notes.requests.1.body": {
+    "fr": "Chaque affectation camion affiche une ligne « pourquoi ce camion » (capacité, créneau, distance) au lieu d'une boîte noire.",
+    "ar": "كل تخصيص لشاحنة يعرض سطر «لماذا هذه الشاحنة» (السعة، الإطار الزمني، المسافة) بدل صندوق أسود."
+  },
+  "notes.requests.2.lead": {
+    "fr": "La carte n'est jamais miroirée.",
+    "ar": "الخريطة لا تُعكَس أبداً."
+  },
+  "notes.requests.2.body": {
+    "fr": "L'itinéraire reste de gauche à droite même en arabe ; les points, chiffres et codes SKU restent en LTR (<bdi dir=ltr>).",
+    "ar": "يبقى المسار من اليسار إلى اليمين حتى في العربية؛ وتبقى النقاط والأرقام ورموز SKU في اتجاه LTR."
+  },
+  "notes.requests.3.lead": {
+    "fr": "Honnêteté du prototype.",
+    "ar": "صدق النموذج الأولي."
+  },
+  "notes.requests.3.body": {
+    "fr": "Schéma non mesuré — pas de kilomètres ou ETAs inventés présentés comme du routage réel.",
+    "ar": "رسم تخطيطي غير مقاس — لا مسافات ولا أوقات وصول مخترعة تُقدَّم على أنها نتائج توجيه حقيقي."
+  },
+  "notes.voucher.1.lead": {
+    "fr": "Impression propre.",
+    "ar": "طباعة نظيفة."
+  },
+  "notes.voucher.1.body": {
+    "fr": "Feuille @media print : seule la zone du bon sort sur papier ; chrome et navigation masqués.",
+    "ar": "قاعدة @media print: يخرج على الورق قسم الإيصال وحده؛ وتُخفى الواجهة والتنقّل."
+  },
+  "notes.voucher.2.lead": {
+    "fr": "QR clairement identifié comme démo.",
+    "ar": "QR معرَّف بوضوح كعرض تجريبي."
+  },
+  "notes.voucher.2.body": {
+    "fr": "Aucun faussairement : la zone QR est étiquetée « emplacement à valider ».",
+    "ar": "لا رمز QR مزيف: منطقة QR موسومة «مساحة للتحقق»."
+  },
+  "notes.voucher.3.lead": {
+    "fr": "Bilingue AR/FR.",
+    "ar": "ثنائي اللغة AR/FR."
+  },
+  "notes.voucher.3.body": {
+    "fr": "Le même bon rend identiquement en arabe et en français (bascule en un clic en haut de page).",
+    "ar": "الإيصال نفسه يظهر بشكل متطابق بالعربية والفرنسية (تبديل بنقرة واحدة في الأعلى)."
   }
 }

@@ -177,19 +177,13 @@ export default function LedgerPage() {
         </p>
       </div>
 
-      <DesignNotes>
-        <li>
-          <b>Source de vérité unique.</b> Pas de bouton « modifier » sur une ligne d&apos;événement : le stock dérivé est
-          calculé, jamais écrit à la main.
-        </li>
-        <li>
-          <b>Filtres réactifs.</b> Type de mouvement + recherche texte ; le compteur de ligne se met à jour à chaque clic.
-        </li>
-        <li>
-          <b>États de synchronisation visibles sur chaque ligne</b> (synchronisé / en file / local uniquement / échec),
-          jamais une boule de chargement mystérieuse.
-        </li>
-      </DesignNotes>
+      <DesignNotes
+        items={[
+          { lead: t('notes.ledger.1.lead'), body: t('notes.ledger.1.body') },
+          { lead: t('notes.ledger.2.lead'), body: t('notes.ledger.2.body') },
+          { lead: t('notes.ledger.3.lead'), body: t('notes.ledger.3.body') },
+        ]}
+      />
     </section>
   );
 }

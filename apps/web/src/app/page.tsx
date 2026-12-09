@@ -166,20 +166,13 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <DesignNotes>
-        <li>
-          <b>Exceptions d&apos;abord.</b> Pas de graphiques d&apos;accueil : la file d&apos;action répond à « que dois-je faire
-          maintenant ? » avant toute analyse.
-        </li>
-        <li>
-          <b>Le statut n&apos;est jamais la couleur seule.</b> Chaque puce = icône + libellé texte, lisible daltonien et en
-          plein soleil.
-        </li>
-        <li>
-          <b>Palette blanc + vert dépôt.</b> Un seul accent (vert), réservé aux actions principales et aux états OK ; le
-          rouge est réservé aux vraies exceptions.
-        </li>
-      </DesignNotes>
+      <DesignNotes
+        items={[
+          { lead: t('notes.dash.1.lead'), body: t('notes.dash.1.body') },
+          { lead: t('notes.dash.2.lead'), body: t('notes.dash.2.body') },
+          { lead: t('notes.dash.3.lead'), body: t('notes.dash.3.body') },
+        ]}
+      />
     </section>
   );
 }

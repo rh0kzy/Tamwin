@@ -41,11 +41,20 @@ export function Strip({ children, tone }: { children: ReactNode; tone?: 'warn' |
   );
 }
 
-/** Design notes stay in French exactly as in the mockup (the mockup never translated this block). */
-export function DesignNotes({ children }: { children: ReactNode }) {
+/**
+ * Design notes: `items` are already translated by the page via t()
+ * (messages.json `notes.*` keys) — no user-visible string lives here.
+ */
+export function DesignNotes({ items }: { items: { lead: string; body: string }[] }) {
   return (
     <div className="designnotes">
-      <ul>{children}</ul>
+      <ul>
+        {items.map((item) => (
+          <li key={item.lead}>
+            <b>{item.lead}</b> {item.body}
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }
