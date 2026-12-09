@@ -1,11 +1,11 @@
 {
   "benchmark": "B-1 planning baseline vs OR-Tools",
-  "generated_at_utc": "2026-12-09T15:25:39.003394+00:00",
+  "generated_at_utc": "2026-12-09T15:28:07.469440+00:00",
   "machine": {
     "platform": "Linux-7.3.6-13-omarchy-x86_64-with-glibc2.44",
     "python": "3.11.16",
     "cpu_count": 8,
-    "git_sha": "95ffdbf631070b5353bb63f8fd293c68163f1139"
+    "git_sha": "d0b8c7b516e15c9d9c3bf42d9cbe8e2fd8575108"
   },
   "inputs": {
     "scenario": "spikes/week1-routing/scenario.json",
@@ -23,13 +23,13 @@
     "runs": 5,
     "solver_time_limit_s": 10,
     "runtime_s": {
-      "median": 10.0031,
+      "median": 10.0044,
       "values": [
-        10.2922,
-        10.0031,
-        10.0027,
-        10.0015,
-        10.009
+        10.2218,
+        10.0033,
+        10.0044,
+        10.0067,
+        10.0031
       ]
     },
     "total_distance_m": {
@@ -76,7 +76,118 @@
     ],
     "runs_detail": [
       {
-        "runtime_s": 10.2922,
+        "runtime_s": 10.2218,
+        "status": "FEASIBLE",
+        "solver_status": "SUCCESS",
+        "served": 8,
+        "unserved": [],
+        "total_distance_m": 1048376,
+        "violations": [],
+        "reverify_violations": [],
+        "routes": [
+          {
+            "plate": "T-01",
+            "stops": [
+              5,
+              8,
+              7,
+              6
+            ],
+            "route_distance_m": 732408
+          },
+          {
+            "plate": "T-02",
+            "stops": [
+              1,
+              2,
+              4,
+              3
+            ],
+            "route_distance_m": 315968
+          },
+          {
+            "plate": "T-03",
+            "stops": [],
+            "route_distance_m": 0
+          }
+        ]
+      },
+      {
+        "runtime_s": 10.0033,
+        "status": "FEASIBLE",
+        "solver_status": "SUCCESS",
+        "served": 8,
+        "unserved": [],
+        "total_distance_m": 1048376,
+        "violations": [],
+        "reverify_violations": [],
+        "routes": [
+          {
+            "plate": "T-01",
+            "stops": [
+              5,
+              8,
+              7,
+              6
+            ],
+            "route_distance_m": 732408
+          },
+          {
+            "plate": "T-02",
+            "stops": [
+              1,
+              2,
+              4,
+              3
+            ],
+            "route_distance_m": 315968
+          },
+          {
+            "plate": "T-03",
+            "stops": [],
+            "route_distance_m": 0
+          }
+        ]
+      },
+      {
+        "runtime_s": 10.0044,
+        "status": "FEASIBLE",
+        "solver_status": "SUCCESS",
+        "served": 8,
+        "unserved": [],
+        "total_distance_m": 1048376,
+        "violations": [],
+        "reverify_violations": [],
+        "routes": [
+          {
+            "plate": "T-01",
+            "stops": [
+              5,
+              8,
+              7,
+              6
+            ],
+            "route_distance_m": 732408
+          },
+          {
+            "plate": "T-02",
+            "stops": [
+              1,
+              2,
+              4,
+              3
+            ],
+            "route_distance_m": 315968
+          },
+          {
+            "plate": "T-03",
+            "stops": [],
+            "route_distance_m": 0
+          }
+        ]
+      },
+      {
+        "runtime_s": 10.0067,
         "status": "FEASIBLE",
         "solver_status": "SUCCESS",
         "served": 8,
@@ -148,117 +259,6 @@
             "route_distance_m": 0
           }
         ]
-      },
-      {
-        "runtime_s": 10.0027,
-        "status": "FEASIBLE",
-        "solver_status": "SUCCESS",
-        "served": 8,
-        "unserved": [],
-        "total_distance_m": 1048376,
-        "violations": [],
-        "reverify_violations": [],
-        "routes": [
-          {
-            "plate": "T-01",
-            "stops": [
-              5,
-              8,
-              7,
-              6
-            ],
-            "route_distance_m": 732408
-          },
-          {
-            "plate": "T-02",
-            "stops": [
-              1,
-              2,
-              4,
-              3
-            ],
-            "route_distance_m": 315968
-          },
-          {
-            "plate": "T-03",
-            "stops": [],
-            "route_distance_m": 0
-          }
-        ]
-      },
-      {
-        "runtime_s": 10.0015,
-        "status": "FEASIBLE",
-        "solver_status": "SUCCESS",
-        "served": 8,
-        "unserved": [],
-        "total_distance_m": 1048376,
-        "violations": [],
-        "reverify_violations": [],
-        "routes": [
-          {
-            "plate": "T-01",
-            "stops": [
-              5,
-              8,
-              7,
-              6
-            ],
-            "route_distance_m": 732408
-          },
-          {
-            "plate": "T-02",
-            "stops": [
-              1,
-              2,
-              4,
-              3
-            ],
-            "route_distance_m": 315968
-          },
-          {
-            "plate": "T-03",
-            "stops": [],
-            "route_distance_m": 0
-          }
-        ]
-      },
-      {
-        "runtime_s": 10.009,
-        "status": "FEASIBLE",
-        "solver_status": "SUCCESS",
-        "served": 8,
-        "unserved": [],
-        "total_distance_m": 1048376,
-        "violations": [],
-        "reverify_violations": [],
-        "routes": [
-          {
-            "plate": "T-01",
-            "stops": [
-              5,
-              8,
-              7,
-              6
-            ],
-            "route_distance_m": 732408
-          },
-          {
-            "plate": "T-02",
-            "stops": [
-              1,
-              2,
-              4,
-              3
-            ],
-            "route_distance_m": 315968
-          },
-          {
-            "plate": "T-03",
-            "stops": [],
-            "route_distance_m": 0
-          }
-        ]
       }
     ]
   },
@@ -277,9 +277,9 @@
       "median": 0.0003,
       "values": [
         0.0004,
-        0.0002,
         0.0003,
         0.0002,
+        0.0003,
         0.0003
       ]
     },
@@ -348,39 +348,6 @@
         ]
       },
       {
-        "runtime_s": 0.0002,
-        "served": 8,
-        "unserved": [],
-        "total_haversine_m": 843346,
-        "road_total_distance_m": 1050129,
-        "road_violations": [],
-        "road_violation_count": 0,
-        "routes": [
-          {
-            "plate": "T-01",
-            "stops": [
-              1,
-              2,
-              3,
-              4
-            ]
-          },
-          {
-            "plate": "T-02",
-            "stops": [
-              5,
-              6,
-              7,
-              8
-            ]
-          },
-          {
-            "plate": "T-03",
-            "stops": []
-          }
-        ]
-      },
-      {
         "runtime_s": 0.0003,
         "served": 8,
         "unserved": [],
@@ -415,6 +382,39 @@
       },
       {
         "runtime_s": 0.0002,
+        "served": 8,
+        "unserved": [],
+        "total_haversine_m": 843346,
+        "road_total_distance_m": 1050129,
+        "road_violations": [],
+        "road_violation_count": 0,
+        "routes": [
+          {
+            "plate": "T-01",
+            "stops": [
+              1,
+              2,
+              3,
+              4
+            ]
+          },
+          {
+            "plate": "T-02",
+            "stops": [
+              5,
+              6,
+              7,
+              8
+            ]
+          },
+          {
+            "plate": "T-03",
+            "stops": []
+          }
+        ]
+      },
+      {
+        "runtime_s": 0.0003,
         "served": 8,
         "unserved": [],
         "total_haversine_m": 843346,
@@ -482,7 +482,7 @@
     ]
   },
   "comparison": {
-    "ortools_median_runtime_s": 10.0031,
+    "ortools_median_runtime_s": 10.0044,
     "modelled_median_runtime_s": 0.0003,
     "ortools_total_distance_m_median": 1048376.0,
     "modelled_road_total_distance_m": 1050129,

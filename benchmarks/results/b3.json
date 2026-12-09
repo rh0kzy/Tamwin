@@ -1,11 +1,11 @@
 {
   "benchmark": "B-3 ledger replay property",
-  "generated_at_utc": "2026-12-09T15:25:48.716Z",
+  "generated_at_utc": "2026-12-09T15:28:13.163Z",
   "machine": {
     "platform": "linux x64",
     "node": "v26.8.1",
     "cpu_count": 8,
-    "git_sha": "95ffdbf631070b5353bb63f8fd293c68163f1139"
+    "git_sha": "d0b8c7b516e15c9d9c3bf42d9cbe8e2fd8575108"
   },
   "code_paths": [
     "apps/web/src/lib/replay.ts replay()",
@@ -131,9 +131,9 @@
     "eventCount": 13
   },
   "timings": {
-    "replay_ts_median_ms": 0.005238000000076681,
+    "replay_ts_median_ms": 0.004818999999997686,
     "replay_ts_iterations": 1000,
-    "store_seed_and_replay_ms": 45.85323399999993
+    "store_seed_and_replay_ms": 53.039116000000035
   },
   "checks": [
     {

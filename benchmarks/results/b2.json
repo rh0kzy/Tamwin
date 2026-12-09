@@ -1,11 +1,11 @@
 {
   "benchmark": "B-2 sync scale (1000 mixed ops, 2 and 5 partitions)",
-  "generated_at_utc": "2026-12-09T15:25:47.520205+00:00",
+  "generated_at_utc": "2026-12-09T15:28:12.324937+00:00",
   "machine": {
     "platform": "Linux-7.3.6-13-omarchy-x86_64-with-glibc2.44",
     "python": "3.11.16",
     "cpu_count": 8,
-    "git_sha": "95ffdbf631070b5353bb63f8fd293c68163f1139"
+    "git_sha": "d0b8c7b516e15c9d9c3bf42d9cbe8e2fd8575108"
   },
   "code_path": "server hub via FastAPI TestClient: server/main.py create_app + server/store.py SyncStore (POST /sync/push, GET /sync/pull, GET /sync/conflicts); scheduler/glue in benchmarks/b2_sync.py",
   "honest_limits": "in-process TestClient hub instances (one temp SQLite DB each), no browser profiles, no network",
@@ -34,13 +34,13 @@
         500,
         500
       ],
-      "initial_push_s_total": 0.5948,
+      "initial_push_s_total": 0.2272,
       "gossip_rounds": 2,
-      "gossip_push_s_total": 0.5054,
-      "gossip_pull_s_total": 0.5007,
+      "gossip_push_s_total": 0.2542,
+      "gossip_pull_s_total": 0.1901,
       "gossip_accepted": 1000,
       "gossip_duplicates": 0,
-      "final_pull_s_total": 0.2632,
+      "final_pull_s_total": 0.2187,
       "events_per_partition": 1000,
       "lost_per_partition": [
         0,
@@ -69,14 +69,14 @@
         {
           "partition": 0,
           "shard_ops": 500,
-          "initial_push_s": 0.4224,
+          "initial_push_s": 0.1292,
           "initial_accepted": 500,
           "initial_duplicates": 0
         },
         {
           "partition": 1,
           "shard_ops": 500,
-          "initial_push_s": 0.1724,
+          "initial_push_s": 0.098,
           "initial_accepted": 500,
           "initial_duplicates": 0
         }
@@ -91,13 +91,13 @@
         200,
         200
       ],
-      "initial_push_s_total": 0.38,
+      "initial_push_s_total": 0.2423,
       "gossip_rounds": 2,
-      "gossip_push_s_total": 2.2415,
-      "gossip_pull_s_total": 0.8437,
+      "gossip_push_s_total": 1.2526,
+      "gossip_pull_s_total": 0.409,
       "gossip_accepted": 4000,
       "gossip_duplicates": 0,
-      "final_pull_s_total": 0.573,
+      "final_pull_s_total": 0.3661,
       "events_per_partition": 1000,
       "lost_per_partition": [
         0,
@@ -141,35 +141,35 @@
         {
           "partition": 0,
           "shard_ops": 200,
-          "initial_push_s": 0.0678,
+          "initial_push_s": 0.0412,
           "initial_accepted": 200,
           "initial_duplicates": 0
         },
         {
           "partition": 1,
           "shard_ops": 200,
-          "initial_push_s": 0.0818,
+          "initial_push_s": 0.0513,
           "initial_accepted": 200,
           "initial_duplicates": 0
         },
         {
           "partition": 2,
           "shard_ops": 200,
-          "initial_push_s": 0.1014,
+          "initial_push_s": 0.0478,
           "initial_accepted": 200,
           "initial_duplicates": 0
         },
         {
           "partition": 3,
           "shard_ops": 200,
-          "initial_push_s": 0.0641,
+          "initial_push_s": 0.0461,
           "initial_accepted": 200,
           "initial_duplicates": 0
         },
         {
           "partition": 4,
           "shard_ops": 200,
-          "initial_push_s": 0.0649,
+          "initial_push_s": 0.056,
           "initial_accepted": 200,
           "initial_duplicates": 0
         }

@@ -27,8 +27,9 @@ any of its assertions fail; the shell script propagates that.
 
 Machine/date for the measured run pasted here: 2026-12-09, AMD Ryzen 7
 3750H (8 CPUs visible to the OS), Linux 7.3.6-13-omarchy x86_64,
-Python 3.11.16, Node v26.8.1, repo at `95ffdbf`. Full per-run values
-are in the JSONs (`machine`, `generated_at_utc`).
+Python 3.11.16, Node v26.8.1, repo head `d0b8c7b` on top of origin
+base `18dc28a` (the `git_sha` recorded inside each JSON). Full per-run
+values are in the JSONs (`machine`, `generated_at_utc`).
 
 ## B-1 — planning: OR-Tools vs modelled spreadsheet baseline
 
@@ -56,7 +57,7 @@ independent verifier (`server/planner/verify.py: verify_plan`).
 
 | | OR-Tools (repo planner) | Modelled clerk baseline |
 |---|---|---|
-| Runtime median (n=5) | 10.0031 s (values 10.2922, 10.0031, 10.0027, 10.0015, 10.009) | 0.0003 s (function only — **not** human time) |
+| Runtime median (n=5) | 10.0044 s (values 10.2218, 10.0033, 10.0044, 10.0067, 10.0031) | 0.0003 s (function only — **not** human time) |
 | Total road distance | 1,048,376 m (all 5 runs identical) | 1,050,129 m |
 | Served | 8/8 every run | 8/8 |
 | Road-verifier violations | 0 every run | 0 |
@@ -116,8 +117,8 @@ excluded (arrival order legitimately differs per partition).
 
 | partitions | initial push | gossip push | gossip pull | final pull | rounds | lost | conflicts | convergence SHA-256 |
 |---|---|---|---|---|---|---|---|---|
-| 2 | 0.5948 s | 0.5054 s | 0.5007 s | 0.2632 s | 2 | [0, 0] | [10, 10] | `2e17b527bbf46b4f…b0da3` (full hash in JSON, equal on both) |
-| 5 | 0.38 s | 2.2415 s | 0.8437 s | 0.573 s | 2 | [0, 0, 0, 0, 0] | [10, 10, 10, 10, 10] | same hash, equal on all 5 |
+| 2 | 0.2272 s | 0.2542 s | 0.1901 s | 0.2187 s | 2 | [0, 0] | [10, 10] | `2e17b527bbf46b4f…b0da3` (full hash in JSON, equal on both) |
+| 5 | 0.2423 s | 1.2526 s | 0.409 s | 0.3661 s | 2 | [0, 0, 0, 0, 0] | [10, 10, 10, 10, 10] | same hash, equal on all 5 |
 
 Also asserted: no unexpected events; conflict-id sets identical per
 partition; same-value forks = 5 per partition; net accepted across all
@@ -163,8 +164,8 @@ sync `mergeEvents` set-union (this benchmark), the hub's
 seed-once guard. Any future caller that feeds raw duplicated lists
 straight into `replay()` will double-count.
 
-Timings (this machine): `replay.ts` median 0.0052 ms over 1000
-iterations on the 13-event fixture; LedgerStore seed+replay 45.9 ms
+Timings (this machine): `replay.ts` median 0.0048 ms over 1000
+iterations on the 13-event fixture; LedgerStore seed+replay 53.0 ms
 (sql.js engine start dominates). These are fixture-scale numbers, not
 a scaling claim.
 
