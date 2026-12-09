@@ -1,0 +1,32 @@
+{
+  "name": "tamwin-week1-routing-8drop-v1",
+  "seed": 42,
+  "spec_ref": "docs/v1-spec.md M-4 / AC-4, D-3; data model Vehicle, DropPoint, Request",
+  "depot": {
+    "label_fr": "Blida (dépôt)",
+    "label_ar": "البليدة (مخزن)",
+    "lat": 36.4705658,
+    "lng": 2.8274937,
+    "osm_place_node_id": 288418022,
+    "window_start_min": 360,
+    "window_end_min": 1200
+  },
+  "drops": [
+    {"label_fr": "Médéa", "label_ar": "المدية", "lat": 36.265344, "lng": 2.766957, "osm_place_node_id": 288417925, "demand_kg": 1800, "demand_m3": 6, "window_start_min": 420, "window_end_min": 780},
+    {"label_fr": "Berrouaghia", "label_ar": "البرواقية", "lat": 36.1352805, "lng": 2.9172738, "osm_place_node_id": 288419592, "demand_kg": 1400, "demand_m3": 5, "window_start_min": 450, "window_end_min": 840},
+    {"label_fr": "Ksar El Boukhari", "label_ar": "قصر البخاري", "lat": 35.8863227, "lng": 2.750158, "osm_place_node_id": 288420150, "demand_kg": 2200, "demand_m3": 7, "window_start_min": 480, "window_end_min": 900},
+    {"label_fr": "Aïn Oussara", "label_ar": "عين وسارة", "lat": 35.4487268, "lng": 2.9073269, "osm_place_node_id": 3870606925, "demand_kg": 2600, "demand_m3": 9, "window_start_min": 540, "window_end_min": 960},
+    {"label_fr": "Hassi Bahbah", "label_ar": "حاسي بحبح", "lat": 35.0747536, "lng": 3.0270488, "osm_place_node_id": 552409728, "demand_kg": 1500, "demand_m3": 5, "window_start_min": 570, "window_end_min": 1020},
+    {"label_fr": "Djelfa", "label_ar": "الجلفة", "lat": 34.671359, "lng": 3.254037, "osm_place_node_id": 299681006, "demand_kg": 3200, "demand_m3": 11, "window_start_min": 600, "window_end_min": 1080},
+    {"label_fr": "Sidi Makhlouf", "label_ar": "سيدي مخلوف", "lat": 34.1308393, "lng": 3.019392, "osm_place_node_id": 552386382, "demand_kg": 1200, "demand_m3": 4, "window_start_min": 630, "window_end_min": 1140},
+    {"label_fr": "Laghouat", "label_ar": "الأغواط", "lat": 33.8063451, "lng": 2.8802635, "osm_place_node_id": 264573224, "demand_kg": 2400, "demand_m3": 8, "window_start_min": 660, "window_end_min": 1200}
+  ],
+  "vehicles": [
+    {"plate": "T-01", "capacity_kg": 9000, "capacity_m3": 32, "range_km": 850},
+    {"plate": "T-02", "capacity_kg": 9000, "capacity_m3": 32, "range_km": 850},
+    {"plate": "T-03", "capacity_kg": 6000, "capacity_m3": 20, "range_km": 450}
+  ],
+  "service_time_min": 20,
+  "bbox": {"west": 2.3, "south": 33.2, "east": 3.85, "north": 36.7},
+  "notes": "Coordinates are the lat/lng of the named place nodes in the OSM extract (see osm_place_node_id). Depots/drops windows are minutes after midnight. Total demand 16300 kg / 55 m3 exceeds any single vehicle."
+}

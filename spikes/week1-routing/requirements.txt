@@ -1,0 +1,5 @@
+# Tamwin week-1 routing spike — Python 3.11 (see README for why 3.11)
+ortools==9.15.6755
+# Only needed for the slow fallback path when the osmium-tool binary is
+# unavailable (README "Prerequisites").
+osmium==4.3.2

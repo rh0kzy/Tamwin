@@ -1,0 +1,4 @@
+# Local OSM extracts + osmium binary cache (289 MB Geofabrik PBF is never committed)
+data/
+.venv/
+__pycache__/
