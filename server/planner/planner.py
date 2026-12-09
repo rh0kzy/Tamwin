@@ -15,7 +15,9 @@ Result contract (plain dicts, JSON-serialisable)::
       "requested": int, "served": int,
       "unserved": [drop_index, ...], # 1-based; [] iff FEASIBLE
       "total_distance_m": int,
-      "violations": [str, ...],      # verifier output; [] iff FEASIBLE
+      "violations": [str, ...],      # verifier output, or one entry per
+                                     # unserved drop on early-exit paths;
+                                     # [] iff FEASIBLE
       "snap_m": [float, ...] | None, # carried through from the matrix
       "vehicles": [
         {"vehicle_id": ..., "plate": ...,
@@ -37,7 +39,9 @@ Honesty rules:
   dropped stops, never a partial plan dressed as success.
 * ``INFEASIBLE`` (demand over fleet capacity, a single drop heavier than
   every vehicle, no vehicles, or the solver finding no feasible routing)
-  reports every drop as unserved. Nothing is persisted by this core.
+  reports every drop as unserved, with one ``violations`` entry per
+  unserved drop, so ``violations`` is non-empty exactly when the status
+  is ``INFEASIBLE``. Nothing is persisted by this core.
 * Empty request list (no drops) is ``FEASIBLE`` with zero served: there
   is nothing to route, and that is not a failure.
 
@@ -306,6 +310,21 @@ def _empty_vehicle_entries(scenario) -> list[dict]:
     return entries
 
 
+def _unserved_violations(drops, reason: str) -> list[str]:
+    """One violation entry per unserved drop for early-exit INFEASIBLE
+    paths (no vehicles / capacity precheck / solver found nothing).
+
+    These are not verifier output -- no plan was built to verify -- so
+    they name each drop and why it was not served, keeping the contract
+    ``violations == []`` iff ``FEASIBLE`` honest.
+    """
+    violations = []
+    for i, drop in enumerate(drops):
+        label = drop.get("label_fr", drop.get("drop_point_id", i + 1))
+        violations.append(f"drop {i + 1} ({label}): unserved - {reason}")
+    return violations
+
+
 def plan_routes(matrix: dict, scenario: dict,
                 time_limit_s: int = DEFAULT_TIME_LIMIT_S) -> dict:
     """Plan routes for ``scenario`` over the prepared ``matrix``.
@@ -355,7 +374,9 @@ def plan_routes(matrix: dict, scenario: dict,
             "served": 0,
             "unserved": list(range(1, n_drops + 1)),
             "total_distance_m": 0,
-            "violations": [],
+            "violations": _unserved_violations(
+                drops, "no vehicles available for requested drops"
+            ),
             "vehicles": [],
         }
 
@@ -377,7 +398,7 @@ def plan_routes(matrix: dict, scenario: dict,
             "served": 0,
             "unserved": list(range(1, n_drops + 1)),
             "total_distance_m": 0,
-            "violations": [],
+            "violations": _unserved_violations(drops, "; ".join(over)),
             "vehicles": _empty_vehicle_entries(scenario),
         }
 
@@ -392,7 +413,11 @@ def plan_routes(matrix: dict, scenario: dict,
             "served": 0,
             "unserved": list(range(1, n_drops + 1)),
             "total_distance_m": 0,
-            "violations": [],
+            "violations": _unserved_violations(
+                drops,
+                "OR-Tools found no feasible routing for the given "
+                "capacities, ranges and time windows",
+            ),
             "vehicles": _empty_vehicle_entries(scenario),
         }
 

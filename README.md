@@ -50,7 +50,7 @@ via adjust-audit + hub field-edit suffices for P0); OPFS storage is later.
 cd apps/web && npm install && npm run dev        # http://localhost:3000
 
 # Web checks (all must pass)
-cd apps/web && npm run lint && npm run typecheck && npm run test:replay && npm run test:i18n && npm run test:store && npm run test:csv && npm run test:qr && npm run test:sync && npm run build
+cd apps/web && npm run lint && npm run typecheck && npm run test:replay && npm run test:i18n && npm run test:store && npm run test:csv && npm run test:qr && npm run test:sync && npm run test:planner-derive && npm run build
 python3.11 -m pytest server/tests -q && python3.11 -m unittest discover -s server/planner/tests -v
 npm run start                                     # production serve
 
@@ -87,22 +87,26 @@ planner/print airplane-mode flows remain unproven):
   cached `/` as offline fallback, and `/_next/static/*` plus
   `/sql-wasm.wasm` are cache-first at runtime (fixture JSON is bundled
   into those JS chunks, so it is covered after the first visit). No API
-  caching (the web app makes no API calls), no background sync.
+  response caching in the service worker (the web app calls the optional
+  hub when online — sync push/pull and `POST /plan` — and works offline
+  without it), no background sync.
 - Ledger replay derives on-hand/by-type totals from stored events
   (SQL aggregation + rebuilt `stock_levels`; the pure-TS `replay.ts`
   remains for fixture pages/tests); there is deliberately **no
   edit/delete path for events** — append-only triggers in the schema
-  reject UPDATE/DELETE (spec M-2). The conflict modal records a
-  resolution note in the UI only — sync/resolution writes are not built
-  yet (M-5 is a later slice).
+  reject UPDATE/DELETE (spec M-2). Conflict resolution is built: it
+  appends a zero-qty audit event locally and pushes a resolution
+  field-edit to the hub (pulled `field_edit` events stay session-local
+  in the browser — see the honest limits in the Integrated P0 note).
 - `server/` hub: sync push/pull/conflicts + `POST /plan` implemented, but
   no auth/TLS (localhost CORS only) — a local research prototype, never
   expose it. Planner consumes a prepared matrix only (no OSM graph
   building in the hub; that stays spike-side). The spikes remain
   standalone Python harnesses.
-- Dependencies are intentionally minimal: Next.js/React/TypeScript and
-  sql.js (only runtime dep added for the store) in `apps/web`,
-  FastAPI/uvicorn only in `server/`.
+- Dependencies are intentionally minimal: Next.js/React/TypeScript,
+  sql.js (browser store) and qrcode (voucher generation) in `apps/web`;
+  FastAPI/uvicorn plus the pinned OR-Tools planner (`ortools==9.15.6755`,
+  Python 3.11) in `server/`.
 
 ## Why this exists
 
@@ -144,13 +148,14 @@ forecasting, blockchain, 3D digital twin, AI chatbot.
 | Path | What goes there |
 |---|---|
 | `apps/web/` | Next.js PWA (offline store, RTL UI, QR vouchers) |
-| `server/` | Optional FastAPI hub (ingest/sync endpoint) |
+| `server/` | Optional FastAPI hub (sync push/pull/conflicts + `POST /plan`) |
+| `server/planner/` | OR-Tools VRP planner core on a prepared matrix (+ independent verifier, tests) |
 | `fixtures/` | Labelled sample data only — never real stock data |
 | `benchmarks/` | Planning-time, sync-convergence and ledger-replay harnesses + results |
 | `spikes/week1-sync/` | Week-1 pass/fail spike: two offline profiles converge byte-identical |
 | `spikes/week1-routing/` | Week-1 pass/fail spike: Blida→Laghouat route on OSM extract < 60 s |
 | `docs/` | v1 spec, 8-bot verdict, gap analysis |
-| `design/` | `tamwin-ui.html` — single-file clickable UI mockup (baseline, pending Aymen's edits) |
+| `design/` | `tamwin-ui.html` (baseline mockup, pending Aymen's edits) + `tamwin-ui-p0.html` (P0 integration mockup) |
 
 ## Build order (from the approved spec)
 

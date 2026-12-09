@@ -82,20 +82,46 @@ class TestSpikeScenario(unittest.TestCase):
 
 
 class TestInfeasibleAndEmpty(unittest.TestCase):
+    def assert_unserved_violations(self, result, expected_unserved):
+        # Contract: violations is non-empty exactly when INFEASIBLE, with
+        # one entry per unserved drop naming the drop and the reason.
+        self.assertEqual(result["unserved"], expected_unserved)
+        self.assertEqual(len(result["violations"]), len(expected_unserved), result)
+        for idx, violation in zip(expected_unserved, result["violations"]):
+            self.assertIn(f"drop {idx}", violation)
+            self.assertIn("unserved", violation)
+
     def test_infeasible_capacity_total(self):
         matrix, scenario = synthetic(n_drops=2, demand_kg=600, capacity_kg=1000)
         result = plan_routes(matrix, scenario, time_limit_s=1)
         self.assertEqual(result["status"], "INFEASIBLE")
         self.assertEqual(result["served"], 0)
-        self.assertEqual(result["unserved"], [1, 2])
         self.assertIn("capacity", result["reason"])
+        self.assert_unserved_violations(result, [1, 2])
+        self.assertTrue(all("capacity" in v for v in result["violations"]), result)
 
     def test_infeasible_single_drop_heavier_than_every_vehicle(self):
         matrix, scenario = synthetic(n_drops=1, demand_kg=5000, capacity_kg=1000)
         # Total-demand precheck also fires here (5000 > 1000 fleet total).
         result = plan_routes(matrix, scenario, time_limit_s=1)
         self.assertEqual(result["status"], "INFEASIBLE")
-        self.assertEqual(result["unserved"], [1])
+        self.assert_unserved_violations(result, [1])
+
+    def test_solver_no_feasible_routing_populates_violations(self):
+        matrix, scenario = synthetic(n_drops=1)
+        # Unreachable window: earliest arrival (depot open + 10 h leg) is
+        # past the drop window end, so the solver finds no routing while
+        # totals fit the fleet (no capacity precheck fires).
+        matrix["time_s"][0][1] = 36000
+        matrix["time_s"][1][0] = 36000
+        scenario["drops"][0]["window_end_min"] = 720
+        result = plan_routes(matrix, scenario, time_limit_s=5)
+        self.assertEqual(result["status"], "INFEASIBLE", result)
+        self.assertNotEqual(result["solver_status"], "CAPACITY_PRECHECK")
+        self.assert_unserved_violations(result, [1])
+        self.assertTrue(
+            all("no feasible routing" in v for v in result["violations"]), result
+        )
 
     def test_empty_requests_are_feasible_with_zero_served(self):
         matrix, scenario = synthetic(n_drops=0)
@@ -104,6 +130,7 @@ class TestInfeasibleAndEmpty(unittest.TestCase):
         self.assertEqual(result["served"], 0)
         self.assertEqual(result["requested"], 0)
         self.assertEqual(result["unserved"], [])
+        self.assertEqual(result["violations"], [])
         self.assertEqual(result["vehicles"][0]["stops"], [])
         self.assertEqual(result["vehicles"][0]["route_distance_m"], 0)
 
@@ -112,7 +139,8 @@ class TestInfeasibleAndEmpty(unittest.TestCase):
         scenario = {**scenario, "vehicles": []}
         result = plan_routes(matrix, scenario, time_limit_s=1)
         self.assertEqual(result["status"], "INFEASIBLE")
-        self.assertEqual(result["unserved"], [1])
+        self.assert_unserved_violations(result, [1])
+        self.assertTrue(all("no vehicles" in v for v in result["violations"]), result)
 
 
 class TestInputValidation(unittest.TestCase):

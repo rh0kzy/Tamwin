@@ -49,6 +49,11 @@ export default function RequestsPage() {
   const [planErr, setPlanErr] = useState(false);
   const [showDemo, setShowDemo] = useState(false);
   const [livePlan, setLivePlan] = useState<PlanLike | null>(null);
+  // Origin of the displayed plan, drives the heading label: a refused or
+  // unreachable live attempt resets it to the demo fallback (and clears
+  // any earlier plan) so the heading never keeps claiming a verified
+  // live plan from an earlier click.
+  const [planOrigin, setPlanOrigin] = useState<'live' | 'hub-demo' | 'demo-fallback' | null>(null);
   const [savedPlan, setSavedPlan] = useState<SavedPlan | null>(null);
 
   useEffect(() => {
@@ -105,6 +110,8 @@ export default function RequestsPage() {
     if (!derived.ok) {
       setPlanMsg(`${refuseMsg(derived.code, derived.skus)} ${t('plan.demoFallback')}`);
       setPlanErr(true);
+      setLivePlan(null);
+      setPlanOrigin('demo-fallback');
       setShowDemo(true);
       setPlanBusy(false);
       return;
@@ -115,6 +122,7 @@ export default function RequestsPage() {
         scenario: derived.scenario,
       })) as PlanLike;
       setLivePlan(plan);
+      setPlanOrigin('live');
       setShowDemo(false);
       persistPlan(plan, 'live');
       setPlanMsg(t('plan.feasible'));
@@ -123,17 +131,22 @@ export default function RequestsPage() {
         const payload = (err.payload ?? {}) as { error?: string; detail?: string; plan?: PlanLike };
         if (payload.error === 'ERR_PLAN_INFEASIBLE' && payload.plan) {
           setLivePlan(payload.plan);
+          setPlanOrigin('live');
           setShowDemo(false);
           setPlanMsg(t('plan.infeasible'));
           setPlanErr(true);
         } else {
           setPlanMsg(`${t('plan.hubUnreachable')} ${t('plan.demoFallback')}`);
           setPlanErr(true);
+          setLivePlan(null);
+          setPlanOrigin('demo-fallback');
           setShowDemo(true);
         }
       } else {
         setPlanMsg(`${t('plan.hubUnreachable')} ${t('plan.demoFallback')}`);
         setPlanErr(true);
+        setLivePlan(null);
+        setPlanOrigin('demo-fallback');
         setShowDemo(true);
       }
     } finally {
@@ -151,6 +164,7 @@ export default function RequestsPage() {
         scenario: PLANNER_SCENARIO,
       })) as PlanLike;
       setLivePlan(plan);
+      setPlanOrigin('hub-demo');
       setShowDemo(false);
       persistPlan(plan, 'spike-demo-via-hub');
       setPlanMsg(`${t('plan.feasible')} ${t('plan.demoFallback')}`);
@@ -159,6 +173,7 @@ export default function RequestsPage() {
         const payload = (err.payload ?? {}) as { plan?: PlanLike };
         if (payload.plan) {
           setLivePlan(payload.plan);
+          setPlanOrigin('hub-demo');
           setShowDemo(false);
           setPlanMsg(t('plan.infeasible'));
           setPlanErr(true);
@@ -168,6 +183,8 @@ export default function RequestsPage() {
       }
       setPlanMsg(`${t('plan.hubUnreachable')} ${t('plan.demoFallback')}`);
       setPlanErr(true);
+      setLivePlan(null);
+      setPlanOrigin('demo-fallback');
       setShowDemo(true);
     } finally {
       setPlanBusy(false);
@@ -388,7 +405,11 @@ export default function RequestsPage() {
         {displayedPlan ? (
           <div style={{ marginTop: 12 }}>
             <p style={{ fontWeight: 800, margin: 0 }}>
-              {showDemo && !livePlan ? t('plan.demoFallback') : t('plan.feasible')}{' '}
+              {displayedPlan.status === 'INFEASIBLE'
+                ? t('plan.infeasible')
+                : planOrigin === 'live'
+                  ? t('plan.feasible')
+                  : t('plan.demoFallback')}{' '}
               <span className="num" dir="ltr">
                 {displayedPlan.served ?? displayedPlan.vehicles?.reduce((a, v) => a + (v.stops?.length ?? 0), 0) ?? 0}/{displayedPlan.requested ?? '—'}
               </span>{' '}

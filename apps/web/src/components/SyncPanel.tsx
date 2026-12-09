@@ -129,12 +129,15 @@ export default function SyncPanel() {
         since = page.nextCursor;
         hasMore = page.hasMore;
       }
+      // Persist the pull cursor ONLY after the append below completes:
+      // if appendEventsBatch throws, the cursor stays put so a retry
+      // re-pulls the same pages instead of skipping unappended events.
+      if (missingInputs.length > 0) await appendEventsBatch(missingInputs);
       try {
         window.localStorage.setItem('tamwin-sync-cursor', since);
       } catch {
         // cursor loss just re-pulls idempotently next time
       }
-      if (missingInputs.length > 0) await appendEventsBatch(missingInputs);
       setFieldEdits(pulledFieldEdits);
 
       // Conflicts: hub list + local detection over stock + pulled edits.

@@ -26,6 +26,7 @@ jobs:
       - run: npm run test:csv
       - run: npm run test:qr
       - run: npm run test:sync
+      - run: npm run test:planner-derive
       - run: npm run build
 
   spikes:
