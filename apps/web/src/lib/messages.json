@@ -16,7 +16,7 @@
     "ar": "لا توجد تغييرات معلقة"
   },
   "sync.last": {
-    "fr": "Dernière synchro",
+    "fr": "Dernière synchronisation",
     "ar": "آخر مزامنة"
   },
   "sync.pending": {
@@ -32,8 +32,8 @@
     "ar": "العربية"
   },
   "proto.label": {
-    "fr": "Données d'exemple (fixture) · Prototype de recherche",
-    "ar": "بيانات تجريبية (نماذج) · نموذج بحث"
+    "fr": "Données d'exemple · Prototype de recherche",
+    "ar": "بيانات تجريبية · نموذج بحثي"
   },
   "nav.dashboard": {
     "fr": "Tableau de bord",
@@ -48,12 +48,12 @@
     "ar": "الطلبات والجولات"
   },
   "nav.voucher": {
-    "fr": "Bons et impressions",
-    "ar": "الإيصالات والطباعة"
+    "fr": "Bons de sortie",
+    "ar": "إيصالات الصرف"
   },
   "side.depot": {
     "fr": "Dépôt — Blida",
-    "ar": "المستودع — بلدية"
+    "ar": "المستودع — البليدة"
   },
   "side.status": {
     "fr": "Statut du dépôt",
@@ -76,23 +76,23 @@
     "ar": "لوحة القيادة"
   },
   "dash.sub": {
-    "fr": "Ce qui nécessite votre attention maintenant, avant les analyses.",
-    "ar": "ما يحتاج إلى اهتمامك الآن، قبل التحليلات."
+    "fr": "Ce qui demande votre attention, avant toute analyse.",
+    "ar": "ما يستدعي انتباهك الآن، قبل أي تحليل."
   },
   "dash.strip": {
-    "fr": "Dépôt ouvert · 4 demandes en attente · 1 conflit à traiter · 1 synchro échouée",
-    "ar": "المستودع مفتوح · 4 طلبات في الانتظار · تصادم واحد للمعالجة · مزامنة واحدة فاشلة"
+    "fr": "Dépôt ouvert · 4 demandes en attente · 1 conflit à traiter · 1 synchronisation échouée",
+    "ar": "المستودع مفتوح · 4 طلبات في الانتظار · تعارض واحد يحتاج إلى معالجة · مزامنة واحدة فاشلة"
   },
   "dash.queue": {
-    "fr": "File d'action",
-    "ar": "قائمة الإجراءات"
+    "fr": "À traiter",
+    "ar": "ما يجب معالجته"
   },
   "dash.clear": {
     "fr": "Tout voir",
     "ar": "عرض الكل"
   },
   "dash.recent": {
-    "fr": "Événements récents (livret)",
+    "fr": "Événements récents (journal)",
     "ar": "الأحداث الأخيرة (الدفتر)"
   },
   "dash.all": {
@@ -104,20 +104,20 @@
     "ar": "دفتر الحركات"
   },
   "led.sub": {
-    "fr": "Livret immuable : rien n'est édité ni supprimé. Le stock se reconstitue en rejouant les événements.",
-    "ar": "دفتر غير قابل للتعديل: لا شيء يُعدّل أو يُحذف. يُعاد بناء المخزون بإعادة تشغيل الأحداث."
+    "fr": "Journal immuable : aucune ligne n'est modifiée ni supprimée. Le stock se reconstitue en rejouant les événements.",
+    "ar": "دفتر حركات ثابت: لا تُعدَّل أي حركة ولا تُحذف. ويُعاد بناء المخزون بإعادة حسابه من الأحداث."
   },
   "led.strip": {
-    "fr": "Aucun événement n'est modifié : chaque entrée, sortie ou ajustement reste tracé avec acteur, heure et référence.",
-    "ar": "لا يتم تعديل أي حدث: كل دخول أو خروج أو تعديل يظل مسجلًا مع العامل والوقت والمرجع."
+    "fr": "Aucun événement n'est modifié : chaque entrée, sortie ou ajustement reste enregistré avec l'agent, l'heure et la référence.",
+    "ar": "لا يُعدَّل أي حدث: كل عملية إدخال أو إخراج أو تسوية تبقى مسجّلة مع اسم العامل ووقتها ومرجعها."
   },
   "led.search": {
-    "fr": "Rechercher un article, une référence ou un acteur…",
-    "ar": "ابحث عن عنصر أو مرجع أو عامل…"
+    "fr": "Rechercher un article, une référence ou un agent…",
+    "ar": "ابحث عن صنف أو مرجع أو عامل…"
   },
   "led.replay": {
-    "fr": "Replay / audit du stock",
-    "ar": "إعادة تشغيل / تدقيق المخزون"
+    "fr": "Rejeu et audit du stock",
+    "ar": "إعادة بناء المخزون وتدقيقه"
   },
   "led.recalc": {
     "fr": "Recalculer le stock à partir des événements",
@@ -132,8 +132,8 @@
     "ar": "تعذّر تحميل السجل المحلي. تحقق من توفر تخزين المتصفح ثم حاول مرة أخرى."
   },
   "store.formError": {
-    "fr": "Vérifiez la quantité (entier positif), l'article, l'acteur et la référence.",
-    "ar": "تحقق من الكمية (عدد صحيح موجب) والعنصر والعامل والمرجع."
+    "fr": "Vérifiez la quantité (entier positif), l'article, l'agent et la référence.",
+    "ar": "تحقق من الكمية (عدد صحيح موجب) والصنف والعامل والمرجع."
   },
   "ledger.appendTitle": {
     "fr": "Enregistrer un mouvement",
@@ -145,14 +145,14 @@
   },
   "form.item": {
     "fr": "Article",
-    "ar": "العنصر"
+    "ar": "الصنف"
   },
   "form.qty": {
     "fr": "Quantité",
     "ar": "الكمية"
   },
   "form.actor": {
-    "fr": "Acteur",
+    "fr": "Agent",
     "ar": "العامل"
   },
   "form.ref": {
@@ -160,24 +160,24 @@
     "ar": "المرجع"
   },
   "form.submit": {
-    "fr": "Enregistrer",
-    "ar": "تسجيل"
+    "fr": "Enregistrer le mouvement",
+    "ar": "تسجيل الحركة"
   },
   "req.title": {
     "fr": "Demandes et tournées",
     "ar": "الطلبات والجولات"
   },
   "req.sub": {
-    "fr": "Demandes ouvertes, plan de chargement par camion et corridor Blida → Laghouat (route N1).",
-    "ar": "الطلبات المفتوحة، خطة التحميل حسب الشاحنة والممر بلدية → الأغواط (الطريق ن1)."
+    "fr": "Demandes ouvertes, plan de chargement par camion et le corridor Blida → Laghouat (route N1).",
+    "ar": "الطلبات المفتوحة، وخطة التحميل لكل شاحنة، وممرّ البليدة → الأغواط (الطريق ن1)."
   },
   "req.strip": {
-    "fr": "La carte est un schéma stylisé, non mesuré : aucun kilomètre ni ETA n'est présenté comme issu d'un calcul routier réel.",
-    "ar": "الخريطة رسم تخطيطي غير مقاس: لا تُقدَّم أي مسافة ولا وقت وصول كناتج لحساب طريق حقيقي."
+    "fr": "La carte est un schéma stylisé, non à l'échelle : ni distance ni temps de trajet n'y sont présentés comme calculés sur une route réelle.",
+    "ar": "الخريطة رسم تخطيطي لا يعتمد على مقاس حقيقي: لا تُقدَّم فيها أي مسافة أو مدة سفر باعتبارها ناتجة عن حساب على طريق حقيقي."
   },
   "req.map": {
-    "fr": "Ordre des arrêts prévu : Blida → Médéa → Djelfa → Laghouat. Chaque arrêt garde sa raison (capacité, créneau, distance).",
-    "ar": "ترتيب التوقفات المخطط: بلدية → المدية → الجلفة → الأغواط. كل توقف يحتفظ برره (السعة، الإطار الزمني، المسافة)."
+    "fr": "Ordre des arrêts prévu : Blida → Médéa → Djelfa → Laghouat. Chaque arrêt indique sa justification (capacité, créneau, distance).",
+    "ar": "ترتيب التوقفات المخطّط له: البليدة → المدية → الجلفة → الأغواط. كل توقف مسبّب (السعة، والنافذة الزمنية، والمسافة)."
   },
   "req.loads": {
     "fr": "Fiches de chargement",
@@ -188,20 +188,20 @@
     "ar": "إيصال صرف"
   },
   "vou.sub": {
-    "fr": "Aperçu imprimable du bon avec code QR et bloc de retour à scanner.",
-    "ar": "معاينة قابلة للطباعة للإيصال مع رمز QR وكتلة الإرجاع للمسح الضوئي."
+    "fr": "Aperçu du bon de sortie, prêt à imprimer, avec code QR et zone de retour à scanner.",
+    "ar": "معاينة إيصال الصرف الجاهزة للطباعة، مع رمز QR ومنطقة الإرجاع المراد مسحها."
   },
   "vou.strip": {
-    "fr": "QR réel généré depuis l'événement choisi ci-dessous. Le checksum détecte les fautes de frappe — ce n'est pas une signature.",
-    "ar": "رمز QR حقيقي مُنشأ من الحدث المختار أدناه. المجموع الاختباري يكشف أخطاء الكتابة — وليس توقيعاً."
+    "fr": "Code QR réel, généré à partir de l'événement choisi ci-dessous. Sa somme de contrôle détecte les erreurs de recopie — ce n'est pas une signature.",
+    "ar": "رمز QR حقيقي أُنشئ من الحدث المختار أدناه. مجموع التحقق يكشف أخطاء النسخ — وهو ليس توقيعاً."
   },
   "vou.bon": {
     "fr": "Bon de sortie — Échantillon",
     "ar": "إيصال صرف — نموذج"
   },
   "vou.depot": {
-    "fr": "Dépôt de Blida · موفر بلدة",
-    "ar": "مستودع بلدية · Depôt Blida"
+    "fr": "Dépôt de Blida · مستودع البليدة",
+    "ar": "مستودع البليدة · Dépôt de Blida"
   },
   "vou.date": {
     "fr": "Date",
@@ -216,36 +216,36 @@
     "ar": "الوجهة"
   },
   "vou.qr": {
-    "fr": "Code QR de retour à scanner (payload v1 ci-dessous)",
-    "ar": "رمز QR للإرجاع للمسح الضوئي (الحمولة v1 أدناه)"
+    "fr": "Code QR du retour à scanner (charge utile v1 ci-dessous)",
+    "ar": "رمز QR الخاص بالإرجاع لمسحه (الحمولة البيانية v1 أدناه)"
   },
   "vou.note": {
-    "fr": "Données d'exemple (fixture) — prototype de recherche",
-    "ar": "بيانات تجريبية (نماذج) — نموذج بحث"
+    "fr": "Données d'exemple — prototype de recherche",
+    "ar": "بيانات تجريبية — نموذج بحثي"
   },
   "vou.lang": {
-    "fr": "AR + FR — rendu identique",
-    "ar": "عربي + فرنسي — العرض نفسه"
+    "fr": "AR + FR — même affichage",
+    "ar": "بالعربية والفرنسية — نفس العرض"
   },
   "vou.print": {
     "fr": "Impression",
     "ar": "الطباعة"
   },
   "vou.btnPrint": {
-    "fr": "Imprimer le bon",
-    "ar": "طباعة الإيصال"
+    "fr": "Imprimer le bon de sortie",
+    "ar": "طباعة إيصال الصرف"
   },
   "vou.btnScan": {
-    "fr": "Démarrer la caméra (scan-retour)",
-    "ar": "بدء الكاميرا (المسح العكسي)"
+    "fr": "Démarrer la caméra pour scanner le retour",
+    "ar": "تشغيل الكاميرا لمسح رمز الإرجاع"
   },
   "vou.total": {
     "fr": "Total des articles",
-    "ar": "إجمالي البنود"
+    "ar": "إجمالي الأصناف"
   },
   "conf.title": {
     "fr": "Conflit de synchronisation",
-    "ar": "تصادم المزامنة"
+    "ar": "تعارض المزامنة"
   },
   "conf.sub": {
     "fr": "Même champ modifié sur deux appareils hors ligne. Choisissez la version à conserver.",
@@ -265,7 +265,7 @@
   },
   "conf.item": {
     "fr": "Article",
-    "ar": "العنصر"
+    "ar": "الصنف"
   },
   "conf.qty": {
     "fr": "Quantité",
@@ -288,7 +288,7 @@
     "ar": "احتفظ بالنسخة ب"
   },
   "conf.done": {
-    "fr": "Résolution enregistrée au livret",
+    "fr": "Résolution enregistrée au journal",
     "ar": "سُجّل الحل في الدفتر"
   },
   "conf.close": {
@@ -297,7 +297,7 @@
   },
   "col.item": {
     "fr": "Article",
-    "ar": "العنصر"
+    "ar": "الصنف"
   },
   "col.type": {
     "fr": "Type",
@@ -309,7 +309,7 @@
   },
   "col.action": {
     "fr": "Action suivante",
-    "ar": "الخطوة التالية"
+    "ar": "الإجراء التالي"
   },
   "col.state": {
     "fr": "État",
@@ -324,11 +324,11 @@
     "ar": "الحدث"
   },
   "col.qty": {
-    "fr": "Qté signée",
-    "ar": "الكمية الموقعة"
+    "fr": "Quantité signée",
+    "ar": "الكمية الموقّعة"
   },
   "col.actor": {
-    "fr": "Acteur",
+    "fr": "Agent",
     "ar": "العامل"
   },
   "col.ref": {
@@ -344,7 +344,7 @@
     "ar": "الوحدة"
   },
   "col.drop": {
-    "fr": "Point de dépôt",
+    "fr": "Point de livraison",
     "ar": "نقطة التسليم"
   },
   "col.prio": {
@@ -352,12 +352,12 @@
     "ar": "الأولوية"
   },
   "col.need": {
-    "fr": "Nécessité",
-    "ar": "الاحتياج بحلول"
+    "fr": "Échéance",
+    "ar": "آخر أجل"
   },
   "col.sku": {
     "fr": "SKU",
-    "ar": "رمز المنتج"
+    "ar": "SKU"
   },
   "q.stocklow": {
     "fr": "Stock bas",
@@ -368,11 +368,11 @@
     "ar": "طلب متأخر"
   },
   "q.conflict": {
-    "fr": "Conflit de synchro",
-    "ar": "تصادم المزامنة"
+    "fr": "Conflit de synchronisation",
+    "ar": "تعارض المزامنة"
   },
   "q.syncerr": {
-    "fr": "Synchro échouée",
+    "fr": "Échec de synchronisation",
     "ar": "فشل المزامنة"
   },
   "col.designation": {
@@ -389,15 +389,15 @@
   },
   "kpi.stockDelta": {
     "fr": "unités positives rejouées",
-    "ar": "وحدات موجبة أُعيد تشغيلها"
+    "ar": "وحدات موجبة أُعيد حسابها"
   },
   "kpi.low": {
     "fr": "Stock bas",
     "ar": "مخزون منخفض"
   },
   "kpi.lowLabel": {
-    "fr": "Références sous le seuil",
-    "ar": "مراجع أقل من الحد الأدنى"
+    "fr": "Références sous le seuil de stock",
+    "ar": "مراجع مخزونها دون الحد الأدنى"
   },
   "kpi.lowDelta": {
     "fr": "Ciment, acier, câble",
@@ -408,8 +408,8 @@
     "ar": "طلبات مفتوحة"
   },
   "kpi.openLabel": {
-    "fr": "Bons à préparer",
-    "ar": "إيصالات للتحضير"
+    "fr": "Demandes à préparer",
+    "ar": "طلبات بانتظار التحضير"
   },
   "kpi.openDelta": {
     "fr": "2 sur la route N1",
@@ -433,23 +433,23 @@
   },
   "req.why": {
     "fr": "Pourquoi ce camion : capacité suffisante, créneau respecté, distance minimale sur la N1.",
-    "ar": "لماذا هذه الشاحنة: سعة كافية، الإطار الزمني محترم، أدنى مسافة على طريق ن1."
+    "ar": "لماذا اختيرت هذه الشاحنة؟ سعتها كافية، ونافذتها الزمنية محترمة، ومسافتها هي الأدنى على الطريق ن1."
   },
   "led.all": {
     "fr": "Tous",
     "ar": "الكل"
   },
   "led.total": {
-    "fr": "Total net (replay)",
-    "ar": "المجموع الصافي (إعادة التشغيل)"
+    "fr": "Total net (rejeu)",
+    "ar": "المجموع الصافي (إعادة البناء)"
   },
   "replay.byItem": {
-    "fr": "Stock dérivé par article (replay)",
-    "ar": "المخزون المشتق حسب العنصر (إعادة التشغيل)"
+    "fr": "Stock calculé par article (rejeu)",
+    "ar": "المخزون المحسوب لكل صنف (إعادة البناء)"
   },
   "replay.byType": {
-    "fr": "Net par type de mouvement (replay)",
-    "ar": "الصافي حسب نوع الحركة (إعادة التشغيل)"
+    "fr": "Total net par type de mouvement (rejeu)",
+    "ar": "الصافي حسب نوع الحركة (إعادة البناء)"
   },
   "state.synced": {
     "fr": "Synchronisé",
@@ -457,7 +457,7 @@
   },
   "state.queued": {
     "fr": "En file",
-    "ar": "في الانتظار"
+    "ar": "بانتظار الإرسال"
   },
   "state.local": {
     "fr": "Local uniquement",
@@ -465,14 +465,14 @@
   },
   "state.failed": {
     "fr": "Échec",
-    "ar": "فشلت"
+    "ar": "فاشلة"
   },
   "type.receipt": {
     "fr": "Réception",
     "ar": "استلام"
   },
   "type.issue": {
-    "fr": "Issue",
+    "fr": "Sortie",
     "ar": "صرف"
   },
   "type.transfer": {
@@ -528,24 +528,24 @@
     "ar": "التنقل"
   },
   "meta.description": {
-    "fr": "Prototype hors ligne de stock de dépôt et de réapprovisionnement (données d'exemple). Arabe et français, RTL.",
-    "ar": "نموذج أولي دون اتصال لإدارة مخزون المستودع وإعادة التموين (بيانات تجريبية). عربي وفرنسي، RTL."
+    "fr": "Prototype hors ligne de gestion de stock en dépôt et de réapprovisionnement (données d'exemple), en arabe et en français (lecture de droite à gauche).",
+    "ar": "نموذج أولي يعمل دون اتصال لإدارة مخزون المستودعات وإعادة التموين (بيانات تجريبية)، بالعربية والفرنسية وبقراءة من اليمين إلى اليسار."
   },
   "notes.dash.1.lead": {
     "fr": "Exceptions d'abord.",
     "ar": "الاستثناءات أولاً."
   },
   "notes.dash.1.body": {
-    "fr": "Pas de graphiques d'accueil : la file d'action répond à « que dois-je faire maintenant ? » avant toute analyse.",
-    "ar": "لا رسوم بيانية في الواجهة: قائمة الإجراءات تجيب عن «ماذا أفعل الآن؟» قبل أي تحليل."
+    "fr": "Pas de graphiques d'accueil : la section « À traiter » répond à « que dois-je faire maintenant ? » avant toute analyse.",
+    "ar": "لا رسوم بيانية في الواجهة الرئيسية: قسم «ما يجب معالجته» يجيب عن «ماذا أفعل الآن؟» قبل أي تحليل."
   },
   "notes.dash.2.lead": {
     "fr": "Le statut n'est jamais la couleur seule.",
     "ar": "الحالة ليست لوناً فقط."
   },
   "notes.dash.2.body": {
-    "fr": "Chaque puce = icône + libellé texte, lisible daltonien et en plein soleil.",
-    "ar": "كل شارة = أيقونة + نص مكتوب، مقروءة لعمى الألوان وتحت الشمس القوية."
+    "fr": "Chaque pastille = icône + libellé texte : lisible par les daltoniens et en plein soleil.",
+    "ar": "كل شارة = أيقونة مع نص مكتوب، بحيث تبقى مقروءة حتى لمن يعاني عمى الألوان وتحت الشمس القوية."
   },
   "notes.dash.3.lead": {
     "fr": "Palette blanc + vert dépôt.",
@@ -560,15 +560,15 @@
     "ar": "مصدر الحقيقة الوحيد."
   },
   "notes.ledger.1.body": {
-    "fr": "Pas de bouton « modifier » sur une ligne d'événement : le stock dérivé est calculé, jamais écrit à la main.",
-    "ar": "لا زر «تعديل» في سطر الحدث: المخزون المشتق يُحسب دائماً، ولا يُكتب يدوياً أبداً."
+    "fr": "Pas de bouton « modifier » sur une ligne d'événement : le stock est toujours calculé, jamais saisi à la main.",
+    "ar": "لا يوجد زر «تعديل» لسطر الحدث: المخزون يُحسب دائماً ولا يُكتب يدوياً أبداً."
   },
   "notes.ledger.2.lead": {
-    "fr": "Filtres réactifs.",
+    "fr": "Filtres instantanés.",
     "ar": "مرشحات فورية."
   },
   "notes.ledger.2.body": {
-    "fr": "Type de mouvement + recherche texte ; le compteur de ligne se met à jour à chaque clic.",
+    "fr": "Type de mouvement + recherche texte : le compteur du nombre de lignes se met à jour à chaque clic.",
     "ar": "نوع الحركة + بحث نصي؛ ويُحدَّث عدّاد الصفوف مع كل نقرة."
   },
   "notes.ledger.3.lead": {
@@ -576,56 +576,56 @@
     "ar": "حالات المزامنة ظاهرة في كل سطر"
   },
   "notes.ledger.3.body": {
-    "fr": "(synchronisé / en file / local uniquement / échec), jamais une boule de chargement mystérieuse.",
-    "ar": "(تمت المزامنة / في الانتظار / محلي فقط / فشلت)، وليس مؤشر تحميل غامضاً أبداً."
+    "fr": "(synchronisé / en file / local uniquement / échec), jamais un indicateur de chargement incompréhensible.",
+    "ar": "(تمت المزامنة / بانتظار الإرسال / محلي فقط / فاشلة)، وليس مجرد مؤشر تحميل غامض."
   },
   "notes.requests.1.lead": {
-    "fr": "La logique s'affiche.",
+    "fr": "La logique est visible.",
     "ar": "المنطق ظاهر للعيان."
   },
   "notes.requests.1.body": {
     "fr": "Chaque affectation camion affiche une ligne « pourquoi ce camion » (capacité, créneau, distance) au lieu d'une boîte noire.",
-    "ar": "كل تخصيص لشاحنة يعرض سطر «لماذا هذه الشاحنة» (السعة، الإطار الزمني، المسافة) بدل صندوق أسود."
+    "ar": "كل تعيين لشاحنة يعرض سطر «لماذا هذه الشاحنة؟» (السعة، والنافذة الزمنية، والمسافة) بدل صندوق أسود."
   },
   "notes.requests.2.lead": {
-    "fr": "La carte n'est jamais miroirée.",
+    "fr": "La carte n'est jamais inversée.",
     "ar": "الخريطة لا تُعكَس أبداً."
   },
   "notes.requests.2.body": {
-    "fr": "L'itinéraire reste de gauche à droite même en arabe ; les points, chiffres et codes SKU restent en LTR (<bdi dir=ltr>).",
-    "ar": "يبقى المسار من اليسار إلى اليمين حتى في العربية؛ وتبقى النقاط والأرقام ورموز SKU في اتجاه LTR."
+    "fr": "L'itinéraire reste orienté de gauche à droite même en arabe ; les points d'arrêt, les chiffres et les codes SKU restent en lecture LTR (<bdi dir=ltr>).",
+    "ar": "يبقى المسار من اليسار إلى اليمين حتى في العربية؛ وتبقى نقاط التوقف والأرقام ورموز SKU من اليسار إلى اليمين."
   },
   "notes.requests.3.lead": {
     "fr": "Honnêteté du prototype.",
     "ar": "صدق النموذج الأولي."
   },
   "notes.requests.3.body": {
-    "fr": "Schéma non mesuré — pas de kilomètres ou ETAs inventés présentés comme du routage réel.",
-    "ar": "رسم تخطيطي غير مقاس — لا مسافات ولا أوقات وصول مخترعة تُقدَّم على أنها نتائج توجيه حقيقي."
+    "fr": "Schéma non mesuré — aucune distance ni aucun temps de trajet inventés présentés comme un vrai calcul d'itinéraire.",
+    "ar": "رسم تخطيطي غير مقاس — لا مسافات ولا مدد سفر مخترعة تُقدَّم باعتبارها ناتجة عن توجيه حقيقي."
   },
   "notes.voucher.1.lead": {
     "fr": "Impression propre.",
     "ar": "طباعة نظيفة."
   },
   "notes.voucher.1.body": {
-    "fr": "Feuille @media print : seule la zone du bon sort sur papier ; chrome et navigation masqués.",
-    "ar": "قاعدة @media print: يخرج على الورق قسم الإيصال وحده؛ وتُخفى الواجهة والتنقّل."
+    "fr": "Règle @media print : seule la zone du bon de sortie est imprimée ; l'interface et la navigation sont masquées.",
+    "ar": "قاعدة @media print: يُطبع قسم إيصال الصرف وحده على الورق، وتُخفى الواجهة والتنقل."
   },
   "notes.voucher.2.lead": {
-    "fr": "QR réel, checksum honnête.",
-    "ar": "QR حقيقي، مجموع اختباري صادق."
+    "fr": "QR réel, somme de contrôle honnête.",
+    "ar": "QR حقيقي، مجموع تحقق صادق."
   },
   "notes.voucher.2.body": {
-    "fr": "Le checksum détecte les erreurs de recopie — jamais présenté comme une signature.",
-    "ar": "المجموع الاختباري يكشف أخطاء النسخ — لا يُقدَّم أبداً كتوقيع."
+    "fr": "La somme de contrôle détecte les erreurs de recopie — elle n'est jamais présentée comme une signature.",
+    "ar": "مجموع التحقق يكشف أخطاء النسخ — ولا يُقدَّم أبداً باعتباره توقيعاً."
   },
   "notes.voucher.3.lead": {
     "fr": "Bilingue AR/FR.",
     "ar": "ثنائي اللغة AR/FR."
   },
   "notes.voucher.3.body": {
-    "fr": "Le même bon rend identiquement en arabe et en français (bascule en un clic en haut de page).",
-    "ar": "الإيصال نفسه يظهر بشكل متطابق بالعربية والفرنسية (تبديل بنقرة واحدة في الأعلى)."
+    "fr": "Le même bon s'affiche à l'identique en arabe et en français (bascule en un clic en haut de page).",
+    "ar": "إيصال الصرف نفسه يظهر بالصورة نفسها بالعربية والفرنسية (يُبدَّل بنقرة واحدة في أعلى الصفحة)."
   },
   "type.expire": {
     "fr": "Péremption",
@@ -640,12 +640,12 @@
     "ar": "التغير الموقّع"
   },
   "store.insufficient": {
-    "fr": "Stock insuffisant : la quantité dépasse le stock en main pour cet article.",
-    "ar": "مخزون غير كافٍ: الكمية تتجاوز المخزون المتوفر لهذا العنصر."
+    "fr": "Stock insuffisant : la quantité demandée dépasse le stock disponible de cet article.",
+    "ar": "مخزون غير كافٍ: الكمية تتجاوز المخزون المتوفر لهذا الصنف."
   },
   "store.reasonRequired": {
-    "fr": "Un motif est requis pour un ajustement ou une péremption.",
-    "ar": "السبب مطلوب للتسوية أو انتهاء الصلاحية."
+    "fr": "Un motif est requis pour tout ajustement ou toute péremption.",
+    "ar": "السبب مطلوب لأي تسوية أو لانتهاء الصلاحية."
   },
   "dash.stripState": {
     "fr": "Dépôt ouvert",
@@ -656,56 +656,56 @@
     "ar": "طلب(ات) مفتوح(ة)"
   },
   "dash.stripPending": {
-    "fr": "événement(s) local(aux) en attente du hub",
-    "ar": "حدث(أحداث) محلية بانتظار المزامنة"
+    "fr": "événement(s) en attente d'envoi au hub",
+    "ar": "حدث (أحداث) بانتظار الإرسال إلى المحور"
   },
   "dash.stripLow": {
-    "fr": "référence(s) basse(s)",
-    "ar": "مرجع(مراجع) منخفضة"
+    "fr": "référence(s) en stock bas",
+    "ar": "مرجع (مراجع) منخفضة المخزون"
   },
   "kpi.events": {
     "fr": "Événements au journal",
     "ar": "أحداث في الدفتر"
   },
   "kpi.eventsLabel": {
-    "fr": "Événements rejoués depuis le store local",
-    "ar": "أحداث أُعيد تشغيلها من المخزن المحلي"
+    "fr": "Événements rejoués depuis le registre local",
+    "ar": "أحداث أُعيد حسابها من السجل المحلي"
   },
   "dash.kpiEventsDelta": {
-    "fr": "en attente locale (hub absent)",
-    "ar": "محلية بانتظار المزامنة"
+    "fr": "en attente d'envoi (hub injoignable)",
+    "ar": "بانتظار الإرسال إلى المحور"
   },
   "dash.kpiLowNone": {
-    "fr": "Aucune référence basse",
-    "ar": "لا مرجع منخفض"
+    "fr": "Aucune référence en stock bas",
+    "ar": "لا توجد مراجع منخفضة المخزون"
   },
   "dash.actionOrder": {
     "fr": "Passer commande",
-    "ar": "تقديم طلب"
+    "ar": "تقديم طلب شراء"
   },
   "dash.actionSeeRequests": {
     "fr": "Voir les demandes",
     "ar": "عرض الطلبات"
   },
   "dash.actionSyncPending": {
-    "fr": "Reste local — hub non connecté",
-    "ar": "يبقى محلياً — المزامنة غير متصلة"
+    "fr": "Reste en local — hub injoignable",
+    "ar": "يبقى في السجل المحلي — لا يمكن الوصول إلى المحور"
   },
   "dash.queueEmpty": {
-    "fr": "Aucune exception : dépôt à jour.",
-    "ar": "لا استثناءات: المستودع محدّث."
+    "fr": "Aucune exception : tout est à jour au dépôt.",
+    "ar": "لا توجد استثناءات: كل شيء محدّث في المستودع."
   },
   "req.empty": {
-    "fr": "Aucune demande dans le store local.",
-    "ar": "لا توجد طلبات في المخزن المحلي."
+    "fr": "Aucune demande dans le registre local.",
+    "ar": "لا توجد طلبات في السجل المحلي."
   },
   "vou.selectRef": {
-    "fr": "Bon (référence d'événement)",
-    "ar": "الإيصال (مرجع الحدث)"
+    "fr": "Bon de sortie (référence de l'événement)",
+    "ar": "إيصال الصرف (مرجع الحدث)"
   },
   "vou.empty": {
-    "fr": "Aucun événement de sortie dans le store local.",
-    "ar": "لا أحداث صرف في المخزن المحلي."
+    "fr": "Aucun événement de sortie dans le registre local.",
+    "ar": "لا توجد أحداث صرف في السجل المحلي."
   },
   "vou.from": {
     "fr": "Dépôt :",
@@ -716,7 +716,7 @@
     "ar": "تعذّر تسجيل الحل في السجل المحلي."
   },
   "conf.saving": {
-    "fr": "Enregistrement…",
+    "fr": "Enregistrement en cours…",
     "ar": "جارٍ التسجيل…"
   },
   "form.destDepot": {
@@ -736,8 +736,8 @@
     "ar": "استيراد / تصدير CSV"
   },
   "csv.sub": {
-    "fr": "Importer des feuilles de stock existantes et exporter tout le registre en un clic.",
-    "ar": "استورد جداول المخزون الموجودة وصدّر السجل كاملاً بنقرة واحدة."
+    "fr": "Importer des fichiers de stock existants et exporter tout le registre en un clic.",
+    "ar": "استورد ملفات المخزون الموجودة وصدّر السجل كاملاً بنقرة واحدة."
   },
   "csv.strip": {
     "fr": "Validation complète avant écriture : si une ligne est en erreur, rien n'est importé.",
@@ -745,19 +745,19 @@
   },
   "csv.itemsTitle": {
     "fr": "1 · Articles (CSV)",
-    "ar": "1 · العناصر (CSV)"
+    "ar": "1 · الأصناف (CSV)"
   },
   "csv.itemsHint": {
-    "fr": "Colonnes : sku,name_ar,name_fr,unit,min_stock (+ category,shelf_life_days,unit_weight_kg,unit_volume_m3 optionnelles). Import par sku : nouvel article créé, existant mis à jour (min_stock et poids/volume persistés).",
-    "ar": "الأعمدة: sku,name_ar,name_fr,unit,min_stock (+ category,shelf_life_days,unit_weight_kg,unit_volume_m3 اختيارية). الاستيراد حسب sku: عنصر جديد يُنشأ، وموجود يُحدَّث (يُحفظ min_stock والوزن/الحجم)."
+    "fr": "Colonnes : sku,name_ar,name_fr,unit,min_stock (+ category,shelf_life_days,unit_weight_kg,unit_volume_m3 optionnelles). Import par sku : nouvel article créé, existant mis à jour (min_stock ainsi que le poids et le volume sont conservés).",
+    "ar": "الأعمدة: sku,name_ar,name_fr,unit,min_stock (+ category,shelf_life_days,unit_weight_kg,unit_volume_m3 اختيارية). الاستيراد حسب sku: يُنشأ الصنف الجديد ويُحدَّث الموجود (تُحفظ قيمة min_stock والوزن والحجم)."
   },
   "csv.eventsTitle": {
     "fr": "2 · Événements (CSV)",
     "ar": "2 · الأحداث (CSV)"
   },
   "csv.eventsHint": {
-    "fr": "Colonnes : sku,type,qty_signed,ref_doc,actor,occurred_at,note (+ dest_depot_id pour les transferts). Importez d'abord les articles, puis les événements. Tout-ou-rien : un rapport complet s'affiche et rien n'est écrit en cas d'erreur.",
-    "ar": "الأعمدة: sku,type,qty_signed,ref_doc,actor,occurred_at,note (+ dest_depot_id للتحويلات). استورد العناصر أولاً ثم الأحداث. الكل أو لا شيء: يظهر تقرير كامل ولا يُكتب شيء عند وجود خطأ."
+    "fr": "Colonnes : sku,type,qty_signed,ref_doc,actor,occurred_at,note (+ dest_depot_id pour les transferts). Importez d'abord les articles, puis les événements. Tout ou rien : un rapport complet s'affiche et rien n'est écrit en cas d'erreur.",
+    "ar": "الأعمدة: sku,type,qty_signed,ref_doc,actor,occurred_at,note (+ dest_depot_id للتحويلات). استورد الأصناف أولاً ثم الأحداث. الكل أو لا شيء: يظهر تقرير كامل ولا يُكتب شيء عند وجود خطأ."
   },
   "csv.targetDepot": {
     "fr": "Dépôt cible des événements",
@@ -773,11 +773,11 @@
   },
   "csv.validate": {
     "fr": "Valider",
-    "ar": "تحقق"
+    "ar": "تحقق من البيانات"
   },
   "csv.importItems": {
     "fr": "Importer les articles valides",
-    "ar": "استيراد العناصر الصالحة"
+    "ar": "استيراد الأصناف الصالحة"
   },
   "csv.importEvents": {
     "fr": "Importer les événements valides",
@@ -821,19 +821,19 @@
   },
   "csv.exportItems": {
     "fr": "Articles (CSV)",
-    "ar": "العناصر (CSV)"
+    "ar": "الأصناف (CSV)"
   },
   "csv.exportBackup": {
-    "fr": "Sauvegarde JSON",
-    "ar": "نسخة احتياطية JSON"
+    "fr": "Sauvegarde (JSON)",
+    "ar": "نسخة احتياطية (JSON)"
   },
   "csv.verifyBackup": {
-    "fr": "Vérifier l'aller-retour (sauvegarde)",
-    "ar": "تحقق من الذهاب والإياب (النسخة الاحتياطية)"
+    "fr": "Vérifier l'aller-retour de la sauvegarde",
+    "ar": "التحقق من ذهاب النسخة الاحتياطية وإيابها"
   },
   "csv.verifiedOk": {
     "fr": "Aller-retour vérifié : sauvegarde recalculée et conforme.",
-    "ar": "تم التحقق من الذهاب والإياب: أُعيد حساب النسخة الاحتياطية وهي مطابقة."
+    "ar": "تم التحقق من النسخة الاحتياطية ذهاباً وإياباً: أُعيد حسابها وهي مطابقة."
   },
   "csv.verifiedFail": {
     "fr": "La vérification de la sauvegarde a échoué.",
@@ -885,7 +885,7 @@
   },
   "csv.err.unknown_sku": {
     "fr": "SKU inconnu : importez d'abord cet article.",
-    "ar": "SKU غير معروف: استورد هذا العنصر أولاً."
+    "ar": "SKU غير معروف: استورد هذا الصنف أولاً."
   },
   "csv.err.invalid_qty": {
     "fr": "qty_signed doit être un entier non nul.",
@@ -908,16 +908,16 @@
     "ar": "ملف CSV غير قابل للقراءة (علامات اقتباس غير مغلقة؟)."
   },
   "csv.err.dest_required": {
-    "fr": "Transfert sans dest_depot_id.",
-    "ar": "تحويل بدون dest_depot_id."
+    "fr": "Transfert : dest_depot_id manquant.",
+    "ar": "تحويل: dest_depot_id مفقود."
   },
   "csv.err.dest_forbidden": {
-    "fr": "dest_depot_id interdit hors transfert.",
-    "ar": "dest_depot_id ممنوع خارج التحويلات."
+    "fr": "dest_depot_id est autorisé uniquement pour les transferts.",
+    "ar": "لا يُسمح بـ dest_depot_id إلا في التحويلات."
   },
   "csv.err.dest_same": {
-    "fr": "La destination doit différer du dépôt source.",
-    "ar": "الوجهة يجب أن تختلف عن مستودع المصدر."
+    "fr": "Le dépôt de destination doit être différent du dépôt source.",
+    "ar": "يجب أن يختلف مستودع الوجهة عن مستودع المصدر."
   },
   "csv.err.unknown_dest_depot": {
     "fr": "Dépôt de destination inconnu.",
@@ -928,19 +928,19 @@
     "ar": "حدث رمز QR"
   },
   "vou.qrPayload": {
-    "fr": "Code texte du payload (saisie manuelle)",
-    "ar": "نص الحمولة (إدخال يدوي)"
+    "fr": "Texte de la charge utile (saisie manuelle)",
+    "ar": "نص الحمولة البيانية (إدخال يدوي)"
   },
   "qr.scanTitle": {
-    "fr": "Scan-retour : confirmer un code scanné",
-    "ar": "المسح العكسي: تأكيد رمز ممسوح"
+    "fr": "Confirmer un retour scanné",
+    "ar": "تأكيد رمز إرجاع تم مسحه"
   },
   "qr.scanHint": {
-    "fr": "Caméra (contexte sécurisé Chromium) ou saisie manuelle du code imprimé sous le QR. Un code valide s'affiche pour confirmation avant toute écriture.",
-    "ar": "الكاميرا (سياق آمن في Chromium) أو إدخال يدوي للرمز المطبوع تحت QR. يُعرض الرمز الصالح للتأكيد قبل أي كتابة."
+    "fr": "Utilisez la caméra (contexte sécurisé requis dans Chromium) ou saisissez manuellement le code imprimé sous le QR. Un code valide s'affiche pour confirmation avant tout enregistrement.",
+    "ar": "استخدم الكاميرا (يلزم Chromium وسياق آمن) أو أدخل يدوياً الرمز المطبوع أسفل رمز QR. يُعرض الرمز الصالح لتأكيده قبل تسجيل أي شيء."
   },
   "qr.manualLabel": {
-    "fr": "Code scanné / collé",
+    "fr": "Code scanné ou collé",
     "ar": "الرمز الممسوح / الملصق"
   },
   "qr.manualBtn": {
@@ -956,8 +956,8 @@
     "ar": "إيقاف الكاميرا"
   },
   "qr.actor": {
-    "fr": "Acteur (confirmant)",
-    "ar": "العامل (المؤكِّد)"
+    "fr": "Agent confirmant le retour",
+    "ar": "العامل المؤكِّد"
   },
   "qr.confirmTitle": {
     "fr": "Confirmer ce retour ?",
@@ -965,66 +965,66 @@
   },
   "qr.confirmBtn": {
     "fr": "Confirmer et enregistrer",
-    "ar": "تأكيد والتسجيل"
+    "ar": "تأكيد الإرجاع وتسجيله"
   },
   "qr.cancelBtn": {
     "fr": "Annuler",
     "ar": "إلغاء"
   },
   "qr.alreadyScanned": {
-    "fr": "Déjà enregistré : ce code a déjà produit un événement, aucun doublon écrit.",
-    "ar": "مسجّل سابقاً: أنتج هذا الرمز حدثاً بالفعل، لم يُكتب أي تكرار."
+    "fr": "Déjà enregistré : ce code a déjà donné lieu à un événement; aucun doublon ne sera écrit.",
+    "ar": "سُجّل من قبل: سبق أن أنشأ هذا الرمز حدثاً، ولن يُكتب أي حدث مكرر."
   },
   "qr.unknownSku": {
-    "fr": "SKU inconnu dans le registre local : importez l'article d'abord, rien n'est écrit.",
-    "ar": "SKU غير معروف في السجل المحلي: استورد العنصر أولاً، لم يُكتب شيء."
+    "fr": "SKU inconnu dans le registre local : importez d'abord l'article; rien n'est enregistré.",
+    "ar": "SKU غير معروف في السجل المحلي: استورد الصنف أولاً؛ لن يُسجَّل شيء."
   },
   "qr.transferUnsupported": {
-    "fr": "Transfert non enregistré par scan : le payload v1 ne porte pas de dépôt de destination.",
-    "ar": "لا يُسجَّل التحويل بالمسح: حمولة v1 لا تحمل مستودع وجهة."
+    "fr": "Un transfert ne peut pas être enregistré par scan-retour : la charge utile v1 ne contient pas de dépôt de destination.",
+    "ar": "لا يمكن تسجيل التحويل بمسح رمز الإرجاع: الحمولة البيانية v1 لا تتضمن مستودع وجهة."
   },
   "qr.checksumHonest": {
-    "fr": "Checksum = détection de fautes de frappe uniquement, pas une signature ni une authentification.",
-    "ar": "المجموع الاختباري = كشف أخطاء الكتابة فقط، ليس توقيعاً ولا مصادقة."
+    "fr": "La somme de contrôle sert uniquement à détecter les erreurs de recopie, pas à signer ni à authentifier.",
+    "ar": "مجموع التحقق يكشف أخطاء النسخ فقط؛ فهو ليس توقيعاً ولا وسيلة مصادقة."
   },
   "qr.err.generic": {
     "fr": "Code invalide, rien n'a été enregistré.",
     "ar": "رمز غير صالح، لم يُسجَّل شيء."
   },
   "qr.err.too_large": {
-    "fr": "Payload trop grand pour un QR v1.",
-    "ar": "الحمولة كبيرة جداً لرمز QR v1."
+    "fr": "Charge utile trop volumineuse pour un QR v1.",
+    "ar": "الحمولة البيانية كبيرة جداً على رمز QR v1."
   },
   "qr.err.malformed_json": {
-    "fr": "Le code n'est pas un payload QR Tamwin lisible.",
-    "ar": "الرمز ليس حمولة QR Tamwin قابلة للقراءة."
+    "fr": "Ce code n'est pas une charge utile QR Tamwin lisible.",
+    "ar": "هذا الرمز ليس حمولة بيانية QR Tamwin قابلة للقراءة."
   },
   "qr.err.invalid_shape": {
-    "fr": "Forme du payload invalide.",
-    "ar": "شكل الحمولة غير صالح."
+    "fr": "Charge utile invalide.",
+    "ar": "الحمولة البيانية غير صالحة."
   },
   "qr.err.unsupported_version": {
-    "fr": "Version du payload non prise en charge (v1 attendue).",
-    "ar": "إصدار الحمولة غير مدعوم (يُتوقع v1)."
+    "fr": "Version de la charge utile non prise en charge (v1 attendue).",
+    "ar": "إصدار الحمولة البيانية غير مدعوم (المطلوب v1)."
   },
   "qr.err.missing_field": {
-    "fr": "Champ manquant dans le payload.",
-    "ar": "حقل مفقود في الحمولة."
+    "fr": "Champ manquant dans la charge utile.",
+    "ar": "حقل مفقود في الحمولة البيانية."
   },
   "qr.err.unknown_field": {
-    "fr": "Champ inconnu dans le payload.",
-    "ar": "حقل غير معروف في الحمولة."
+    "fr": "Champ inconnu dans la charge utile.",
+    "ar": "حقل غير معروف في الحمولة البيانية."
   },
   "qr.err.invalid_field": {
-    "fr": "Valeur invalide dans le payload.",
-    "ar": "قيمة غير صالحة في الحمولة."
+    "fr": "Valeur invalide dans la charge utile.",
+    "ar": "قيمة غير صالحة في الحمولة البيانية."
   },
   "qr.err.checksum_mismatch": {
-    "fr": "Checksum incorrect : code altéré ou mal recopié, rien n'est enregistré.",
-    "ar": "مجموع اختباري خاطئ: رمز معدَّل أو منسوخ خطأ، لم يُسجَّل شيء."
+    "fr": "Somme de contrôle incorrecte : code altéré ou mal recopié; rien n'est enregistré.",
+    "ar": "مجموع التحقق غير صحيح: الرمز معدَّل أو منسوخ خطأً، ولن يُسجَّل شيء."
   },
   "qr.err.detector_unavailable": {
-    "fr": "Caméra indisponible ici (Chromium + contexte sécurisé requis) : utilisez la saisie manuelle.",
+    "fr": "Caméra indisponible ici (Chromium et contexte sécurisé requis) : utilisez la saisie manuelle.",
     "ar": "الكاميرا غير متاحة هنا (يلزم Chromium وسياق آمن): استخدم الإدخال اليدوي."
   },
   "qr.err.no_barcode_found": {
@@ -1033,7 +1033,7 @@
   },
   "qr.err.detector_error": {
     "fr": "Le détecteur caméra a échoué : réessayez ou saisissez le code à la main.",
-    "ar": "فشل كاشف الكاميرا: حاول مجدداً أو أدخل الرمز يدوياً."
+    "ar": "فشل كاشف الكاميرا: حاول مرة أخرى أو أدخل الرمز يدوياً."
   },
   "qr.err.generation_failed": {
     "fr": "La génération du QR a échoué.",
@@ -1044,15 +1044,15 @@
     "ar": "المزامنة (محور محلي)"
   },
   "sync.hint": {
-    "fr": "Envoie les événements en attente au hub, puis récupère ceux qui manquent. Aucun marquage « synchronisé » sans acceptation du serveur.",
-    "ar": "يرسل الأحداث المعلقة إلى المحور ثم يجلب الناقص. لا وسم «متزامن» دون قبول الخادم."
+    "fr": "Envoie les événements en attente au hub, puis récupère les événements manquants. Aucun événement n'est marqué « synchronisé » sans acceptation du serveur.",
+    "ar": "يرسل الأحداث المعلّقة إلى المحور، ثم يجلب الأحداث الناقصة. لا يُوسم أي حدث بأنه «متزامن» دون قبول الخادم."
   },
   "sync.now": {
     "fr": "Synchroniser maintenant",
     "ar": "زامن الآن"
   },
   "sync.done": {
-    "fr": "Synchro terminée",
+    "fr": "Synchronisation terminée",
     "ar": "اكتملت المزامنة"
   },
   "sync.pushed": {
@@ -1069,11 +1069,11 @@
   },
   "sync.skippedUnknown": {
     "fr": "ignorés (référence inconnue)",
-    "ar": "تجاهل (مرجع غير معروف)"
+    "ar": "مُتجاهلة (مرجع غير معروف)"
   },
   "sync.hubUnreachable": {
-    "fr": "Hub injoignable : les événements restent en attente locale, rien n'est marqué synchronisé.",
-    "ar": "المحور غير متاح: تبقى الأحداث محلية معلقة، لا شيء يُوسم متزامناً."
+    "fr": "Hub injoignable : les événements restent en attente dans le registre local et rien n'est marqué comme synchronisé.",
+    "ar": "المحور لا يمكن الوصول إليه: تبقى الأحداث معلّقة في السجل المحلي، ولا يُوسم أي منها بأنه متزامن."
   },
   "sync.resolved": {
     "fr": "Résolution enregistrée et envoyée au hub.",
@@ -1081,31 +1081,31 @@
   },
   "sync.conflictTitle": {
     "fr": "Conflit à traiter",
-    "ar": "تصادم للمعالجة"
+    "ar": "تعارض يحتاج إلى معالجة"
   },
   "sync.fieldEditsSession": {
-    "fr": "field_edits de cette session (non persistés dans le store stock)",
-    "ar": "تعديلات حقول هذه الجلسة (غير محفوظة في مخزن الأسهم)"
+    "fr": "field_edits de cette session (non enregistrés dans le registre de stock)",
+    "ar": "تعديلات حقول هذه الجلسة (غير محفوظة في سجل المخزون)"
   },
   "plan.title": {
     "fr": "Planification (hub)",
     "ar": "التخطيط (المحور)"
   },
   "plan.hint": {
-    "fr": "Planification live = dérivation des demandes du registre + matrice préparée + POST /plan. Sans poids d'article ni lignes, refus honnête et plan démo étiqueté.",
-    "ar": "التخطيط المباشر = اشتقاق الطلبات من السجل + مصفوفة محضّرة + POST /plan. دون أوزان أو خطوط، رفض صادق وخطة تجريبية موسومة."
+    "fr": "Planification en direct : les demandes du registre sont dérivées, combinées à la matrice préparée, puis envoyées au hub via POST /plan. Sans poids d'article ni lignes de demande, refus net et plan de démonstration étiqueté comme tel.",
+    "ar": "التخطيط المباشر: تُشتق الطلبات من السجل وتُدمج مع المصفوفة المحضّرة ثم تُرسل إلى المحور عبر POST /plan. وبدون وزن الأصناف أو سطور الطلبات، يُرفض الطلب صراحةً وتُعرض خطة تجريبية موسومة كذلك."
   },
   "plan.liveBtn": {
-    "fr": "Planifier depuis le registre (live)",
+    "fr": "Planifier à partir du registre (en direct)",
     "ar": "خطط من السجل (مباشر)"
   },
   "plan.demoBtn": {
-    "fr": "Planifier le scénario spike via le hub",
-    "ar": "خطط سيناريو spike عبر المحور"
+    "fr": "Planifier le scénario d'exemple via le hub",
+    "ar": "خطّط للسيناريو التجريبي عبر المحور"
   },
   "plan.demoLabel": {
-    "fr": "Plan de démonstration (fixture, hors ligne)",
-    "ar": "خطة عرض (نموذج، دون اتصال)"
+    "fr": "Plan de démonstration (données d'exemple, hors ligne)",
+    "ar": "خطة تجريبية (بيانات تجريبية، دون اتصال)"
   },
   "plan.liveLabel": {
     "fr": "Plan du hub (vérifié)",
@@ -1116,75 +1116,75 @@
     "ar": "مسودة محفوظة محلياً"
   },
   "plan.hubUnreachable": {
-    "fr": "Hub injoignable : plan démo affiché, étiqueté démo.",
-    "ar": "المحور غير متاح: تُعرض الخطة التجريبية موسومة."
+    "fr": "Hub injoignable : un plan de démonstration s'affiche, étiqueté comme tel.",
+    "ar": "المحور لا يمكن الوصول إليه: تُعرض خطة تجريبية موسومة كذلك."
   },
   "plan.infeasible": {
-    "fr": "Plan infaisable renvoyé par le hub.",
+    "fr": "Le hub a renvoyé un plan infaisable.",
     "ar": "أعاد المحور خطة غير قابلة للتنفيذ."
   },
   "plan.err.ERR_PLAN_ITEM_WEIGHT": {
-    "fr": "Article(s) sans poids/volume : plan refusé, aucun poids inventé.",
-    "ar": "عنصر(عناصر) دون وزن/حجم: رُفض التخطيط، لم يُخترع أي وزن."
+    "fr": "Article(s) sans poids ni volume : plan refusé, aucun poids n'est inventé.",
+    "ar": "صنف(أصناف) دون وزن أو حجم: رُفض التخطيط ولم يُخترع أي وزن."
   },
   "plan.err.ERR_PLAN_NO_LINES": {
     "fr": "Aucune ligne de demande dans le registre : importez les lignes d'abord.",
-    "ar": "لا بنود طلب في السجل: استورد البنود أولاً."
+    "ar": "لا توجد سطور طلبات في السجل: استورد سطور الطلبات أولاً."
   },
   "plan.err.ERR_PLAN_DROP_INCOMPLETE": {
-    "fr": "Point de dépôt sans coordonnées ou créneau complet.",
-    "ar": "نقطة تسليم دون إحداثيات أو إطار زمني كامل."
+    "fr": "Point de livraison sans coordonnées complètes ni créneau complet.",
+    "ar": "نقطة تسليم دون إحداثيات كاملة أو نافذة زمنية كاملة."
   },
   "plan.err.ERR_PLAN_VEHICLE_INCOMPLETE": {
-    "fr": "Véhicule sans capacité m³/portée complète dans les données actuelles.",
-    "ar": "مركبة دون سعة حجم/مدى كاملة في البيانات الحالية."
+    "fr": "Véhicule sans capacité (m³) ni autonomie complètes dans les données actuelles.",
+    "ar": "مركبة دون سعة حجم كاملة أو مدى كامل في البيانات الحالية."
   },
   "plan.err.ERR_PLAN_INPUT": {
     "fr": "Entrée de planification invalide pour le hub.",
-    "ar": "مدخل تخطيط غير صالح للموزّع."
+    "ar": "مدخلات التخطيط غير صالحة للمحور."
   },
   "plan.err.generic": {
     "fr": "La planification a échoué.",
     "ar": "فشل التخطيط."
   },
   "plan.served": {
-    "fr": "servis",
-    "ar": "مُخدَّم"
+    "fr": "desservies",
+    "ar": "طلبات مُلبّاة"
   },
   "plan.requested": {
-    "fr": "demandés",
-    "ar": "مطلوب"
+    "fr": "demandées",
+    "ar": "طلبات مطلوبة"
   },
   "sync.noAuth": {
-    "fr": "Hub de recherche local sans authentification.",
+    "fr": "Hub local de recherche, sans authentification.",
     "ar": "محور بحث محلي دون مصادقة."
   },
   "plan.demoFallback": {
-    "fr": "Plan démo (fixture spike) — pas un plan live.",
-    "ar": "خطة تجريبية (نموذج spike) — ليست خطة مباشرة."
+    "fr": "Plan de démonstration (scénario d'exemple) — pas un plan en direct.",
+    "ar": "خطة تجريبية (سيناريو تجريبي) — ليست خطة مباشرة."
   },
   "plan.feasible": {
     "fr": "Plan faisable vérifié.",
     "ar": "خطة قابلة للتنفيذ ومتحقق منها."
   },
   "plan.noLines": {
-    "fr": "Aucune ligne de demande au registre : impossible de dériver la demande.",
-    "ar": "لا خطوط طلب في السجل: لا يمكن اشتقاق الطلب."
+    "fr": "Aucune ligne de demande dans le registre : impossible d'en dériver les demandes.",
+    "ar": "لا توجد سطور طلبات في السجل: لا يمكن اشتقاق الطلبات منه."
   },
   "plan.dropIncomplete": {
-    "fr": "Point de dépôt sans coordonnées/fenêtre : dérivation refusée.",
-    "ar": "نقطة تسليم دون إحداثيات/نافذة: رُفض الاشتقاق."
+    "fr": "Point de livraison sans coordonnées ni créneau : dérivation refusée.",
+    "ar": "نقطة تسليم دون إحداثيات أو نافذة زمنية: رُفض الاشتقاق."
   },
   "plan.vehicleIncomplete": {
-    "fr": "Véhicule sans capacité m3/range : dérivation refusée.",
-    "ar": "مركبة دون سعة/مدى كاملة: رُفض الاشتقاق."
+    "fr": "Véhicule sans capacité (m³) ni autonomie complètes : dérivation refusée.",
+    "ar": "مركبة بيانات سعتها أو مداها غير كاملة: رُفض الاشتقاق."
   },
   "plan.errItemWeight": {
-    "fr": "ERR_PLAN_ITEM_WEIGHT : poids/volume manquant pour",
+    "fr": "ERR_PLAN_ITEM_WEIGHT : poids/volume manquant pour :",
     "ar": "ERR_PLAN_ITEM_WEIGHT: الوزن/الحجم مفقود لـ"
   },
   "plan.errGeneric": {
-    "fr": "Échec de planification (voir le hub).",
-    "ar": "فشل التخطيط (انظر المحور)."
+    "fr": "Échec de la planification.",
+    "ar": "فشل التخطيط."
   }
 }
