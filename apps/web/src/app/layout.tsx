@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { ConflictModal, ConflictProvider } from '@/components/ConflictModal';
 import { IconSprite } from '@/components/Icon';
 import { Shell } from '@/components/Shell';
+import { StoreProvider } from '@/components/StoreProvider';
 import { LangProvider } from '@/lib/i18n';
 import messages from '@/lib/messages.json';
 import './globals.css';
@@ -25,10 +26,12 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <IconSprite />
         <LangProvider>
-          <ConflictProvider>
-            <Shell>{children}</Shell>
-            <ConflictModal />
-          </ConflictProvider>
+          <StoreProvider>
+            <ConflictProvider>
+              <Shell>{children}</Shell>
+              <ConflictModal />
+            </ConflictProvider>
+          </StoreProvider>
         </LangProvider>
       </body>
     </html>

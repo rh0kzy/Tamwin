@@ -33,6 +33,23 @@ test('design-note keys exist for all 4 pages (3 bullets x lead/body)', () => {
   }
 });
 
+test('browser-store labels are present', () => {
+  for (const key of [
+    'store.loading',
+    'store.error',
+    'ledger.appendTitle',
+    'store.formError',
+    'form.type',
+    'form.item',
+    'form.qty',
+    'form.actor',
+    'form.ref',
+    'form.submit',
+  ]) {
+    assert.ok(key in messages, `${key} missing from messages.json`);
+  }
+});
+
 test('labels that bypassed the dictionary before are present', () => {
   for (const key of ['map.corridorLabel', 'common.languageGroup', 'common.navigation', 'meta.description']) {
     assert.ok(key in messages, `${key} missing from messages.json`);

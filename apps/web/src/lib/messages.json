@@ -123,6 +123,46 @@
     "fr": "Recalculer le stock à partir des événements",
     "ar": "إعادة حساب المخزون من الأحداث"
   },
+  "store.loading": {
+    "fr": "Chargement du registre local…",
+    "ar": "جارٍ تحميل السجل المحلي…"
+  },
+  "store.error": {
+    "fr": "Le registre local n'a pas pu être chargé. Vérifiez que le stockage du navigateur est disponible, puis réessayez.",
+    "ar": "تعذّر تحميل السجل المحلي. تحقق من توفر تخزين المتصفح ثم حاول مرة أخرى."
+  },
+  "store.formError": {
+    "fr": "Vérifiez la quantité (entier positif), l'article, l'acteur et la référence.",
+    "ar": "تحقق من الكمية (عدد صحيح موجب) والعنصر والعامل والمرجع."
+  },
+  "ledger.appendTitle": {
+    "fr": "Enregistrer un mouvement",
+    "ar": "تسجيل حركة"
+  },
+  "form.type": {
+    "fr": "Type",
+    "ar": "النوع"
+  },
+  "form.item": {
+    "fr": "Article",
+    "ar": "العنصر"
+  },
+  "form.qty": {
+    "fr": "Quantité",
+    "ar": "الكمية"
+  },
+  "form.actor": {
+    "fr": "Acteur",
+    "ar": "العامل"
+  },
+  "form.ref": {
+    "fr": "Référence",
+    "ar": "المرجع"
+  },
+  "form.submit": {
+    "fr": "Enregistrer",
+    "ar": "تسجيل"
+  },
   "req.title": {
     "fr": "Demandes et tournées",
     "ar": "الطلبات والجولات"

@@ -1,0 +1,162 @@
+'use client';
+
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
+import { EVENTS } from '@/lib/fixtures';
+import { createSqlJsLedgerStore, type LedgerStore } from '@/lib/store/ledgerStore';
+import { loadDbBytes, loadDeviceId, saveDbBytes, saveDeviceId } from '@/lib/store/persist';
+import { seedFromEvents } from '@/lib/store/seed';
+import { createUlidGenerator } from '@/lib/store/ulid';
+import type {
+  AppendEventInput,
+  DepotRecord,
+  ItemRecord,
+  StockEventRecord,
+  StoreReplayResult,
+} from '@/lib/types';
+
+export interface StoreContextValue {
+  ready: boolean;
+  error: string | null;
+  events: StockEventRecord[];
+  items: ItemRecord[];
+  depots: DepotRecord[];
+  replayResult: StoreReplayResult | null;
+  syncedIds: ReadonlySet<string>;
+  appendEvent(input: AppendEventInput): Promise<void>;
+  refresh(): Promise<void>;
+}
+
+const StoreContext = createContext<StoreContextValue | null>(null);
+
+interface InitializedStore {
+  store: LedgerStore;
+  deviceId: string;
+  syncedIds: Set<string>;
+}
+
+// Module-level promise: StrictMode double-mounts must init (and seed) once.
+let initPromise: Promise<InitializedStore> | null = null;
+
+async function initStoreOnce(): Promise<InitializedStore> {
+  if (!initPromise) {
+    initPromise = (async (): Promise<InitializedStore> => {
+      try {
+        let deviceId = await loadDeviceId();
+        if (!deviceId) {
+          deviceId = createUlidGenerator(
+            () => Date.now(),
+            () => Math.random(),
+          )();
+          await saveDeviceId(deviceId);
+        }
+        const store = await createSqlJsLedgerStore({
+          locateWasm: (file) => `/${file}`,
+          onPersist: saveDbBytes,
+        });
+        await store.init();
+        const bytes = await loadDbBytes();
+        if (bytes) await store.importBytes(bytes);
+        const before = await store.listEvents();
+        await seedFromEvents(store, EVENTS, deviceId);
+        const after = await store.listEvents();
+        const syncedIds = new Set(
+          (before.length > 0 ? before : after).map((e) => e.id),
+        );
+        return { store, deviceId, syncedIds };
+      } catch (err) {
+        initPromise = null;
+        throw err;
+      }
+    })();
+  }
+  return initPromise;
+}
+
+export function StoreProvider({ children }: { children: ReactNode }) {
+  const [ready, setReady] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [events, setEvents] = useState<StockEventRecord[]>([]);
+  const [items, setItems] = useState<ItemRecord[]>([]);
+  const [depots, setDepots] = useState<DepotRecord[]>([]);
+  const [replayResult, setReplayResult] = useState<StoreReplayResult | null>(null);
+  const [syncedIds, setSyncedIds] = useState<ReadonlySet<string>>(new Set());
+  const storeRef = useRef<LedgerStore | null>(null);
+  const deviceIdRef = useRef<string>('local-device');
+
+  const refresh = useCallback(async (): Promise<void> => {
+    const store = storeRef.current;
+    if (!store) return;
+    const [nextEvents, nextItems, nextDepots, nextReplay] = await Promise.all([
+      store.listEvents(),
+      store.listItems(),
+      store.listDepots(),
+      store.replay(),
+    ]);
+    setEvents(nextEvents);
+    setItems(nextItems);
+    setDepots(nextDepots);
+    setReplayResult(nextReplay);
+  }, []);
+
+  useEffect(() => {
+    let cancelled = false;
+    initStoreOnce()
+      .then(async (initialized) => {
+        if (cancelled) return;
+        storeRef.current = initialized.store;
+        deviceIdRef.current = initialized.deviceId;
+        setSyncedIds(initialized.syncedIds);
+        await refresh();
+        if (!cancelled) setReady(true);
+      })
+      .catch((err: unknown) => {
+        if (!cancelled) {
+          setError(err instanceof Error ? err.message : String(err));
+        }
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [refresh]);
+
+  const appendEvent = useCallback(
+    async (input: AppendEventInput): Promise<void> => {
+      const store = storeRef.current;
+      if (!store) throw new Error('Store not ready');
+      await store.appendEvent({
+        ...input,
+        originDeviceId: input.originDeviceId ?? deviceIdRef.current,
+      });
+      await refresh();
+    },
+    [refresh],
+  );
+
+  const value: StoreContextValue = {
+    ready,
+    error,
+    events,
+    items,
+    depots,
+    replayResult,
+    syncedIds,
+    appendEvent,
+    refresh,
+  };
+
+  return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
+}
+
+export function useStore(): StoreContextValue {
+  const ctx = useContext(StoreContext);
+  if (!ctx) throw new Error('useStore must be used inside <StoreProvider>');
+  return ctx;
+}
