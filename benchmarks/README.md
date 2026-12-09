@@ -5,8 +5,9 @@ planning quality vs a spreadsheet-style baseline (B-1), sync convergence
 at 1000 ops across partitions (B-2), and the ledger replay property
 (B-3). Every number below is pasted from the committed
 `results/b1.json` / `b2.json` / `b3.json` produced by the run that
-generated this README; rerunning regenerates those JSONs (timings move
-slightly, distances/hashes are deterministic — see limits).
+generated this README; rerunning regenerates the requested benchmarks'
+JSONs (timings move slightly, distances/hashes are deterministic — see
+limits).
 
 Sample/synthetic data only — no real stock, coordinates beyond the
 committed spike scenario, or operational data.
@@ -30,6 +31,14 @@ Machine/date for the measured run pasted here: 2026-12-09, AMD Ryzen 7
 Python 3.11.16, Node v26.8.1, repo head `d0b8c7b` on top of origin
 base `18dc28a` (the `git_sha` recorded inside each JSON). Full per-run
 values are in the JSONs (`machine`, `generated_at_utc`).
+
+Provenance: `d0b8c7b516e15c9d9c3bf42d9cbe8e2fd8575108` is the pre-rebase
+measured commit recorded in the JSONs; it is not in current history —
+`3d2460a` committed these JSONs on base `18dc28a`, and later HEAD
+commits postdate this run. The tables below match the committed JSONs
+(verified against them); rerun `benchmarks/run_benchmarks.sh` before
+quoting them as current-HEAD numbers (distances/hashes are expected
+to be unchanged; timings will move).
 
 ## B-1 — planning: OR-Tools vs modelled spreadsheet baseline
 
@@ -145,16 +154,20 @@ events). Baseline totals (all paths agree): byType
 grandNet **100**, 13 events; per-item on-hand: Ciment 135,
 Acier 45, Câble 210, Boulons −290.
 
-Cases (all asserted, exit 0 only if all pass):
+Cases (all 9 checks in `results/b3.json`, all asserted, exit 0 only if
+all pass):
 
 | Case | Result |
 |---|---|
-| export → replay (JSON round-trip into `replay.ts`) | figures deep-equal to baseline |
-| export → replay (LedgerStore `exportBytes`→`importBytes`) | `store.replay()` deep-equal before/after |
-| shuffled order (3 seeded shuffles into `replay.ts`; shuffled seed into LedgerStore) | identical totals |
-| duplicated deliveries ×2 shuffled → `mergeEvents` (ULID set-union) → `replay.ts` | 26 deliveries collapse to 13 events, grandNet 100 |
-| re-seed LedgerStore with same fixture (duplicate delivery) | still 13 events, replay unchanged |
-| `mergeEvents(a,b)` vs `mergeEvents(b,a)` | identical merged id order |
+| `replay.ts` baseline matches hand-computed fixture totals | byType `{receipt: 550, issue: -457, transfer: -100, adjust: 7, expire: 0}`, grandNet 100, 13 events |
+| export → replay (JSON round-trip) reproduces `replay.ts` figures exactly | JSON stringify/parse round-trip deep-equal |
+| shuffled order replays to identical `replay.ts` totals | 3 seeded shuffles identical (byItem compared order-sorted) |
+| `replay.ts` alone does NOT dedupe (documented layering) | duplicated input doubles grandNet 100 → 200: dedupe belongs to merge/store layers |
+| duplicate deliveries collapse via sync `mergeEvents` (by ULID), then replay identical | 26 deliveries (each ×2, shuffled) → merged 13 → grandNet 100 |
+| `mergeEvents` is direction-independent | `mergeEvents(a,b)` ids == `mergeEvents(b,a)` ids |
+| LedgerStore seeded replay matches `replay.ts` figures | store grandNet 100, byType as baseline |
+| LedgerStore `exportBytes`→`importBytes` replay identical | bytes round-trip deep-equal; re-seed after restore still 13 events, same replay |
+| LedgerStore seeded from shuffled fixture replays to identical totals | shuffled seed → identical byType/grandNet/byItem |
 
 Honest layering finding, asserted rather than hidden: **`replay.ts`
 alone does not dedupe** — feeding it a doubled list doubles grandNet
@@ -171,8 +184,10 @@ a scaling claim.
 
 ## Regenerating
 
-`results/*.json` are regenerated on every run and should be committed
-with any README table updates; if a rerun's timings differ from the
-tables above, paste the new JSON values (distances and the B-2 hash
+`results/*.json` are regenerated for each requested benchmark on every
+run of that benchmark (`run_benchmarks.sh b1|b2|b3` touches only that
+target) and should be committed with any README table updates; if a
+rerun's timings differ from the tables above, paste the new JSON
+values (distances and the B-2 hash
 should not move; if they do, that is a finding, investigate before
 committing).

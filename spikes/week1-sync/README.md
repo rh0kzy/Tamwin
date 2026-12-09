@@ -68,7 +68,7 @@ Tamwin week-1 sync spike — seed=20261209 ops/device=310
 Base (genesis) events: 60  initial A->B sync: 60
 Divergent stock ops: A=310 B=310 total=620 by type={'issue': 210, 'transfer': 132, 'receipt': 174, 'adjust': 104}
 Injected conflicts: 12 pairs (+10 non-conflicting field edits)
-Merge: B->A 326 events, A->B 328 events, 197.7 ms; derive+detect 65.8 ms; 2nd round moved 0
+Merge: B->A 326 events, A->B 328 events, 194.4 ms; derive+detect 63.2 ms; 2nd round moved 0
 Event-log SHA-256  A=6636fa270e0f71d6db12abd4ddd027fc2de583929f3eb89982aa17a5fe491ccb
 Event-log SHA-256  B=6636fa270e0f71d6db12abd4ddd027fc2de583929f3eb89982aa17a5fe491ccb  match=True
 Lost events: A=0 B=0  (expected union=714)
@@ -92,9 +92,11 @@ Reading the numbers precisely:
   keys) hashes identically on both devices: SHA-256
   `6636fa27…a491ccb` on A and B. It does **not** claim the two SQLite
   *files* are byte-identical (page layout is an implementation detail).
-- **Merge time 197.7 ms / derive+detect 65.8 ms** are from this run on this
-  machine (n=1). Timings vary per run/machine; counts, hashes and conflict
-  results are deterministic for a given seed and were reproduced across
+- **Merge time 194.4 ms / derive+detect 63.2 ms** are from this run on
+  this machine (n=1; committed `out/results.json`: `merge_seconds`
+  0.1944, `derive_and_detect_seconds` 0.0632). Timings vary per
+  run/machine; counts, hashes and conflict results are deterministic
+  for a given seed and were reproduced across
   runs (same SHA-256 `6636fa27…`). A second seed was also run as a sanity
   check (`--seed 7 --ops-per-device 260`): 520 divergent ops, 0 lost,
   hashes matched, 12/12 conflicts flagged — PASS.

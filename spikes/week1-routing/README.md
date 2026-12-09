@@ -167,8 +167,9 @@ Sidi Makhlouf 325.0 / 227, Laghouat 366.9 / 254.
 - **Bbox clip:** shortest paths are searched inside
   2.3–3.85°E / 33.2–36.7°N only; exotic detours outside the corridor
   box are invisible to this spike.
-- No spreadsheet baseline was measured (spec benchmark B-1 is separate
-  from this AC-4 gate). n=1 machine, self-measured.
+- No human spreadsheet baseline was measured (the modelled clerk
+  baseline is benchmark B-1 in `benchmarks/`; separate from this AC-4
+  gate). n=1 machine, self-measured.
 - Research prototype: sample fixture data only, no affiliation with
   any ministry or army, no security claims. OSM data © OpenStreetMap
   contributors, ODbL.
