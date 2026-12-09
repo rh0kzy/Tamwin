@@ -121,6 +121,60 @@ test('ulid generator is unique and monotonic within one millisecond', () => {
   for (const id of ids) assert.match(id, /^[0-9A-HJKMNP-TV-Z]{26}$/);
 });
 
+test('seed is atomic: failed batch persist leaves no partial events and reseeds cleanly', async () => {
+  let fail = true;
+  let persistCalls = 0;
+  const store = await createSqlJsLedgerStore({
+    onPersist: () => {
+      persistCalls += 1;
+      if (fail) throw new Error('quota exceeded');
+    },
+  });
+  await store.init();
+  await assert.rejects(seedFromEvents(store, EVENTS, 'device-test'), /quota/);
+  assert.equal((await store.listEvents()).length, 0);
+  fail = false;
+  persistCalls = 0;
+  await seedFromEvents(store, EVENTS, 'device-test');
+  assert.equal(persistCalls, 1); // one batch = one persist
+  const result = await store.replay();
+  assert.equal(result.eventCount, 13);
+  assert.equal(result.byType.receipt, 550);
+  assert.equal(result.grandNet, 0);
+  store.close();
+});
+
+test('failed persist rolls back the append; retry counts once', async () => {
+  let fail = false;
+  const store = await createSqlJsLedgerStore({
+    onPersist: () => {
+      if (fail) throw new Error('quota exceeded');
+    },
+  });
+  await store.init();
+  const seed = await seedFromEvents(store, EVENTS, 'device-test');
+  const itemId = seed.itemIdByName['Ciment CPJ-42,5'];
+  const input = {
+    depotId: seed.depotId,
+    itemId,
+    type: 'receipt',
+    qtySigned: 5,
+    refDoc: 'BON-RETRY',
+    actor: 'S. Belkadi',
+  };
+  fail = true;
+  await assert.rejects(store.appendEvent(input), /quota/);
+  assert.equal((await store.listEvents()).length, 13);
+  assert.equal((await store.replay()).byType.receipt, 550);
+  fail = false;
+  await store.appendEvent(input);
+  const result = await store.replay();
+  assert.equal(result.eventCount, 14);
+  assert.equal(result.byType.receipt, 555);
+  assert.equal(result.byItem.find((r) => r.itemId === itemId)?.onHand, 80);
+  store.close();
+});
+
 test('duplicate event id is rejected', async () => {
   const { store, seed } = await seededStore();
   const existing = (await store.listEvents())[0];

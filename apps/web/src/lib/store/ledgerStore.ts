@@ -15,6 +15,7 @@ export interface LedgerStore {
   upsertDepot(depot: DepotRecord): Promise<DepotRecord>;
   upsertItem(item: ItemRecord): Promise<ItemRecord>;
   appendEvent(input: AppendEventInput): Promise<StockEventRecord>;
+  appendEventsBatch(inputs: AppendEventInput[]): Promise<StockEventRecord[]>;
   listEvents(): Promise<StockEventRecord[]>;
   listItems(): Promise<ItemRecord[]>;
   listDepots(): Promise<DepotRecord[]>;
@@ -45,8 +46,12 @@ type Db = {
   close(): void;
 };
 
+type SqlStatic = { Database: new (data?: Uint8Array) => Db };
+
 class SqlJsLedgerStore implements LedgerStore {
   private db: Db | null = null;
+  private sqlStatic: SqlStatic | null = null;
+  private lastPersistedBytes: Uint8Array | null = null;
   private readonly opts: SqlJsLedgerStoreOptions;
   private readonly nextId = createUlidGenerator(
     () => Date.now(),
@@ -57,20 +62,30 @@ class SqlJsLedgerStore implements LedgerStore {
     this.opts = opts;
   }
 
-  async init(): Promise<void> {
-    if (this.db) return;
+  private async loadSql(): Promise<SqlStatic> {
+    if (this.sqlStatic) return this.sqlStatic;
     const mod = (await import('sql.js')) as unknown as {
-      default: (config?: { locateFile?: (file: string) => string }) => Promise<{
-        Database: new (data?: Uint8Array) => Db;
-      }>;
+      default: (config?: { locateFile?: (file: string) => string }) => Promise<SqlStatic>;
     };
     const initSqlJs = mod.default;
-    const SQL = this.opts.locateWasm
+    this.sqlStatic = this.opts.locateWasm
       ? await initSqlJs({ locateFile: (file) => this.opts.locateWasm!(file) })
       : await initSqlJs();
-    this.db = new SQL.Database();
-    this.db.exec('PRAGMA foreign_keys = ON');
-    this.db.exec(SCHEMA_SQL);
+    return this.sqlStatic;
+  }
+
+  private openDatabase(bytes?: Uint8Array): Db {
+    if (!this.sqlStatic) throw new Error('LedgerStore engine not loaded: call init() first');
+    const db = bytes ? new this.sqlStatic.Database(bytes) : new this.sqlStatic.Database();
+    db.exec('PRAGMA foreign_keys = ON');
+    db.exec(SCHEMA_SQL);
+    return db;
+  }
+
+  async init(): Promise<void> {
+    if (this.db) return;
+    await this.loadSql();
+    this.db = this.openDatabase();
   }
 
   private requireDb(): Db {
@@ -103,7 +118,16 @@ class SqlJsLedgerStore implements LedgerStore {
   }
 
   private async persist(): Promise<void> {
-    await this.opts.onPersist?.(this.exportBytes());
+    const bytes = this.exportBytes();
+    await this.opts.onPersist?.(bytes);
+    this.lastPersistedBytes = bytes;
+  }
+
+  // Undo a committed-but-unpersisted write: restore the last durable
+  // snapshot (or a fresh empty schema) so a retry cannot double-count.
+  private restoreSnapshot(): void {
+    this.db?.close();
+    this.db = this.openDatabase(this.lastPersistedBytes ?? undefined);
   }
 
   async ensureDevice(id: string, name?: string): Promise<void> {
@@ -134,10 +158,9 @@ class SqlJsLedgerStore implements LedgerStore {
     return item;
   }
 
-  async appendEvent(input: AppendEventInput): Promise<StockEventRecord> {
-    const db = this.requireDb();
+  private buildRecord(input: AppendEventInput): StockEventRecord {
     const nowIso = new Date().toISOString();
-    const record: StockEventRecord = {
+    return {
       id: input.id ?? this.nextId(),
       originDeviceId: input.originDeviceId ?? DEFAULT_DEVICE_ID,
       depotId: input.depotId,
@@ -151,48 +174,83 @@ class SqlJsLedgerStore implements LedgerStore {
       note: input.note ?? '',
       updatedAt: nowIso,
     };
+  }
+
+  // Caller owns the transaction (BEGIN already issued).
+  private insertRecord(record: StockEventRecord): void {
+    // Referenced rows must exist (FK on): auto-register the device.
+    this.runOne('INSERT OR IGNORE INTO devices (id, name, last_sync_at) VALUES (?, NULL, NULL)', [
+      record.originDeviceId,
+    ]);
+    this.runOne(
+      `INSERT INTO stock_events
+         (id, origin_device_id, depot_id, item_id, type, qty_signed, ref_doc, actor, occurred_at, recorded_at, note, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [
+        record.id,
+        record.originDeviceId,
+        record.depotId,
+        record.itemId,
+        record.type,
+        record.qtySigned,
+        record.refDoc,
+        record.actor,
+        record.occurredAt,
+        record.recordedAt,
+        record.note,
+        record.updatedAt,
+      ],
+    );
+    const totals = this.queryAll(
+      'SELECT COALESCE(SUM(qty_signed), 0) AS on_hand FROM stock_events WHERE depot_id = ? AND item_id = ?',
+      [record.depotId, record.itemId],
+    );
+    this.runOne(
+      `INSERT INTO stock_levels (depot_id, item_id, on_hand, as_of_event_id) VALUES (?, ?, ?, ?)
+       ON CONFLICT(depot_id, item_id) DO UPDATE SET on_hand = excluded.on_hand, as_of_event_id = excluded.as_of_event_id`,
+      [record.depotId, record.itemId, Number(totals[0]?.on_hand ?? 0), record.id],
+    );
+  }
+
+  // Durable before visible: persistence completes before resolving; on
+  // persist failure the in-memory DB is restored to the last durable
+  // snapshot so a user retry cannot double-count the event.
+  private async commitAndPersist<T>(records: T): Promise<T> {
+    try {
+      await this.persist();
+    } catch (err) {
+      this.restoreSnapshot();
+      throw err;
+    }
+    return records;
+  }
+
+  async appendEvent(input: AppendEventInput): Promise<StockEventRecord> {
+    const db = this.requireDb();
+    const record = this.buildRecord(input);
     db.run('BEGIN');
     try {
-      // Referenced rows must exist (FK on): auto-register the device.
-      this.runOne('INSERT OR IGNORE INTO devices (id, name, last_sync_at) VALUES (?, NULL, NULL)', [
-        record.originDeviceId,
-      ]);
-      this.runOne(
-        `INSERT INTO stock_events
-           (id, origin_device_id, depot_id, item_id, type, qty_signed, ref_doc, actor, occurred_at, recorded_at, note, updated_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-        [
-          record.id,
-          record.originDeviceId,
-          record.depotId,
-          record.itemId,
-          record.type,
-          record.qtySigned,
-          record.refDoc,
-          record.actor,
-          record.occurredAt,
-          record.recordedAt,
-          record.note,
-          record.updatedAt,
-        ],
-      );
-      const totals = this.queryAll(
-        'SELECT COALESCE(SUM(qty_signed), 0) AS on_hand FROM stock_events WHERE depot_id = ? AND item_id = ?',
-        [record.depotId, record.itemId],
-      );
-      this.runOne(
-        `INSERT INTO stock_levels (depot_id, item_id, on_hand, as_of_event_id) VALUES (?, ?, ?, ?)
-         ON CONFLICT(depot_id, item_id) DO UPDATE SET on_hand = excluded.on_hand, as_of_event_id = excluded.as_of_event_id`,
-        [record.depotId, record.itemId, Number(totals[0]?.on_hand ?? 0), record.id],
-      );
+      this.insertRecord(record);
       db.run('COMMIT');
     } catch (err) {
       db.run('ROLLBACK');
       throw err;
     }
-    // Durable before visible: persistence completes before resolving.
-    await this.persist();
-    return record;
+    return this.commitAndPersist(record);
+  }
+
+  async appendEventsBatch(inputs: AppendEventInput[]): Promise<StockEventRecord[]> {
+    const db = this.requireDb();
+    const records = inputs.map((input) => this.buildRecord(input));
+    db.run('BEGIN');
+    try {
+      for (const record of records) this.insertRecord(record);
+      db.run('COMMIT');
+    } catch (err) {
+      db.run('ROLLBACK');
+      throw err;
+    }
+    return this.commitAndPersist(records);
   }
 
   async listEvents(): Promise<StockEventRecord[]> {
@@ -274,17 +332,7 @@ class SqlJsLedgerStore implements LedgerStore {
 
   async importBytes(bytes: Uint8Array): Promise<void> {
     if (!this.db) await this.init();
-    const mod = (await import('sql.js')) as unknown as {
-      default: (config?: { locateFile?: (file: string) => string }) => Promise<{
-        Database: new (data?: Uint8Array) => Db;
-      }>;
-    };
-    const SQL = this.opts.locateWasm
-      ? await mod.default({ locateFile: (file) => this.opts.locateWasm!(file) })
-      : await mod.default();
-    const fresh = new SQL.Database(bytes);
-    fresh.exec('PRAGMA foreign_keys = ON');
-    fresh.exec(SCHEMA_SQL);
+    const fresh = this.openDatabase(bytes);
     this.db?.close();
     this.db = fresh;
     await this.persist();

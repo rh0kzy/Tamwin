@@ -65,23 +65,27 @@ export async function seedFromEvents(
     }
   }
 
-  for (const event of events) {
-    const occurredAt = `2026-12-09T${event.time}:00+01:00`;
-    currentMs = Date.parse(occurredAt);
-    await store.appendEvent({
-      id: nextId(),
-      originDeviceId: deviceId,
-      depotId,
-      itemId: itemIdByName[event.item],
-      type: event.type,
-      qtySigned: event.qtySigned,
-      refDoc: event.ref,
-      actor: event.actor,
-      occurredAt,
-      recordedAt: occurredAt,
-      note: '',
-    });
-  }
+  // One transaction + one persist for the whole seed: an interrupted
+  // first load can never leave a partial fixture ledger behind.
+  await store.appendEventsBatch(
+    events.map((event) => {
+      const occurredAt = `2026-12-09T${event.time}:00+01:00`;
+      currentMs = Date.parse(occurredAt);
+      return {
+        id: nextId(),
+        originDeviceId: deviceId,
+        depotId,
+        itemId: itemIdByName[event.item],
+        type: event.type,
+        qtySigned: event.qtySigned,
+        refDoc: event.ref,
+        actor: event.actor,
+        occurredAt,
+        recordedAt: occurredAt,
+        note: '',
+      };
+    }),
+  );
 
   return { depotId, itemIdByName };
 }
