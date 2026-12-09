@@ -1,0 +1,405 @@
+{
+  "seed": 20261209,
+  "ops_per_device": 310,
+  "base_events": 60,
+  "initial_sync_a_to_b_events": 60,
+  "divergent_stock_ops": {
+    "total": 620,
+    "device_a": 310,
+    "device_b": 310,
+    "by_type_fallback_note": "issue/transfer fall back to receipt if local stock insufficient",
+    "by_type": {
+      "issue": 210,
+      "transfer": 132,
+      "receipt": 174,
+      "adjust": 104
+    }
+  },
+  "field_edits_divergent": {
+    "injected_conflict_edits": 24,
+    "non_conflicting_edits": 10,
+    "note": "sequential pair 01M9CRHPG6GDTN2PGJF32JKCKS->01M9CRMPVX4P47SP7T0B5ZZVXJ must not flag"
+  },
+  "total_expected_events": 714,
+  "merge": {
+    "events_b_to_a": 326,
+    "events_a_to_b": 328,
+    "merge_seconds": 0.1944,
+    "derive_and_detect_seconds": 0.0632,
+    "second_round_events": 0,
+    "duplicate_probe": {
+      "resent": 25,
+      "ignored": 25
+    }
+  },
+  "hashes_sha256": {
+    "device_a": "6636fa270e0f71d6db12abd4ddd027fc2de583929f3eb89982aa17a5fe491ccb",
+    "device_b": "6636fa270e0f71d6db12abd4ddd027fc2de583929f3eb89982aa17a5fe491ccb",
+    "match": true
+  },
+  "lost_events": {
+    "device_a": 0,
+    "device_b": 0
+  },
+  "conflicts": {
+    "injected": 12,
+    "detected_on_a": 12,
+    "detected_on_b": 12,
+    "injected_found_a": 12,
+    "injected_found_b": 12,
+    "same_value_forks": 0,
+    "records": [
+      {
+        "conflict_id": "conflict-129b98ac209ab990",
+        "entity_id": "item-01",
+        "field": "min_stock",
+        "fork_parent_ids": [
+          "01M9C1MYK0X061GP4Y8D6H4HBF"
+        ],
+        "branches": [
+          {
+            "event_id": "01M9CQCBGRY9RHZWFJRTFWFHCC",
+            "origin_device_id": "device-b",
+            "new_value": 60,
+            "updated_at": "2026-12-09T06:20:47.361Z"
+          },
+          {
+            "event_id": "01M9CQD0K0WWZ7PKVX0C8MJVPW",
+            "origin_device_id": "device-a",
+            "new_value": 20,
+            "updated_at": "2026-12-09T06:21:10.496Z"
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "conflict_id": "conflict-96c1bda9d8879c57",
+        "entity_id": "item-02",
+        "field": "shelf_life_days",
+        "fork_parent_ids": [
+          "01M9C1TEC0FEH5RCH33KAEQVFC"
+        ],
+        "branches": [
+          {
+            "event_id": "01M9CQDS55VN78N3C9YTG3B2MS",
+            "origin_device_id": "device-b",
+            "new_value": 190,
+            "updated_at": "2026-12-09T06:21:34.673Z"
+          },
+          {
+            "event_id": "01M9CQE6FS4DH03EYXDQVHE1DJ",
+            "origin_device_id": "device-a",
+            "new_value": 100,
+            "updated_at": "2026-12-09T06:21:47.387Z"
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "conflict_id": "conflict-20e1df9a6faa0d1c",
+        "entity_id": "item-03",
+        "field": "min_stock",
+        "fork_parent_ids": [
+          "01M9C1W8Z0VAHS0PME9S5EYEEA"
+        ],
+        "branches": [
+          {
+            "event_id": "01M9CQFV95P97SVNX3QPF6PGK2",
+            "origin_device_id": "device-b",
+            "new_value": 66,
+            "updated_at": "2026-12-09T06:22:41.665Z"
+          },
+          {
+            "event_id": "01M9CQH0FF4QC5WNRDWJYECPNN",
+            "origin_device_id": "device-a",
+            "new_value": 26,
+            "updated_at": "2026-12-09T06:23:21.192Z"
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "conflict_id": "conflict-cdf840d246ce36d8",
+        "entity_id": "item-04",
+        "field": "shelf_life_days",
+        "fork_parent_ids": [
+          "01M9C21RR02DJ0A47N30812DQ0"
+        ],
+        "branches": [
+          {
+            "event_id": "01M9CQHQ4C4YMKTGEBFSMQCF1T",
+            "origin_device_id": "device-b",
+            "new_value": 210,
+            "updated_at": "2026-12-09T06:23:43.588Z"
+          },
+          {
+            "event_id": "01M9CQM5S4CGZZ243XTG3D8SZ5",
+            "origin_device_id": "device-a",
+            "new_value": 120,
+            "updated_at": "2026-12-09T06:25:03.837Z"
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "conflict_id": "conflict-f9023b08864f7c4d",
+        "entity_id": "item-05",
+        "field": "min_stock",
+        "fork_parent_ids": [
+          "01M9C23KB05ZHDWV4MK8815BWR"
+        ],
+        "branches": [
+          {
+            "event_id": "01M9CQM0E0BD4PF66C4T672DMR",
+            "origin_device_id": "device-b",
+            "new_value": 72,
+            "updated_at": "2026-12-09T06:24:59.317Z"
+          },
+          {
+            "event_id": "01M9CQPJCYGB00Z2CCGWYM2C0Z",
+            "origin_device_id": "device-a",
+            "new_value": 32,
+            "updated_at": "2026-12-09T06:26:22.253Z"
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "conflict_id": "conflict-0d3a9bf45baf0da7",
+        "entity_id": "item-06",
+        "field": "shelf_life_days",
+        "fork_parent_ids": [
+          "01M9C293404R8ZPXD42WRF5E7X"
+        ],
+        "branches": [
+          {
+            "event_id": "01M9CQQFHPW2D0SQJG6EXTCW07",
+            "origin_device_id": "device-b",
+            "new_value": 230,
+            "updated_at": "2026-12-09T06:26:53.457Z"
+          },
+          {
+            "event_id": "01M9CQT10TN7BTHBNECGERG3BN",
+            "origin_device_id": "device-a",
+            "new_value": 140,
+            "updated_at": "2026-12-09T06:28:16.118Z"
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "conflict_id": "conflict-35ce3c2a633d7ee5",
+        "entity_id": "item-07",
+        "field": "min_stock",
+        "fork_parent_ids": [
+          "01M9C2AXQ0X7HBYM634SMMGE0Q"
+        ],
+        "branches": [
+          {
+            "event_id": "01M9CQSYH7BH0DA9PDDZBSVNSK",
+            "origin_device_id": "device-b",
+            "new_value": 78,
+            "updated_at": "2026-12-09T06:28:14.322Z"
+          },
+          {
+            "event_id": "01M9CQX2KJ00Y7VBBZ8W6TYECN",
+            "origin_device_id": "device-a",
+            "new_value": 38,
+            "updated_at": "2026-12-09T06:29:56.050Z"
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "conflict_id": "conflict-0d9ad745d3bd5e1b",
+        "entity_id": "item-08",
+        "field": "shelf_life_days",
+        "fork_parent_ids": [
+          "01M9C2GDG0YYEBD540DYQEY9HM"
+        ],
+        "branches": [
+          {
+            "event_id": "01M9CQVR78B75KZ9FJBTP67EDY",
+            "origin_device_id": "device-b",
+            "new_value": 250,
+            "updated_at": "2026-12-09T06:29:13.124Z"
+          },
+          {
+            "event_id": "01M9CR0DJTTV66557KVY545VBQ",
+            "origin_device_id": "device-a",
+            "new_value": 160,
+            "updated_at": "2026-12-09T06:31:45.380Z"
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "conflict_id": "conflict-4acec9b37ea14562",
+        "entity_id": "item-09",
+        "field": "min_stock",
+        "fork_parent_ids": [
+          "01M9C2J83029BYRDQT145ZWD0V"
+        ],
+        "branches": [
+          {
+            "event_id": "01M9CQWHQ3PWREWY9PYGJKCCXG",
+            "origin_device_id": "device-b",
+            "new_value": 84,
+            "updated_at": "2026-12-09T06:29:39.174Z"
+          },
+          {
+            "event_id": "01M9CR0MX97GHNP39QT6FQHXAZ",
+            "origin_device_id": "device-a",
+            "new_value": 44,
+            "updated_at": "2026-12-09T06:31:53.741Z"
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "conflict_id": "conflict-7f69d9d56fa46016",
+        "entity_id": "item-10",
+        "field": "shelf_life_days",
+        "fork_parent_ids": [
+          "01M9C2QQW0WV9ETAXXKVFXJBNC"
+        ],
+        "branches": [
+          {
+            "event_id": "01M9CQXVH5Z5BD306BH4V0Y2Q5",
+            "origin_device_id": "device-b",
+            "new_value": 270,
+            "updated_at": "2026-12-09T06:30:20.876Z"
+          },
+          {
+            "event_id": "01M9CR3MW279P64DQY2WGN41YV",
+            "origin_device_id": "device-a",
+            "new_value": 180,
+            "updated_at": "2026-12-09T06:33:31.730Z"
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "conflict_id": "conflict-d3d0437f2137549a",
+        "entity_id": "item-11",
+        "field": "min_stock",
+        "fork_parent_ids": [
+          "01M9C2SJF0GRTZD98VSENN9KDY"
+        ],
+        "branches": [
+          {
+            "event_id": "01M9CR0530Q2X4WGJ6YD65112Z",
+            "origin_device_id": "device-b",
+            "new_value": 90,
+            "updated_at": "2026-12-09T06:31:37.764Z"
+          },
+          {
+            "event_id": "01M9CR4Z6CZX7F5BJ318P5R8SE",
+            "origin_device_id": "device-a",
+            "new_value": 50,
+            "updated_at": "2026-12-09T06:34:14.833Z"
+          }
+        ],
+        "status": "needs_review"
+      },
+      {
+        "conflict_id": "conflict-8a9b47276bdc2821",
+        "entity_id": "item-12",
+        "field": "shelf_life_days",
+        "fork_parent_ids": [
+          "01M9C2Z280EJGY2HEE2FKN2TEF"
+        ],
+        "branches": [
+          {
+            "event_id": "01M9CR12PZE41QGXCE4G00AGKY",
+            "origin_device_id": "device-b",
+            "new_value": 290,
+            "updated_at": "2026-12-09T06:32:06.162Z"
+          },
+          {
+            "event_id": "01M9CR6PN2YBJ6WD4KXY6VGQRM",
+            "origin_device_id": "device-a",
+            "new_value": 200,
+            "updated_at": "2026-12-09T06:35:11.648Z"
+          }
+        ],
+        "status": "needs_review"
+      }
+    ]
+  },
+  "derived_stock_total_units": 6250,
+  "checks": [
+    {
+      "name": "divergent stock ops >= 500",
+      "pass": true,
+      "detail": "620 stock ops (receipt/issue/transfer/adjust)"
+    },
+    {
+      "name": "zero lost events on A",
+      "pass": true,
+      "detail": "lost=0 of 714"
+    },
+    {
+      "name": "zero lost events on B",
+      "pass": true,
+      "detail": "lost=0 of 714"
+    },
+    {
+      "name": "no unexpected events on A",
+      "pass": true,
+      "detail": "extra=0"
+    },
+    {
+      "name": "no unexpected events on B",
+      "pass": true,
+      "detail": "extra=0"
+    },
+    {
+      "name": "byte-identical convergence (event-log hash)",
+      "pass": true,
+      "detail": "A=6636fa270e0f71d6… B=6636fa270e0f71d6…"
+    },
+    {
+      "name": "derived stock identical on both devices",
+      "pass": true,
+      "detail": "6250 units total across 60 depot×item cells"
+    },
+    {
+      "name": "every injected conflict flagged (A)",
+      "pass": true,
+      "detail": "12/12"
+    },
+    {
+      "name": "every injected conflict flagged (B)",
+      "pass": true,
+      "detail": "12/12"
+    },
+    {
+      "name": "conflict sets identical on both devices",
+      "pass": true,
+      "detail": "12 conflicts queued"
+    },
+    {
+      "name": "no conflict silently resolved",
+      "pass": true,
+      "detail": "all status=needs_review"
+    },
+    {
+      "name": "merge idempotent (2nd round moves 0)",
+      "pass": true,
+      "detail": "round2: B->A=0 A->B=0"
+    },
+    {
+      "name": "duplicate delivery ignored",
+      "pass": true,
+      "detail": "re-sent 25, ignored 25"
+    },
+    {
+      "name": "append-only store rejects UPDATE",
+      "pass": true,
+      "detail": "trigger RAISE(ABORT) verified"
+    }
+  ],
+  "verdict": "PASS",
+  "ac5": "AC-5 PASS (simulation scope)"
+}
