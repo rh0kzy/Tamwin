@@ -84,10 +84,7 @@ async function initStoreOnce(): Promise<InitializedStore> {
       try {
         let deviceId = await loadDeviceId();
         if (!deviceId) {
-          deviceId = createUlidGenerator(
-            () => Date.now(),
-            () => Math.random(),
-          )();
+          deviceId = createUlidGenerator(() => Date.now())();
           await saveDeviceId(deviceId);
         }
         const store = await createSqlJsLedgerStore({

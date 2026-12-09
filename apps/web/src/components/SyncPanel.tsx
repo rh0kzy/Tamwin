@@ -204,10 +204,7 @@ export default function SyncPanel() {
     setMsg('');
     setMsgErr(false);
     try {
-      const nextId = createUlidGenerator(
-        () => Date.now(),
-        () => Math.random(),
-      );
+      const nextId = createUlidGenerator(() => Date.now());
       const depot = depots[0];
       const itemKnown = items.some((i) => i.id === conflict.entityId);
       if (depot && itemKnown) {

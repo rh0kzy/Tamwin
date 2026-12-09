@@ -123,10 +123,7 @@ export default function ImportExportPage() {
     if (!itemsPlan || itemsPlan.errors.length > 0) return;
     setBusy(true);
     try {
-      const nextId = createUlidGenerator(
-        () => Date.now(),
-        () => Math.random(),
-      );
+      const nextId = createUlidGenerator(() => Date.now());
       const records: ItemRecord[] = itemsPlan.items.map((draft) => {
         const existing = items.find((i) => i.sku === draft.sku);
         return {

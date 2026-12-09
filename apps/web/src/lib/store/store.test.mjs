@@ -5,7 +5,7 @@ import initSqlJs from 'sql.js';
 import { createSqlJsLedgerStore } from './ledgerStore.ts';
 import { appendIfAbsentWithLatestBytes, appendWithLatestBytes } from './persist.ts';
 import { seedFromEvents, seedRequestsFromFixture } from './seed.ts';
-import { createUlidGenerator } from './ulid.ts';
+import { createUlidGenerator, ulid } from './ulid.ts';
 import { buildConflictResolution, validateAppendInput } from './validate.ts';
 
 const eventsUrl = new URL('../../../../../fixtures/events.json', import.meta.url);
@@ -138,6 +138,63 @@ test('ulid generator is unique and monotonic within one millisecond', () => {
   assert.equal(new Set(ids).size, 1000);
   assert.deepEqual([...ids].sort(), ids);
   for (const id of ids) assert.match(id, /^[0-9A-HJKMNP-TV-Z]{26}$/);
+});
+
+// F16: the default (production) entropy source must be crypto-strong.
+// Production change that would make this fail: reverting the default
+// rand to Math.random (the stub below throws on any use), or breaking
+// Crockford format / the 48-bit timestamp prefix / same-ms monotonicity.
+test('ulid default generator uses crypto entropy, never Math.random (10k unique, format, timestamp prefix)', () => {
+  const ENCODING = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+  const decodeTime = (id) =>
+    [...id.slice(0, 10)].reduce((acc, ch) => acc * 32 + ENCODING.indexOf(ch), 0);
+  const originalRandom = Math.random;
+  Math.random = () => {
+    throw new Error('Math.random must not be used for ids');
+  };
+  try {
+    const fixedNow = 1700000000000;
+    const next = createUlidGenerator(() => fixedNow);
+    const ids = Array.from({ length: 10000 }, () => next());
+    assert.equal(new Set(ids).size, 10000);
+    assert.deepEqual([...ids].sort(), ids, 'monotonic within one millisecond');
+    for (const id of ids) assert.match(id, /^[0-9A-HJKMNP-TV-Z]{26}$/);
+    assert.equal(decodeTime(ids[0]), fixedNow, 'timestamp prefix encodes nowMs');
+    assert.equal(decodeTime(ids[9999]), fixedNow, 'same-ms ids keep the timestamp');
+
+    const single = ulid(fixedNow);
+    assert.match(single, /^[0-9A-HJKMNP-TV-Z]{26}$/);
+    assert.equal(decodeTime(single), fixedNow);
+  } finally {
+    Math.random = originalRandom;
+  }
+});
+
+test('ulid default generator fails explicitly without crypto.getRandomValues (no silent Math.random fallback)', () => {
+  const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'crypto');
+  Object.defineProperty(globalThis, 'crypto', { value: undefined, configurable: true });
+  try {
+    assert.throws(() => createUlidGenerator(() => 1700000000000)(), /crypto\.getRandomValues/);
+    assert.throws(() => ulid(1700000000000), /crypto\.getRandomValues/);
+  } finally {
+    if (descriptor) Object.defineProperty(globalThis, 'crypto', descriptor);
+  }
+});
+
+test('no Math.random remains in production ULID generator or caller paths', () => {
+  const paths = [
+    new URL('./ulid.ts', import.meta.url),
+    new URL('./ledgerStore.ts', import.meta.url),
+    new URL('../../components/StoreProvider.tsx', import.meta.url),
+    new URL('../../components/SyncPanel.tsx', import.meta.url),
+    new URL('../../app/import-export/page.tsx', import.meta.url),
+  ];
+  for (const path of paths) {
+    assert.ok(
+      !readFileSync(path, 'utf8').includes('Math.random('),
+      `${path.pathname} must not use Math.random for ids`,
+    );
+  }
 });
 
 test('seed is atomic: failed batch persist leaves no partial events and reseeds cleanly', async () => {

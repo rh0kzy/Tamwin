@@ -96,10 +96,7 @@ class SqlJsLedgerStore implements LedgerStore {
   private sqlStatic: SqlStatic | null = null;
   private lastPersistedBytes: Uint8Array | null = null;
   private readonly opts: SqlJsLedgerStoreOptions;
-  private readonly nextId = createUlidGenerator(
-    () => Date.now(),
-    () => Math.random(),
-  );
+  private readonly nextId = createUlidGenerator(() => Date.now());
 
   constructor(opts: SqlJsLedgerStoreOptions = {}) {
     this.opts = opts;
