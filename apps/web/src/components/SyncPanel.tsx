@@ -278,6 +278,9 @@ export default function SyncPanel() {
       >
         {t('sync.actor')}
         <input
+          name="syncActor"
+          autoComplete="off"
+          spellCheck={false}
           value={actor}
           onChange={(e) => setActor(e.target.value)}
           style={{

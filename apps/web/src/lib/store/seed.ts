@@ -10,6 +10,14 @@ const SAMPLE_MIN_STOCK: Record<string, number> = {
   'Boulons M12×40': 0,
 };
 
+/** Real Arabic names for the seeded fixture items (fallback: French name). */
+const SAMPLE_NAME_AR: Record<string, string> = {
+  'Ciment CPJ-42,5': 'إسمنت CPJ-42,5',
+  'Acier fer à béton': 'فولاذ التسليح',
+  'Câble électrique 3×2,5': 'كابل كهربائي 3×2,5',
+  'Boulons M12×40': 'براغي M12×40',
+};
+
 export interface SeedResult {
   depotId: string;
   /** Second seeded depot (Djelfa), transfer destination in fixtures (S-6). */
@@ -29,8 +37,9 @@ function lcgRand(seedStart: number): () => number {
 /**
  * Seed the store once from the fixture events (sample data, labelled as
  * such everywhere it is shown). No-op when events already exist.
- * Item names: fixtures carry French names only; nameAr mirrors nameFr —
- * the same debt the fixture UI already has (items are shown as-is).
+ * Item names: fixture events carry French names; SAMPLE_NAME_AR gives
+ * the four seeded items real Arabic names (unknown items fall back to
+ * the French name rather than an invented translation).
  */
 export async function seedFromEvents(
   store: LedgerStore,
@@ -84,7 +93,7 @@ export async function seedFromEvents(
         id: itemId,
         sku: `ITEM-${String(itemCounter).padStart(2, '0')}`,
         nameFr: event.item,
-        nameAr: event.item,
+        nameAr: SAMPLE_NAME_AR[event.item] ?? event.item,
         unit: '',
         minStock: SAMPLE_MIN_STOCK[event.item] ?? 0,
       });

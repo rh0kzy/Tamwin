@@ -65,6 +65,7 @@ export function LangProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     document.documentElement.lang = lang;
     document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+    document.title = `${t(lang, 'app.name')} — ${t(lang, 'app.sub')}`;
   }, [lang]);
 
   const setLang = useCallback((next: Lang) => {

@@ -5,7 +5,7 @@ import { useMemo } from 'react';
 import { useConflict } from '@/components/ConflictModal';
 import { Icon } from '@/components/Icon';
 import { useStore } from '@/components/StoreProvider';
-import { Code, DesignNotes, ScreenHead, Strip, SyncChip } from '@/components/ui';
+import { Code, ScreenHead, Strip, SyncChip } from '@/components/ui';
 import { CONFLICT } from '@/lib/fixtures';
 import { useLang } from '@/lib/i18n';
 import { formatLedgerTime, formatSigned } from '@/lib/replay';
@@ -33,7 +33,7 @@ export default function DashboardPage() {
   const { lang, t } = useLang();
   const { openConflict } = useConflict();
   const { ready, error, events, items, requests, replayResult } = useStore();
-  const num = (n: number) => n.toLocaleString('fr-FR');
+  const num = (n: number) => n.toLocaleString(lang === 'ar' ? 'ar-DZ' : 'fr-FR');
 
   const derived = useMemo(() => {
     const onHandByItem = new Map(
@@ -156,7 +156,7 @@ export default function DashboardPage() {
           <div className="kpis">
             <div className="kpi">
               <div className="top">
-                <Icon id="icon-package" />
+                <Icon id="icon-package" variant="stroke" />
                 <span className="chip ok" style={{ marginInlineStart: 'auto' }}>
                   <span className="statusdot ok" />
                   {t('kpi.stock')}
@@ -295,13 +295,13 @@ export default function DashboardPage() {
                   {derived.recent.map((e) => (
                     <tr key={e.id}>
                       <td className="cell-meta" data-label={t('col.time')}>
-                        <bdi className="num" dir="ltr">{formatLedgerTime(e.occurredAt)}</bdi>
+                        <bdi className="num" dir="ltr">{formatLedgerTime(e.occurredAt, lang)}</bdi>
                       </td>
                       <td className="cell-type">{t(`type.${e.type}`)}</td>
                       <td className="cell-title">
                         <Code>{derived.itemName(e.itemId)}</Code>
                       </td>
-                      <td className="num cell-qty" dir="ltr">{formatSigned(e.qtySigned)}</td>
+                      <td className="num cell-qty" dir="ltr">{formatSigned(e.qtySigned, lang)}</td>
                       <td className="cell-meta" data-label={t('col.ref')}>
                         <Code>{e.refDoc}</Code>
                       </td>
@@ -319,14 +319,6 @@ export default function DashboardPage() {
           </div>
         </>
       ) : null}
-
-      <DesignNotes
-        items={[
-          { lead: t('notes.dash.1.lead'), body: t('notes.dash.1.body') },
-          { lead: t('notes.dash.2.lead'), body: t('notes.dash.2.body') },
-          { lead: t('notes.dash.3.lead'), body: t('notes.dash.3.body') },
-        ]}
-      />
     </section>
   );
 }

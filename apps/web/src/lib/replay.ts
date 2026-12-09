@@ -64,18 +64,21 @@ export function replay(events: StockEvent[]): ReplayResult {
  * `+01:00` — formatting the instant (not slicing the string) makes
  * both display the same wall-clock time on the clerk's device.
  */
-export function formatLedgerTime(iso: string): string {
+export function formatLedgerTime(iso: string, lang: 'fr' | 'ar' = 'fr'): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso.slice(11, 16);
-  return new Intl.DateTimeFormat('fr-FR', {
+  return new Intl.DateTimeFormat(lang === 'ar' ? 'ar-DZ' : 'fr-FR', {
     hour: '2-digit',
     minute: '2-digit',
-    hour12: false,
+    hourCycle: 'h23',
   }).format(date);
 }
 
 /** Format a signed quantity the way the mockup does: +120 / −45. */
-export function formatSigned(qty: number): string {
+export function formatSigned(qty: number, lang: 'fr' | 'ar' = 'fr'): string {
+  if (lang === 'ar') {
+    return new Intl.NumberFormat('ar-DZ', { signDisplay: 'always' }).format(qty);
+  }
   if (qty > 0) return `+${qty}`;
   if (qty < 0) return `−${Math.abs(qty)}`;
   return '0';

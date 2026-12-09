@@ -6,42 +6,54 @@
       "x": 60,
       "y": 170,
       "r": 9,
-      "label": "Blida — dépôt"
+      "label": "Blida — dépôt",
+      "labelAr": "البليدة — مستودع",
+      "code": "BLD"
     },
     {
       "n": 2,
       "x": 150,
       "y": 150,
       "r": 7,
-      "label": "Médéa"
+      "label": "Médéa",
+      "labelAr": "المدية",
+      "code": "MED"
     },
     {
       "n": 3,
       "x": 240,
       "y": 175,
       "r": 7,
-      "label": "Djelfa"
+      "label": "Djelfa",
+      "labelAr": "الجلفة",
+      "code": "DJF"
     },
     {
       "n": 4,
       "x": 340,
       "y": 155,
       "r": 7,
-      "label": "Laghouat"
+      "label": "Laghouat",
+      "labelAr": "الأغواط",
+      "code": "LAG"
     },
     {
       "n": 5,
       "x": 450,
       "y": 170,
       "r": 6,
-      "label": "Ghardaïa"
+      "label": "Ghardaïa",
+      "labelAr": "غرداية",
+      "code": "GHA"
     },
     {
       "n": 6,
       "x": 640,
       "y": 150,
       "r": 6,
-      "label": "Ouargla"
+      "label": "Ouargla",
+      "labelAr": "ورقلة",
+      "code": "OUA"
     }
   ],
   "polyline": "60,170 150,150 240,175 340,155 450,170 540,160 640,150"

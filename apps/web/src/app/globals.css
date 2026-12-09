@@ -8,7 +8,7 @@
 :root{
   --ink:#101823;
   --muted:#5B6770;
-  --faint:#8A97A0;
+  --faint:#75828D;
   --paper:#FFFFFF;
   --surface:#FFFFFF;
   --line:#E3E9EC;
@@ -230,9 +230,10 @@ tr:hover{ background:#F7F9FA; }
 .btn.ghost{ background:transparent; }
 .btn.danger{ background:#FDF3F2; color:var(--bad); border-color:#F3C7C2; }
 .btn.danger:hover{ background:#FBE9E7; }
-.btn.sm{ min-height:36px; padding:0 12px; font-size:13px; }
+.btn.sm{ min-height:44px; padding:0 12px; font-size:13px; }
 .btn.icon{ padding:0 10px; justify-content:center; }
-.btn:disabled{ opacity:.55; cursor:not-allowed; }
+.btn:disabled{ opacity:1; background:#EEF2F1; color:#5B6770; border-color:var(--line); cursor:not-allowed; }
+.btn.primary:disabled{ background:#EEF2F1; color:#5B6770; }
 .inputwrap{ position:relative; display:flex; align-items:center; gap:8px; }
 .inputwrap svg{ position:absolute; left:10px; color:var(--faint); flex:0 0 18px; }
 [dir="rtl"] .inputwrap svg{ left:auto; right:10px; }
@@ -241,14 +242,15 @@ tr:hover{ background:#F7F9FA; }
   border-radius:8px; background:var(--surface); color:var(--ink); font:inherit; font-size:14px;
 }
 [dir="rtl"] .inputwrap input{ padding:9px 40px 9px 10px; text-align:right; }
-.inputwrap input:focus{ border-color:var(--green); outline:none; }
+.inputwrap input:focus{ border-color:var(--green); }
 .tagsel{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
-.tag{ min-height:32px; padding:0 11px; border:1px solid var(--line); border-radius:999px; background:var(--surface); font-size:13px; font-weight:700; color:var(--ink); cursor:pointer; }
+.tag{ min-height:44px; padding:0 11px; border:1px solid var(--line); border-radius:999px; background:var(--surface); font-size:13px; font-weight:700; color:var(--ink); cursor:pointer; }
 .tag.active{ background:var(--green); color:#fff; border-color:transparent; }
 .tag:hover{ border-color:var(--green); }
 
 /* ---------- map ---------- */
 .mapwrap{ border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; background:#F4F7F5; }
+.mapwrap{ position:relative; }
 .mapwrap svg{ display:block; width:100%; height:300px; }
 .stoplbl{ font-size:11.5px; font-weight:800; fill:var(--ink); }
 [dir="rtl"] .stoplbl{ font-size:12.5px; }
@@ -430,4 +432,46 @@ a.navbtn:hover{ text-decoration:none; }
   .vhead{ display:flex; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
   .vcode{ print-color-adjust:exact; -webkit-print-color-adjust:exact; }
   .vbody, .vfoot{ display:block; }
+}
+
+/* ---------- P2 polish: corridor overlay, safe-area (Designer spec §4) ---------- */
+.corridor{ height:clamp(300px,38vw,440px); }
+.corridor svg{ position:absolute; inset:0; width:100%; height:100%; }
+.corridor .routeleg{ position:absolute; left:12px; right:12px; bottom:2px; }
+.stopbtn{
+  position:absolute; transform:translate(-50%,-50%); width:44px; height:44px;
+  background:transparent; border:0; padding:0; display:grid; place-items:center; z-index:2;
+}
+.stopdot{
+  width:22px; height:22px; border-radius:50%; background:var(--green); color:#fff;
+  border:2px solid #fff; box-shadow:var(--shadow);
+  display:grid; place-items:center; font-size:11px; font-weight:800; line-height:1;
+}
+.stopchip{
+  position:absolute; left:50%; transform:translateX(-50%); top:calc(100% - 4px);
+  background:#fff; border:1px solid var(--line); border-radius:999px; box-shadow:var(--shadow);
+  padding:3px 8px; line-height:1.25; font-size:12px; font-weight:600; color:var(--ink);
+  white-space:nowrap; overflow:hidden; text-overflow:ellipsis; max-width:120px;
+}
+.stopshort{ display:none; }
+@media (min-width:601px) and (max-width:900px){
+  .corridor{ height:clamp(260px,36vw,340px); }
+}
+@media (max-width:600px){
+  .corridor{ height:clamp(220px,64vw,280px); }
+  .stopchip{ font-size:11px; max-width:96px; }
+  .stopfull{ display:none; }
+  .stopshort{ display:inline; }
+  .stopbtn:nth-of-type(even) .stopchip{ top:auto; bottom:calc(100% - 4px); }
+  .stopdot{ width:20px; height:20px; }
+}
+.topbar{
+  padding-left:max(16px, env(safe-area-inset-left));
+  padding-right:max(16px, env(safe-area-inset-right));
+}
+@media (max-width:900px){
+  .topbar{
+    padding-left:max(12px, env(safe-area-inset-left));
+    padding-right:max(12px, env(safe-area-inset-right));
+  }
 }

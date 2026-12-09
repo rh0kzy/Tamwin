@@ -21,8 +21,8 @@ export function IconSprite() {
         <rect x="3" y="14" width="7" height="7" />
       </symbol>
       <symbol id="icon-package" viewBox="0 0 24 24">
-        <polyline points="20 6 9 17 4 6" />
-        <line x1="5" y1="12" x2="19" y2="12" />
+        <rect x="5" y="6.5" width="14" height="13.5" rx="2" strokeWidth="2.25" />
+        <path d="M5 11h14M12 6.5V11" strokeWidth="2.25" />
       </symbol>
       <symbol id="icon-truck" viewBox="0 0 24 24">
         <path d="M1 19h3l1.5-10h9.5l1.5 10H23m-10-8h6m-6 8H4m15 3h2m-4-2h-6m11-11h-3l-2-3H5l-2 3H2m14-2h-3l1-3 1-3" />
@@ -42,8 +42,10 @@ export function IconSprite() {
         <line x1="12" y1="17" x2="12.01" y2="17" />
       </symbol>
       <symbol id="icon-sync" viewBox="0 0 24 24">
-        <circle cx="12" cy="12" r="9" />
-        <path d="M27 12a15 15 0 0 0-1-3M12 1a15 15 0 0 0-1 3M12 15a3 3 0 1 1 0-6M5 12a3 3 0 1 1 0-6" />
+        <path d="M5 8.5h10.5" strokeWidth="2.25" />
+        <path d="m15.5 5 4 3.5-4 3.5" strokeWidth="2.25" />
+        <path d="M19 15.5H8.5" strokeWidth="2.25" />
+        <path d="m8.5 12-4 3.5 4 3.5" strokeWidth="2.25" />
       </symbol>
       <symbol id="icon-wifi-off" viewBox="0 0 24 24">
         <line x1="1" y1="1" x2="23" y2="23" />

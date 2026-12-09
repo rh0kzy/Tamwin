@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Icon } from '@/components/Icon';
 import { useStore } from '@/components/StoreProvider';
-import { Code, DesignNotes, ScreenHead, Strip } from '@/components/ui';
+import { Code, ScreenHead, Strip } from '@/components/ui';
 import { CORRIDOR, PLANNER_DEMO_PLAN, PLANNER_MATRIX, PLANNER_SCENARIO, TRUCKS } from '@/lib/fixtures';
 import { useLang } from '@/lib/i18n';
 import { derivePlannerScenario } from '@/lib/planner/derive';
@@ -13,7 +13,7 @@ interface PlanSummaryVehicle {
   plate?: string;
   vehicle_id?: string;
   route_distance_m?: number;
-  stops?: { label_fr?: string; drop_point_id?: string; drop_index?: number }[];
+  stops?: { label_fr?: string; label_ar?: string; drop_point_id?: string; drop_index?: number }[];
 }
 interface PlanLike {
   status?: string;
@@ -42,6 +42,7 @@ const PLAN_STORAGE_KEY = 'tamwin-last-plan';
  */
 export default function RequestsPage() {
   const { lang, t } = useLang();
+  const localeNum = (n: number): string => n.toLocaleString(lang === 'ar' ? 'ar-DZ' : 'fr-FR');
   const { ready, error, requests, requestLines, items, dropPoints } = useStore();
   const [planBusy, setPlanBusy] = useState(false);
   const [planMsg, setPlanMsg] = useState('');
@@ -269,9 +270,11 @@ export default function RequestsPage() {
         </div>
       ) : null}
 
-      {/* Corridor schematic: never mirrored (dir=ltr), numbers/codes stay LTR. */}
-      <div className="mapwrap" dir="ltr">
-        <svg viewBox="0 0 700 260" preserveAspectRatio="xMidYMid meet" role="img" aria-label={t('map.aria')}>
+      {/* Corridor schematic: never mirrored (dir=ltr), numbers/codes stay LTR.
+          Stop labels are HTML overlay chips at fixed rendered px sizes
+          (Designer spec §4); the SVG keeps only corridor geometry. */}
+      <div className="mapwrap corridor" dir="ltr">
+        <svg viewBox="0 0 700 260" preserveAspectRatio="none" role="img" aria-label={t('map.aria')}>
           <defs>
             <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto">
               <path d="M0,0 L0,6 L9,3 z" fill="#167A4A" />
@@ -292,27 +295,28 @@ export default function RequestsPage() {
             strokeLinecap="round"
             markerEnd="url(#arrow)"
           />
-          {CORRIDOR.stops.map((s) => (
-            <g key={s.n}>
-              <circle cx={s.x} cy={s.y} r={s.r} fill={s.n === 1 ? '#167A4A' : s.n <= 4 ? '#0E5A36' : '#5B6770'} />
-              <text x={s.x} y={s.y + 25} className="stoplbl" textAnchor="middle">
-                {s.n}
-              </text>
-              <text
-                x={s.x}
-                y={s.y + 48}
-                className="stoplbl"
-                style={{ fontSize: 10, fill: '#5B6770' }}
-                textAnchor="middle"
-              >
-                {s.label}
-              </text>
-            </g>
-          ))}
-          <text x="40" y="242" className="stoplbl" style={{ fontSize: 11, fill: '#5B6770' }}>
-            {t('map.corridorLabel')}
-          </text>
         </svg>
+        {CORRIDOR.stops.map((s) => {
+          const label = lang === 'ar' ? s.labelAr : s.label;
+          return (
+            <button
+              key={s.n}
+              type="button"
+              className="stopbtn"
+              style={{ left: `${s.x / 7}%`, top: `${s.y / 2.6}%` }}
+              aria-label={label}
+              title={label}
+            >
+              <span className="stopdot" aria-hidden="true">
+                {s.n}
+              </span>
+              <span className="stopchip">
+                <span className="stopfull">{label}</span>
+                <span className="stopshort">{s.code}</span>
+              </span>
+            </button>
+          );
+        })}
         <div className="routeleg" style={{ padding: '0 12px 10px' }}>
           {t('req.map')}
         </div>
@@ -342,11 +346,11 @@ export default function RequestsPage() {
                     <Code>{tr.id}</Code>
                   </div>
                   <div style={{ fontSize: 12, color: 'var(--muted)' }} className="num" dir="ltr">
-                    {tr.capacityKg.toLocaleString('fr-FR')} kg
+                    {localeNum(tr.capacityKg)} kg
                   </div>
                 </div>
                 <div style={{ fontSize: 12, color: 'var(--muted)', marginBottom: 8 }}>
-                  <bdi dir="ltr">{tr.stops.join(' → ')}</bdi>
+                  <bdi dir="auto">{(lang === 'ar' ? (tr.stopsAr ?? tr.stops) : tr.stops).join(' → ')}</bdi>
                 </div>
                 <div
                   style={{ background: '#EEF2F1', height: 8, borderRadius: 4, overflow: 'hidden', marginBottom: 6 }}
@@ -357,7 +361,7 @@ export default function RequestsPage() {
                 </div>
                 <div style={{ fontSize: 12, color: 'var(--muted)' }}>
                   <span className="num" dir="ltr">
-                    {tr.usedKg.toLocaleString('fr-FR')} / {tr.capacityKg.toLocaleString('fr-FR')} kg
+                    {localeNum(tr.usedKg)} / {localeNum(tr.capacityKg)} kg
                   </span>{' '}
                   · <span className="num" dir="ltr">{tr.eta}</span>
                 </div>
@@ -396,7 +400,7 @@ export default function RequestsPage() {
         </div>
         {savedPlan && !livePlan ? (
           <p style={{ fontSize: 12, marginTop: 10 }} role="status">
-            {t('plan.savedDraft')} · <bdi dir="ltr">{savedPlan.source} · {savedPlan.savedAt}</bdi>
+            {t('plan.savedDraft')} · {new Intl.DateTimeFormat(lang === 'ar' ? 'ar-DZ' : 'fr-FR', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(savedPlan.savedAt))} · <bdi dir="ltr">{savedPlan.source}</bdi>
           </p>
         ) : null}
         {planMsg ? (
@@ -413,12 +417,12 @@ export default function RequestsPage() {
                   ? t('plan.feasible')
                   : t('plan.demoFallback')}{' '}
               <span className="num" dir="ltr">
-                {displayedPlan.served ?? displayedPlan.vehicles?.reduce((a, v) => a + (v.stops?.length ?? 0), 0) ?? 0}/{displayedPlan.requested ?? '—'}
+                {displayedPlan.served ?? displayedPlan.vehicles?.reduce((a, v) => a + (v.stops?.length ?? 0), 0) ?? 0}/{displayedPlan.requested ?? requests.length}
               </span>{' '}
               {t('plan.served')}
               {typeof displayedPlan.total_distance_m === 'number' ? (
                 <>
-                  {' '}· <span className="num" dir="ltr">{displayedPlan.total_distance_m.toLocaleString('fr-FR')}</span> m
+                  {' '}· <span className="num" dir="ltr">{localeNum(displayedPlan.total_distance_m)}</span> m
                 </>
               ) : null}
             </p>
@@ -427,7 +431,7 @@ export default function RequestsPage() {
                 <Code>{v.plate ?? v.vehicle_id ?? `V${i + 1}`}</Code>{' '}
                 <bdi dir="ltr">
                   {(v.stops ?? [])
-                    .map((s) => s.label_fr ?? s.drop_point_id ?? String(s.drop_index ?? ''))
+                    .map((s) => (lang === 'ar' ? (s.label_ar ?? s.label_fr) : s.label_fr) ?? s.drop_point_id ?? String(s.drop_index ?? ''))
                     .join(' → ')}
                 </bdi>
               </p>
@@ -440,14 +444,6 @@ export default function RequestsPage() {
           </div>
         ) : null}
       </div>
-
-      <DesignNotes
-        items={[
-          { lead: t('notes.requests.1.lead'), body: t('notes.requests.1.body') },
-          { lead: t('notes.requests.2.lead'), body: t('notes.requests.2.body') },
-          { lead: t('notes.requests.3.lead'), body: t('notes.requests.3.body') },
-        ]}
-      />
     </section>
   );
 }

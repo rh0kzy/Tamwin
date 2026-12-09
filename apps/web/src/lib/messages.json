@@ -1239,6 +1239,10 @@
     "fr": "Confirmer ce choix",
     "ar": "تأكيد هذا الاختيار"
   },
+  "led.searchPlaceholder": {
+    "fr": "Rechercher…",
+    "ar": "ابحث…"
+  },
   "form.requiredHint": {
     "fr": "* champ requis",
     "ar": "* حقل مطلوب"

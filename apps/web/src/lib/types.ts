@@ -42,6 +42,7 @@ export interface Truck {
   rangeKm?: number;
   usedKg: number;
   stops: string[];
+  stopsAr?: string[];
   eta: string;
   why: Localized;
 }
@@ -102,6 +103,8 @@ export interface CorridorStop {
   y: number;
   r: number;
   label: string;
+  labelAr: string;
+  code: string;
 }
 
 export interface Corridor {

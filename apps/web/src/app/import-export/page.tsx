@@ -244,7 +244,7 @@ export default function ImportExportPage() {
             </div>
             <p style={{ fontSize: 13 }}>{t('csv.itemsHint')}</p>
             <textarea
-              id="csv-items-text"
+              id="csv-items-text" name="itemsCsv" spellCheck={false}
               value={itemsText}
               onChange={(e) => setItemsText(e.target.value)}
               placeholder={t('csv.pastePlaceholder')}
@@ -317,7 +317,7 @@ export default function ImportExportPage() {
               </select>
             </label>
             <textarea
-              id="csv-events-text"
+              id="csv-events-text" name="eventsCsv" spellCheck={false}
               value={eventsText}
               onChange={(e) => setEventsText(e.target.value)}
               placeholder={t('csv.pastePlaceholder')}

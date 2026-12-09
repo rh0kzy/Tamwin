@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Icon } from '@/components/Icon';
 import { useStore } from '@/components/StoreProvider';
-import { Code, DesignNotes, ScreenHead, Strip } from '@/components/ui';
+import { Code, ScreenHead, Strip } from '@/components/ui';
 import { useLang } from '@/lib/i18n';
 import {
   detectQrCode,
@@ -456,7 +456,7 @@ export default function VoucherPage() {
           {t('qr.manualLabel')}
           <textarea
             ref={manualRef}
-            id="qr-manual"
+            id="qr-manual" name="qrManual" spellCheck={false}
             value={manualText}
             onChange={(e) => {
               setManualText(e.target.value);
@@ -477,6 +477,9 @@ export default function VoucherPage() {
         <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontWeight: 700, fontSize: 13, maxWidth: 320, marginTop: 10 }}>
           {t('qr.actor')}
           <input
+            name="scanActor"
+            autoComplete="off"
+            spellCheck={false}
             value={scanActor}
             onChange={(e) => setScanActor(e.target.value)}
             style={{ minHeight: 44, padding: '9px 10px', border: '1px solid var(--line)', borderRadius: 8, background: 'var(--surface)', color: 'var(--ink)', font: 'inherit', fontSize: 14 }}
@@ -554,14 +557,6 @@ export default function VoucherPage() {
           </div>
         ) : null}
       </div>
-
-      <DesignNotes
-        items={[
-          { lead: t('notes.voucher.1.lead'), body: t('notes.voucher.1.body') },
-          { lead: t('notes.voucher.2.lead'), body: t('notes.voucher.2.body') },
-          { lead: t('notes.voucher.3.lead'), body: t('notes.voucher.3.body') },
-        ]}
-      />
     </section>
   );
 }

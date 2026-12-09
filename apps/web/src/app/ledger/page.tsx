@@ -3,7 +3,7 @@
 import { useMemo, useState, type FormEvent } from 'react';
 import { Icon } from '@/components/Icon';
 import { useStore } from '@/components/StoreProvider';
-import { Code, DesignNotes, ScreenHead, Strip, SyncChip } from '@/components/ui';
+import { Code, ScreenHead, Strip, SyncChip } from '@/components/ui';
 import { useLang } from '@/lib/i18n';
 import { formatLedgerTime, formatSigned } from '@/lib/replay';
 import { createTextCollator, matchesArabicSearch } from '@/lib/searchArabic';
@@ -84,8 +84,8 @@ export default function LedgerPage() {
     const nameArById = new Map(items.map((item) => [item.id, item.nameAr]));
     return events.map((e) => ({
       id: e.id,
-      time: formatLedgerTime(e.occurredAt),
-      item: nameById.get(e.itemId) ?? e.itemId,
+      time: formatLedgerTime(e.occurredAt, lang),
+      item: (lang === 'ar' ? nameArById.get(e.itemId) : nameById.get(e.itemId)) ?? e.itemId,
       itemAr: nameArById.get(e.itemId) ?? '',
       type: e.type,
       qtySigned: e.qtySigned,
@@ -94,7 +94,7 @@ export default function LedgerPage() {
       // Outbox flag from the store: synced only once the hub marks it.
       state: (e.synced ? 'synced' : 'local') as SyncState,
     }));
-  }, [events, items]);
+  }, [events, items, lang]);
 
   // Arabic-tolerant search (T3, lib/searchArabic): diacritics/tatweel
   // stripped, alef/ة/ى variants folded, Latin lower-cased. Both item
@@ -282,7 +282,7 @@ export default function LedgerPage() {
               <label style={labelStyle}>
                 {t('form.type')} <span aria-hidden="true">*</span>
                 <select
-                  id="led-type"
+                  id="led-type" name="type"
                   style={controlStyle}
                   value={formType}
                   onChange={(e) => setFormType(e.target.value as EventType)}
@@ -297,8 +297,7 @@ export default function LedgerPage() {
               <label style={labelStyle}>
                 {t('form.item')} <span aria-hidden="true">*</span>
                 <select
-                  id="led-item"
-                  aria-required={true}
+                  id="led-item" name="item" aria-required={true}
                   style={controlStyle}
                   value={effectiveItemId}
                   onChange={(e) => {
@@ -322,8 +321,7 @@ export default function LedgerPage() {
                 <label style={labelStyle}>
                   {t('form.destDepot')} <span aria-hidden="true">*</span>
                   <select
-                    id="led-dest"
-                    aria-required={true}
+                    id="led-dest" name="destDepot" aria-required={true}
                     style={controlStyle}
                     value={destDepotId}
                     onChange={(e) => {
@@ -351,8 +349,7 @@ export default function LedgerPage() {
               <label style={labelStyle}>
                 {formType === 'adjust' ? t('form.qtySigned') : t('form.qty')} <span aria-hidden="true">*</span>
                 <input
-                  id="led-qty"
-                  aria-required={true}
+                  id="led-qty" name="qty" autoComplete="off" aria-required={true}
                   style={controlStyle}
                   type="number"
                   min={formType === 'adjust' ? undefined : '1'}
@@ -373,8 +370,7 @@ export default function LedgerPage() {
               <label style={labelStyle}>
                 {t('form.actor')} <span aria-hidden="true">*</span>
                 <input
-                  id="led-actor"
-                  aria-required={true}
+                  id="led-actor" name="actor" autoComplete="off" spellCheck={false} aria-required={true}
                   style={controlStyle}
                   type="text"
                   value={actor}
@@ -392,8 +388,7 @@ export default function LedgerPage() {
               <label style={labelStyle}>
                 {t('form.ref')} <span aria-hidden="true">*</span>
                 <input
-                  id="led-ref"
-                  aria-required={true}
+                  id="led-ref" name="ref" autoComplete="off" spellCheck={false} aria-required={true}
                   style={controlStyle}
                   type="text"
                   value={refDoc}
@@ -411,8 +406,7 @@ export default function LedgerPage() {
               <label style={labelStyle}>
                 {t('form.note')}{(formType === 'adjust' || formType === 'expire') ? <span aria-hidden="true">*</span> : null}
                 <input
-                  id="led-note"
-                  aria-required={formType === 'adjust' || formType === 'expire' ? true : undefined}
+                  id="led-note" name="note" autoComplete="off" spellCheck={false} aria-required={formType === 'adjust' || formType === 'expire' ? true : undefined}
                   style={controlStyle}
                   type="text"
                   value={note}
@@ -440,7 +434,7 @@ export default function LedgerPage() {
               type="search"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder={t('led.search')}
+              placeholder={t('led.searchPlaceholder')}
               aria-label={t('led.search')}
             />
           </div>
@@ -490,7 +484,7 @@ export default function LedgerPage() {
                     <td className="cell-type">
                       <span className={`chip ${e.qtySigned >= 0 ? 'ok' : 'bad'}`}>{t(`type.${e.type}`)}</span>
                     </td>
-                    <td className="num cell-qty" dir="ltr">{formatSigned(e.qtySigned)}</td>
+                    <td className="num cell-qty" dir="ltr">{formatSigned(e.qtySigned, lang)}</td>
                     <td className="cell-meta" data-label={t('col.actor')}>
                       <Code>{e.actor}</Code>
                     </td>
@@ -533,14 +527,14 @@ export default function LedgerPage() {
                   <div className="kpi" key={type}>
                     <div className="label">{t(`type.${type}`)}</div>
                     <div className="numbig num" dir="ltr" style={{ fontSize: 20 }}>
-                      {formatSigned(replayResult.byType[type])}
+                      {formatSigned(replayResult.byType[type], lang)}
                     </div>
                   </div>
                 ))}
                 <div className="kpi" style={{ borderTop: '2px solid var(--green)' }}>
                   <div className="label">{t('led.total')}</div>
                   <div className="numbig num" dir="ltr" style={{ fontSize: 22 }}>
-                    {formatSigned(replayResult.grandNet)}
+                    {formatSigned(replayResult.grandNet, lang)}
                   </div>
                 </div>
               </div>
@@ -559,9 +553,9 @@ export default function LedgerPage() {
                     {sortedByItem.map((row) => (
                       <tr key={row.itemId}>
                         <td>
-                          <Code>{row.itemName}</Code>
+                          <Code>{langName(items.find((i) => i.id === row.itemId) ?? { nameFr: row.itemName, nameAr: row.itemName })}</Code>
                         </td>
-                        <td className="num" dir="ltr">{formatSigned(row.onHand)}</td>
+                        <td className="num" dir="ltr">{formatSigned(row.onHand, lang)}</td>
                         <td className="num" dir="ltr">{row.eventCount}</td>
                       </tr>
                     ))}
@@ -575,14 +569,6 @@ export default function LedgerPage() {
           ) : null}
         </>
       ) : null}
-
-      <DesignNotes
-        items={[
-          { lead: t('notes.ledger.1.lead'), body: t('notes.ledger.1.body') },
-          { lead: t('notes.ledger.2.lead'), body: t('notes.ledger.2.body') },
-          { lead: t('notes.ledger.3.lead'), body: t('notes.ledger.3.body') },
-        ]}
-      />
     </section>
   );
 }
