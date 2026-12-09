@@ -6,6 +6,7 @@ FROM node:22-alpine
 WORKDIR /repo
 
 COPY apps/web/package.json apps/web/package-lock.json ./apps/web/
+COPY apps/web/scripts/copy-wasm.mjs ./apps/web/scripts/copy-wasm.mjs
 RUN cd apps/web && npm ci
 
 COPY apps/web ./apps/web

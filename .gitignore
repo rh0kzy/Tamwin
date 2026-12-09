@@ -27,3 +27,4 @@ exports/
 .vscode/
 .opencode/
 apps/web/public/sql-wasm.wasm
+apps/web/public/sql-wasm-browser.wasm

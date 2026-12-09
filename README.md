@@ -10,7 +10,10 @@ Next.js (App Router, TypeScript) scaffold that builds and serves the five
 design views — Dashboard, Stock ledger, Requests+Planner, Voucher, and the
 Conflict card as a modal — with a real AR/FR toggle (`dir`/`lang` flip,
 sidebar switches side in Arabic, map/numbers/codes never mirrored) and
-fixture-only data visibly labelled sample/prototype on every screen.
+data visibly labelled sample/prototype on every screen. The Ledger is
+backed by a real in-browser SQLite store (sql.js WASM, persisted in
+IndexedDB, seeded once from fixtures) with a receipt/issue form; the
+other views still read fixtures directly (see honest limits below).
 `server/` is a FastAPI `/health` stub only. The design baseline in
 [`design/tamwin-ui.html`](design/tamwin-ui.html) is the new white + depot
 green (#167A4A) version (Aymen's detailed edit feedback is still open and
@@ -26,7 +29,7 @@ non-blocking). This repo starts from the approved v1 plan in
 cd apps/web && npm install && npm run dev        # http://localhost:3000
 
 # Web checks (all must pass)
-cd apps/web && npm run lint && npm run typecheck && npm run test:replay && npm run build
+cd apps/web && npm run lint && npm run typecheck && npm run test:replay && npm run test:i18n && npm run test:store && npm run build
 npm run start                                     # production serve
 
 # Everything via Docker (web :3000, server stub :8000/health)
@@ -37,32 +40,45 @@ python3 spikes/week1-sync/run.py                 # then: git checkout -- spikes/
 python3 -m unittest discover -s spikes/week1-routing/tests -v   # unit tests only, no 289 MB extract download in CI
 ```
 
-**Honest limits of this scaffold** (no AC-1/AC-5 product pass claimed):
+**Honest limits of this scaffold** (no full AC-1/AC-5 product pass
+claimed — the Ledger store slice was browser-verified on 2026-12-09 in
+headless Chromium: fixture seed, receipt append via the form, reload
+persistence from IndexedDB, and an offline reload rendering the ledger;
+planner/print airplane-mode flows remain unproven):
 
 - i18n: every user-visible string — including the design notes and the
   corridor label — comes from `apps/web/src/lib/messages.json` with FR + AR
   values (`npm run test:i18n` in CI fails if any key lacks either language).
   This is **not** a full spec AC-3 product pass (Arabic search/sort etc.
   remain future work).
-- Fixture data only (`fixtures/*.json`, imported by `apps/web`); no real
-  store yet — no browser SQLite (M-1) in the web app. The only persisted
-  state is the AR/FR language preference in `localStorage`.
+- Browser store (slice 1): the Ledger page reads/writes a real SQLite
+  database in the browser via sql.js (WASM), persisted as exported bytes
+  in IndexedDB after every write and seeded once from `fixtures/*.json`
+  (still sample data). Known limit: whole-DB export per write — fine at
+  single-depot v1 scale; an OPFS-backed engine is a later slice behind
+  the same `LedgerStore` interface. Browser-verified 2026-12-09
+  (headless Chromium/CDP): seed → append receipt → reload persists →
+  offline reload renders the ledger. Dashboard/Requests/Voucher still
+  read fixtures. Persisted state: IndexedDB (ledger bytes + device id)
+  and the AR/FR preference in `localStorage`.
 - Offline shell: the service worker caches the app shell (`/`,
   manifest, icon) on install, navigations are network-first with the
-  cached `/` as offline fallback, and `/_next/static/*` is cache-first
-  at runtime (fixture JSON is bundled into those JS chunks, so it is
-  covered after the first visit). No API caching (the web app makes no
-  API calls), no background sync.
-- Ledger replay in TypeScript derives on-hand/by-type totals from the
-  fixture events (see `apps/web/src/lib/replay.ts` + replay/audit panel);
-  there is deliberately **no edit/delete path for events** (spec M-2).
-  The conflict modal records a resolution note in the UI only — no
-  ledger write, because there is no store yet.
+  cached `/` as offline fallback, and `/_next/static/*` plus
+  `/sql-wasm.wasm` are cache-first at runtime (fixture JSON is bundled
+  into those JS chunks, so it is covered after the first visit). No API
+  caching (the web app makes no API calls), no background sync.
+- Ledger replay derives on-hand/by-type totals from stored events
+  (SQL aggregation + rebuilt `stock_levels`; the pure-TS `replay.ts`
+  remains for fixture pages/tests); there is deliberately **no
+  edit/delete path for events** — append-only triggers in the schema
+  reject UPDATE/DELETE (spec M-2). The conflict modal records a
+  resolution note in the UI only — sync/resolution writes are not built
+  yet (M-5 is a later slice).
 - `server/` is a stub: `/health` only, no auth/security claims, sync
   ingest NOT implemented. The spikes remain standalone Python harnesses.
-- Dependencies are intentionally minimal: Next.js/React/TypeScript only
-  in `apps/web` (no extra runtime deps), FastAPI/uvicorn only in
-  `server/`.
+- Dependencies are intentionally minimal: Next.js/React/TypeScript and
+  sql.js (only runtime dep added for the store) in `apps/web`,
+  FastAPI/uvicorn only in `server/`.
 
 ## Why this exists
 
