@@ -17,6 +17,7 @@ expose this hub beyond a trusted local network). See server/README.md.
 
 from __future__ import annotations
 
+import json
 import os
 import re
 from datetime import datetime
@@ -32,6 +33,41 @@ from store import EVENT_TYPES, SyncStore
 
 ULID_PATTERN = r"^[0-9A-HJKMNP-TV-Z]{26}$"
 _ULID_RE = re.compile(ULID_PATTERN)
+
+# Hardening (repo-hardening audit B5): bound request sizes before any
+# parsing/allocation so a reachable client cannot exhaust memory or disk
+# with a huge /plan matrix or megabyte event strings.
+MAX_BODY_BYTES = 2 * 1024 * 1024
+MAX_NEW_VALUE_CHARS = 1024
+
+
+class _BodySizeLimitMiddleware:
+    """Reject bodies whose declared Content-Length exceeds the cap (413)."""
+
+    def __init__(self, app: Any, max_bytes: int = MAX_BODY_BYTES) -> None:
+        self.app = app
+        self.max_bytes = max_bytes
+
+    async def __call__(self, scope: Any, receive: Any, send: Any) -> None:
+        if scope.get("type") == "http" and scope.get("method") in ("POST", "PUT", "PATCH"):
+            for key, value in scope.get("headers", []):
+                if key == b"content-length":
+                    try:
+                        size = int(value)
+                    except (TypeError, ValueError):
+                        size = 0
+                    if size > self.max_bytes:
+                        response = JSONResponse(
+                            status_code=413,
+                            content={
+                                "error": "ERR_BODY_TOO_LARGE",
+                                "detail": f"request body exceeds {self.max_bytes} byte limit",
+                            },
+                        )
+                        await response(scope, receive, send)
+                        return
+                    break
+        await self.app(scope, receive, send)
 
 
 def _require_iso(value: str, field_name: str) -> None:
@@ -56,28 +92,37 @@ class SyncEventIn(BaseModel):
     model_config = ConfigDict(extra="ignore")
 
     id: StrictStr = Field(pattern=ULID_PATTERN)
-    origin_device_id: StrictStr = Field(min_length=1)
-    updated_at: StrictStr = Field(min_length=1)
+    origin_device_id: StrictStr = Field(min_length=1, max_length=128)
+    updated_at: StrictStr = Field(min_length=1, max_length=64)
     kind: Literal["stock", "field_edit"] = "stock"
-    depot_id: Optional[StrictStr] = Field(default=None, min_length=1)
-    dest_depot_id: Optional[StrictStr] = Field(default=None, min_length=1)
-    item_id: Optional[StrictStr] = Field(default=None, min_length=1)
+    depot_id: Optional[StrictStr] = Field(default=None, min_length=1, max_length=128)
+    dest_depot_id: Optional[StrictStr] = Field(default=None, min_length=1, max_length=128)
+    item_id: Optional[StrictStr] = Field(default=None, min_length=1, max_length=128)
     type: Optional[EventTypeIn] = None
     qty_signed: Optional[StrictInt] = None
-    field: Optional[StrictStr] = Field(default=None, min_length=1)
+    field: Optional[StrictStr] = Field(default=None, min_length=1, max_length=128)
     new_value: Any = None
     supersedes_event_id: Optional[StrictStr] = Field(default=None, pattern=ULID_PATTERN)
-    supersedes_event_ids: Optional[list[StrictStr]] = None
-    ref_doc: StrictStr
-    actor: StrictStr
-    occurred_at: StrictStr = Field(min_length=1)
-    recorded_at: StrictStr = Field(min_length=1)
-    note: StrictStr = ""
+    supersedes_event_ids: Optional[list[StrictStr]] = Field(default=None, max_length=100)
+    ref_doc: StrictStr = Field(min_length=1, max_length=256)
+    actor: StrictStr = Field(max_length=256)
+    occurred_at: StrictStr = Field(min_length=1, max_length=64)
+    recorded_at: StrictStr = Field(min_length=1, max_length=64)
+    note: StrictStr = Field(default="", max_length=1024)
 
     @model_validator(mode="after")
     def _check_shape(self) -> "SyncEventIn":
         for name in ("updated_at", "occurred_at", "recorded_at"):
             _require_iso(getattr(self, name), name)
+        if "new_value" in self.model_fields_set and self.new_value is not None:
+            try:
+                serialized = json.dumps(self.new_value, ensure_ascii=False)
+            except (TypeError, ValueError):
+                raise ValueError("new_value must be JSON-serialisable") from None
+            if len(serialized) > MAX_NEW_VALUE_CHARS:
+                raise ValueError(
+                    f"new_value serialized size exceeds {MAX_NEW_VALUE_CHARS} characters"
+                )
         if not self.origin_device_id.strip():
             raise ValueError("origin_device_id must not be blank")
         if self.supersedes_event_ids:
@@ -131,7 +176,9 @@ class PushRequest(BaseModel):
     events: list[SyncEventIn] = Field(default_factory=list, max_length=1000)
 
 
-def create_app(db_path: str | Path | None = None) -> FastAPI:
+def create_app(
+    db_path: str | Path | None = None, enable_docs: bool | None = None
+) -> FastAPI:
     resolved = (
         str(db_path)
         if db_path is not None
@@ -139,6 +186,13 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
     )
     store = SyncStore(resolved)
 
+    # B6: interactive docs/OpenAPI are opt-in (local dev only), off by default.
+    if enable_docs is None:
+        enable_docs = os.environ.get("TAMWIN_ENABLE_DOCS", "").strip().lower() in (
+            "1",
+            "true",
+            "yes",
+        )
     app = FastAPI(
         title="Tamwin hub",
         description=(
@@ -146,8 +200,12 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
             "Append-only event ingest/pull with master-data conflict "
             "flagging. No auth — local research prototype only."
         ),
+        docs_url="/docs" if enable_docs else None,
+        redoc_url="/redoc" if enable_docs else None,
+        openapi_url="/openapi.json" if enable_docs else None,
     )
     app.state.store = store
+    app.add_middleware(_BodySizeLimitMiddleware)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=[
@@ -256,4 +314,12 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
 
 app = create_app()
 
-__all__ = ["app", "create_app", "SyncEventIn", "PushRequest", "EVENT_TYPES"]
+__all__ = [
+    "app",
+    "create_app",
+    "SyncEventIn",
+    "PushRequest",
+    "EVENT_TYPES",
+    "MAX_BODY_BYTES",
+    "MAX_NEW_VALUE_CHARS",
+]

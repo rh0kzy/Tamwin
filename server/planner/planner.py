@@ -62,10 +62,19 @@ feasibility semantics are preserved without truncation.
 """
 from __future__ import annotations
 
+import math
+
 from .verify import verify_plan
 
 DEFAULT_TIME_LIMIT_S = 10
 _SCALE = 1000
+
+# Hardening (repo-hardening audit B5): bound planner inputs so a reachable
+# client cannot force unbounded O(n^2) parsing/validation before the
+# solver time cap applies.
+MAX_NODES = 256
+MAX_DROPS = MAX_NODES - 1
+MAX_VEHICLES = 100
 
 
 def _is_integral(values) -> bool:
@@ -74,6 +83,16 @@ def _is_integral(values) -> bool:
 
 def _scale_for(values) -> int:
     return 1 if _is_integral(values) else _SCALE
+
+
+def _finite_number(value, label: str):
+    if (
+        isinstance(value, bool)
+        or not isinstance(value, (int, float))
+        or not math.isfinite(value)
+    ):
+        raise ValueError(f"{label} must be a finite number")
+    return value
 
 
 def _extract_matrix(matrix: dict):
@@ -86,11 +105,21 @@ def _extract_matrix(matrix: dict):
             "matrix must be a dict with 'distance_m' and 'time_s' "
             "(spike results/matrix.json shape)"
         ) from exc
+    if not isinstance(dist_m, list) or not isinstance(time_s, list):
+        raise ValueError("matrix distance_m and time_s must be lists of rows")
     n = len(dist_m)
     if n == 0 or any(len(row) != n for row in dist_m):
         raise ValueError("matrix distance_m must be a non-empty square matrix")
+    if n > MAX_NODES:
+        raise ValueError(f"matrix must have at most {MAX_NODES} nodes (got {n})")
     if len(time_s) != n or any(len(row) != n for row in time_s):
         raise ValueError("matrix time_s must have the same shape as distance_m")
+    for name, mat in (("distance_m", dist_m), ("time_s", time_s)):
+        for row in mat:
+            for value in row:
+                _finite_number(value, f"matrix {name} entry")
+                if value < 0:
+                    raise ValueError(f"matrix {name} entries must be >= 0")
     return dist_m, time_s, matrix.get("snap_m")
 
 
@@ -100,6 +129,16 @@ def _validate_scenario(scenario: dict, n_nodes: int) -> None:
     depot = scenario.get("depot")
     if not isinstance(drops, list) or not isinstance(vehicles, list) or not depot:
         raise ValueError("scenario requires 'depot', 'drops' list and 'vehicles' list")
+    if len(drops) > MAX_DROPS:
+        raise ValueError(f"scenario must have at most {MAX_DROPS} drops (got {len(drops)})")
+    if len(vehicles) > MAX_VEHICLES:
+        raise ValueError(
+            f"scenario must have at most {MAX_VEHICLES} vehicles (got {len(vehicles)})"
+        )
+    if "seed" in scenario and scenario["seed"] is not None:
+        _finite_number(scenario["seed"], "scenario seed")
+    _finite_number(depot["window_start_min"], "depot window_start_min")
+    _finite_number(depot["window_end_min"], "depot window_end_min")
     if n_nodes != 1 + len(drops):
         raise ValueError(
             f"matrix is {n_nodes}x{n_nodes} but scenario has {len(drops)} drops "
@@ -108,11 +147,18 @@ def _validate_scenario(scenario: dict, n_nodes: int) -> None:
     if int(depot["window_start_min"]) >= int(depot["window_end_min"]):
         raise ValueError("depot window_start_min must be < window_end_min")
     for i, drop in enumerate(drops):
+        _finite_number(drop["demand_kg"], f"drop {i + 1} demand_kg")
+        _finite_number(drop["demand_m3"], f"drop {i + 1} demand_m3")
+        _finite_number(drop["window_start_min"], f"drop {i + 1} window_start_min")
+        _finite_number(drop["window_end_min"], f"drop {i + 1} window_end_min")
         if drop["demand_kg"] < 0 or drop["demand_m3"] < 0:
             raise ValueError(f"drop {i + 1}: demand_kg/demand_m3 must be >= 0")
         if int(drop["window_start_min"]) >= int(drop["window_end_min"]):
             raise ValueError(f"drop {i + 1}: window_start_min must be < window_end_min")
     for veh in vehicles:
+        _finite_number(veh["capacity_kg"], "vehicle capacity_kg")
+        _finite_number(veh["capacity_m3"], "vehicle capacity_m3")
+        _finite_number(veh["range_km"], "vehicle range_km")
         if veh["capacity_kg"] <= 0 or veh["capacity_m3"] <= 0 or veh["range_km"] <= 0:
             raise ValueError(
                 f"vehicle {veh.get('plate', veh.get('vehicle_id'))!r}: "
