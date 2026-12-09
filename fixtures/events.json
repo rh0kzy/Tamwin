@@ -57,7 +57,8 @@
     "qtySigned": -60,
     "actor": "K. Mansouri",
     "ref": "TRF-019",
-    "state": "local"
+    "state": "local",
+    "dest": "Djelfa"
   },
   {
     "id": "EVT-007",
@@ -127,6 +128,7 @@
     "qtySigned": -40,
     "actor": "S. Belkadi",
     "ref": "TRF-020",
-    "state": "synced"
+    "state": "synced",
+    "dest": "Djelfa"
   }
 ]

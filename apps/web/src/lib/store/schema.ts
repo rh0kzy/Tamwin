@@ -29,12 +29,15 @@ CREATE TABLE IF NOT EXISTS items (
     unit TEXT NOT NULL DEFAULT '',
     category TEXT,
     shelf_life_days INTEGER,
-    min_stock INTEGER
+    min_stock INTEGER,
+    unit_weight_kg REAL,
+    unit_volume_m3 REAL
 );
 CREATE TABLE IF NOT EXISTS stock_events (
     id TEXT PRIMARY KEY,
     origin_device_id TEXT NOT NULL REFERENCES devices(id),
     depot_id TEXT NOT NULL REFERENCES depots(id),
+    dest_depot_id TEXT REFERENCES depots(id),
     item_id TEXT NOT NULL REFERENCES items(id),
     type TEXT NOT NULL CHECK (type IN ('receipt', 'issue', 'adjust', 'transfer', 'expire')),
     qty_signed INTEGER NOT NULL,

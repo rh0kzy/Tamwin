@@ -21,7 +21,7 @@ async function seededStore() {
 }
 
 test('seeded replay matches hand-computed fixture totals', async () => {
-  const { store } = await seededStore();
+  const { store, seed } = await seededStore();
   const result = await store.replay();
   assert.deepEqual(result.byType, {
     receipt: 550,
@@ -30,15 +30,30 @@ test('seeded replay matches hand-computed fixture totals', async () => {
     adjust: 7,
     expire: 0,
   });
-  assert.equal(result.grandNet, 0);
+  assert.equal(result.grandNet, 100); // S-6: was 0 single-sided; dest credits +100
   assert.equal(result.eventCount, 13);
   const byName = Object.fromEntries(result.byItem.map((r) => [r.itemName, r.onHand]));
   assert.deepEqual(byName, {
-    'Ciment CPJ-42,5': 75,
+    'Ciment CPJ-42,5': 135,
     'Acier fer à béton': 45,
     'Câble électrique 3×2,5': 210,
-    'Boulons M12×40': -330,
+    'Boulons M12×40': -290,
   });
+  // S-6 destination cells: Djelfa credited +60 Ciment / +40 Boulons.
+  const cell = (depotId, itemName) =>
+    result.byDepotItem.find(
+      (c) => c.depotId === depotId && c.itemName === itemName,
+    )?.onHand;
+  const cimentId = seed.itemIdByName['Ciment CPJ-42,5'];
+  const boulonsId = seed.itemIdByName['Boulons M12×40'];
+  assert.equal(cell(seed.destDepotId, 'Ciment CPJ-42,5'), 60);
+  assert.equal(cell(seed.destDepotId, 'Boulons M12×40'), 40);
+  assert.equal(cell(seed.depotId, 'Ciment CPJ-42,5'), 75);
+  assert.equal(
+    result.byDepotItem.find((c) => c.itemId === cimentId && c.depotId === seed.destDepotId)?.onHand,
+    60,
+  );
+  void boulonsId;
   store.close();
 });
 
@@ -49,7 +64,7 @@ test('seed is idempotent', async () => {
   assert.deepEqual(again.itemIdByName, seed.itemIdByName);
   assert.equal((await store.listEvents()).length, 13);
   assert.equal((await store.listItems()).length, 4);
-  assert.equal((await store.listDepots()).length, 1);
+  assert.equal((await store.listDepots()).length, 2); // Blida + Djelfa (S-6)
   store.close();
 });
 
@@ -80,9 +95,9 @@ test('appendEvent + replay reflects the new event', async () => {
   assert.ok(record.id.length >= 26);
   const result = await store.replay();
   assert.equal(result.byType.receipt, 580);
-  assert.equal(result.grandNet, 30);
+  assert.equal(result.grandNet, 130); // 100 seeded (S-6) + 30
   assert.equal(result.eventCount, 14);
-  assert.equal(result.byItem.find((r) => r.itemId === itemId)?.onHand, 105);
+  assert.equal(result.byItem.find((r) => r.itemId === itemId)?.onHand, 165);
   store.close();
 });
 
@@ -99,8 +114,8 @@ test('over-issue is recorded (replay may go negative)', async () => {
   });
   const result = await store.replay();
   assert.equal(result.byType.issue, -457 - 99999);
-  assert.equal(result.grandNet, -99999);
-  assert.equal(result.byItem.find((r) => r.itemId === itemId)?.onHand, 75 - 99999);
+  assert.equal(result.grandNet, 100 - 99999);
+  assert.equal(result.byItem.find((r) => r.itemId === itemId)?.onHand, 135 - 99999);
   store.close();
 });
 
@@ -144,7 +159,7 @@ test('seed is atomic: failed batch persist leaves no partial events and reseeds 
   const result = await store.replay();
   assert.equal(result.eventCount, 13);
   assert.equal(result.byType.receipt, 550);
-  assert.equal(result.grandNet, 0);
+  assert.equal(result.grandNet, 100);
   store.close();
 });
 
@@ -175,7 +190,7 @@ test('failed persist rolls back the append; retry counts once', async () => {
   const result = await store.replay();
   assert.equal(result.eventCount, 14);
   assert.equal(result.byType.receipt, 555);
-  assert.equal(result.byItem.find((r) => r.itemId === itemId)?.onHand, 80);
+  assert.equal(result.byItem.find((r) => r.itemId === itemId)?.onHand, 140);
   store.close();
 });
 
@@ -219,7 +234,7 @@ test('cross-tab append reloads latest persisted bytes first (no lost write)', as
   const result = await restored.replay();
   assert.equal(result.eventCount, 15);
   assert.equal(result.byType.receipt, 562);
-  assert.equal(result.byItem.find((r) => r.itemId === itemId)?.onHand, 87);
+  assert.equal(result.byItem.find((r) => r.itemId === itemId)?.onHand, 147);
   tabA.close();
   tabB.close();
   restored.close();
@@ -248,7 +263,7 @@ test('duplicate event id is rejected', async () => {
 
 test('all five event types round-trip through append + replay', async () => {
   const { store, seed } = await seededStore();
-  const itemId = seed.itemIdByName['Ciment CPJ-42,5']; // onHand 75 after seed
+  const itemId = seed.itemIdByName['Ciment CPJ-42,5']; // source cell onHand 75, global 135 after seed (S-6)
   const cases = [
     { type: 'transfer', qtySigned: -10, refDoc: 'TRF-P0', note: 'Médéa' },
     { type: 'adjust', qtySigned: 4, refDoc: 'ADJ-P0', note: 'comptage' },
@@ -257,6 +272,7 @@ test('all five event types round-trip through append + replay', async () => {
   for (const c of cases) {
     const record = await store.appendEvent({
       depotId: seed.depotId,
+      destDepotId: c.type === 'transfer' ? seed.destDepotId : null,
       itemId,
       actor: 'S. Belkadi',
       ...c,
@@ -272,7 +288,8 @@ test('all five event types round-trip through append + replay', async () => {
   assert.equal(result.byType.adjust, 11);
   assert.equal(result.byType.expire, -3);
   assert.equal(result.eventCount, 16);
-  assert.equal(result.byItem.find((r) => r.itemId === itemId)?.onHand, 75 - 10 + 4 - 3);
+  assert.equal(result.byItem.find((r) => r.itemId === itemId)?.onHand, 135 + 4 - 3); // transfer nets 0 globally (S-6)
+  assert.equal(result.byDepotItem.find((c) => c.depotId === seed.destDepotId && c.itemId === itemId)?.onHand, 70); // 60 seed + 10 dest credit
   const listed = await store.listEvents();
   assert.deepEqual(
     listed.slice(-3).map((e) => e.type),
@@ -334,6 +351,7 @@ test('validateAppendInput signs quantities per type and blocks bad input', () =>
     note: 'motif',
     itemExists: true,
     depotExists: true,
+    sourceDepotId: 'depot-a',
   };
   assert.deepEqual(validateAppendInput({ ...base, type: 'receipt', qty: 10 }), {
     ok: true,
@@ -343,7 +361,7 @@ test('validateAppendInput signs quantities per type and blocks bad input', () =>
     ok: true,
     qtySigned: -10,
   });
-  assert.deepEqual(validateAppendInput({ ...base, type: 'transfer', qty: 10 }), {
+  assert.deepEqual(validateAppendInput({ ...base, type: 'transfer', qty: 10, destDepotId: 'depot-b', destDepotExists: true }), {
     ok: true,
     qtySigned: -10,
   });
@@ -394,15 +412,16 @@ test('insufficient-stock rule blocks issue/transfer/expire above on-hand (UI gua
     note: 'motif',
     itemExists: true,
     depotExists: true,
+    sourceDepotId: 'depot-a',
   };
   for (const type of ['issue', 'transfer', 'expire']) {
     assert.equal(
-      validateAppendInput({ ...base, type, qty: 76, onHand: 75 }).code,
+      validateAppendInput({ ...base, type, qty: 76, onHand: 75, ...(type === 'transfer' ? { destDepotId: 'depot-b', destDepotExists: true } : {}) }).code,
       'insufficient',
       `${type} above on-hand must be blocked`,
     );
     assert.equal(
-      validateAppendInput({ ...base, type, qty: 75, onHand: 75 }).ok,
+      validateAppendInput({ ...base, type, qty: 75, onHand: 75, ...(type === 'transfer' ? { destDepotId: 'depot-b', destDepotExists: true } : {}) }).ok,
       true,
       `${type} exactly at on-hand is allowed`,
     );
@@ -434,5 +453,64 @@ test('conflict resolution builds an adjust marker that appends without changing 
   assert.equal(after.eventCount, before.eventCount + 1);
   assert.equal(after.grandNet, before.grandNet, 'resolution marker moves no stock');
   assert.equal(after.byType.adjust, before.byType.adjust);
+  store.close();
+});
+
+test('S-6: store rejects transfer without destination, same-depot dest, and dest on non-transfer', async () => {
+  const { store, seed } = await seededStore();
+  const itemId = seed.itemIdByName['Ciment CPJ-42,5'];
+  const base = { depotId: seed.depotId, itemId, actor: 'S. Belkadi', refDoc: 'TRF-X' };
+  await assert.rejects(store.appendEvent({ ...base, type: 'transfer', qtySigned: -5 }), /ERR_DEST_REQUIRED/);
+  await assert.rejects(
+    store.appendEvent({ ...base, type: 'transfer', qtySigned: -5, destDepotId: seed.depotId }),
+    /ERR_DEST_SAME/,
+  );
+  await assert.rejects(
+    store.appendEvent({ ...base, type: 'receipt', qtySigned: 5, destDepotId: seed.destDepotId }),
+    /ERR_DEST_FORBIDDEN/,
+  );
+  assert.equal((await store.listEvents()).length, 13);
+  store.close();
+});
+
+test('S-6: validateAppendInput requires a distinct transfer destination', () => {
+  const base = {
+    onHand: 75,
+    actor: 'A',
+    refDoc: 'TRF-X',
+    note: 'motif',
+    itemExists: true,
+    depotExists: true,
+    sourceDepotId: 'depot-a',
+  };
+  assert.equal(validateAppendInput({ ...base, type: 'transfer', qty: 5 }).code, 'dest');
+  assert.equal(
+    validateAppendInput({ ...base, type: 'transfer', qty: 5, destDepotId: 'depot-a', destDepotExists: true }).code,
+    'dest',
+  );
+  assert.equal(
+    validateAppendInput({ ...base, type: 'transfer', qty: 5, destDepotId: 'depot-b', destDepotExists: true }).ok,
+    true,
+  );
+  assert.equal(
+    validateAppendInput({ ...base, type: 'receipt', qty: 5, destDepotId: 'depot-b', destDepotExists: true }).code,
+    'dest',
+  );
+});
+
+test('item weight/volume round-trip through upsert/list (planner fields, null until known)', async () => {
+  const { store, seed } = await seededStore();
+  const items = await store.listItems();
+  assert.equal(items[0].unitWeightKg, null);
+  assert.equal(items[0].unitVolumeM3, null);
+  await store.upsertItem({
+    ...items.find((i) => i.id === seed.itemIdByName['Ciment CPJ-42,5']),
+    unitWeightKg: 50,
+    unitVolumeM3: 0.04,
+  });
+  const after = await store.listItems();
+  const ciment = after.find((i) => i.id === seed.itemIdByName['Ciment CPJ-42,5']);
+  assert.equal(ciment.unitWeightKg, 50);
+  assert.equal(ciment.unitVolumeM3, 0.04);
   store.close();
 });

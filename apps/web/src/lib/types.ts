@@ -17,6 +17,8 @@ export interface StockEvent {
   actor: string;
   ref: string;
   state: SyncState;
+  /** Transfer destination depot name (fixture seed only; S-6). */
+  dest?: string;
 }
 
 export type Priority = 'urgent' | 'high' | 'normal';
@@ -111,6 +113,8 @@ export interface StockEventRecord {
   id: string;
   originDeviceId: string;
   depotId: string;
+  /** Transfer destination (S-6); null/absent for non-transfers. */
+  destDepotId?: string | null;
   itemId: string;
   type: EventType;
   qtySigned: number;
@@ -140,6 +144,10 @@ export interface ItemRecord {
   shelfLifeDays?: number | null;
   /** Sample threshold seeded per item; null/absent = no threshold (UI falls back to on-hand <= 0). */
   minStock?: number | null;
+  /** Planner-required per-unit weight (contracts §1.1 EXTENSION); null = unknown, never invented. */
+  unitWeightKg?: number | null;
+  /** Planner-required per-unit volume (contracts §1.1 EXTENSION); null = unknown, never invented. */
+  unitVolumeM3?: number | null;
 }
 
 export type RequestPriority = 'urgent' | 'high' | 'normal';
@@ -190,6 +198,8 @@ export interface AppendEventInput {
   id?: string;
   originDeviceId?: string;
   depotId: string;
+  /** Required iff type==='transfer', must differ from depotId (S-6). */
+  destDepotId?: string | null;
   itemId: string;
   type: EventType;
   qtySigned: number;
@@ -201,8 +211,19 @@ export interface AppendEventInput {
 }
 
 export interface StoreReplayResult {
+  /** Display figure per type: sum of qty_signed (transfer stays negative). */
   byType: Record<EventType, number>;
+  /** Global per-item balance: source effects + destination credits (S-6). */
   byItem: { itemId: string; itemName: string; onHand: number; eventCount: number }[];
+  /** Per-depot/item cells: transfers credit the destination cell (S-6). */
+  byDepotItem: {
+    depotId: string;
+    itemId: string;
+    itemName: string;
+    onHand: number;
+    eventCount: number;
+  }[];
+  /** Sum of all cell on_hands (was sum of byType before S-6: +100 on fixtures). */
   grandNet: number;
   eventCount: number;
 }

@@ -23,7 +23,8 @@ export type AppendValidationCode =
   | 'ref'
   | 'reason'
   | 'item'
-  | 'depot';
+  | 'depot'
+  | 'dest';
 
 export type AppendValidation =
   | { ok: true; qtySigned: number }
@@ -41,12 +42,26 @@ export interface AppendValidationInput {
   note?: string;
   itemExists: boolean;
   depotExists: boolean;
+  /** Source depot id (S-6): transfer destination must differ from it. */
+  sourceDepotId?: string;
+  /** Transfer destination depot id (required iff type==='transfer'). */
+  destDepotId?: string | null;
+  destDepotExists?: boolean;
 }
 
 const OUTFLOW_TYPES: ReadonlySet<EventType> = new Set(['issue', 'transfer', 'expire']);
 
 export function validateAppendInput(input: AppendValidationInput): AppendValidation {
   if (!input.depotExists) return { ok: false, code: 'depot' };
+  // S-6: transfers need an existing destination different from the source;
+  // other types must not carry a destination.
+  if (input.type === 'transfer') {
+    if (!input.destDepotId || input.destDepotExists === false) return { ok: false, code: 'dest' };
+    if (input.sourceDepotId && input.destDepotId === input.sourceDepotId)
+      return { ok: false, code: 'dest' };
+  } else if (input.destDepotId) {
+    return { ok: false, code: 'dest' };
+  }
   if (!input.itemExists) return { ok: false, code: 'item' };
   if (input.actor.trim() === '') return { ok: false, code: 'actor' };
   if (input.refDoc.trim() === '') return { ok: false, code: 'ref' };

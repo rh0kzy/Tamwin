@@ -45,12 +45,15 @@ const labelStyle = {
 } as const;
 
 export default function LedgerPage() {
-  const { t } = useLang();
+  const { lang, t } = useLang();
+  const langName = (d: { nameAr: string; nameFr: string }) =>
+    lang === 'ar' ? d.nameAr : d.nameFr;
   const { ready, error, events, items, depots, replayResult, appendEvent, refresh } =
     useStore();
   const [filter, setFilter] = useState<Filter>('all');
   const [search, setSearch] = useState('');
   const [formType, setFormType] = useState<EventType>('receipt');
+  const [destDepotId, setDestDepotId] = useState('');
   const [itemId, setItemId] = useState('');
   const [qty, setQty] = useState('');
   const [actor, setActor] = useState('S. Belkadi');
@@ -98,14 +101,30 @@ export default function LedgerPage() {
       ? t('store.insufficient')
       : code === 'reason'
         ? t('store.reasonRequired')
-        : t('store.formError');
+        : code === 'dest'
+          ? t('store.destRequired')
+          : t('store.formError');
 
   async function onSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
     const qtyValue = Number(qty);
     const depotId = depots[0]?.id;
+    // Outflows are checked against the SOURCE depot cell, not the global
+    // per-item balance (S-6 destination credits live in another depot).
     const onHand =
-      replayResult?.byItem.find((r) => r.itemId === effectiveItemId)?.onHand ?? 0;
+      replayResult?.byDepotItem?.find(
+        (r) => r.itemId === effectiveItemId && r.depotId === depotId,
+      )?.onHand ??
+      replayResult?.byItem.find((r) => r.itemId === effectiveItemId)?.onHand ??
+      0;
+    const effectiveDestDepotId =
+      formType === 'transfer'
+        ? destDepotId &&
+          destDepotId !== depotId &&
+          depots.some((d) => d.id === destDepotId)
+          ? destDepotId
+          : ''
+        : null;
     // Form-path guard (see lib/store/validate.ts): signs the quantity per
     // type, requires ref everywhere and a motif for adjust/expire, and
     // BLOCKS issue/transfer/expire above current on-hand.
@@ -118,6 +137,9 @@ export default function LedgerPage() {
       note,
       itemExists: items.some((item) => item.id === effectiveItemId),
       depotExists: Boolean(depotId),
+      sourceDepotId: depotId,
+      destDepotId: formType === 'transfer' ? effectiveDestDepotId || null : null,
+      destDepotExists: Boolean(effectiveDestDepotId),
     });
     if (!validation.ok || !depotId) {
       setFormError(validation.ok ? t('store.formError') : errorFor(validation.code));
@@ -128,6 +150,7 @@ export default function LedgerPage() {
     try {
       await appendEvent({
         depotId,
+        destDepotId: formType === 'transfer' ? effectiveDestDepotId : null,
         itemId: effectiveItemId,
         type: formType,
         qtySigned: validation.qtySigned,
@@ -191,6 +214,26 @@ export default function LedgerPage() {
                   ))}
                 </select>
               </label>
+              {formType === 'transfer' ? (
+                <label style={labelStyle}>
+                  {t('form.destDepot')}
+                  <select
+                    style={controlStyle}
+                    value={destDepotId}
+                    onChange={(e) => setDestDepotId(e.target.value)}
+                    required
+                  >
+                    <option value="">{t('form.destDepot')}</option>
+                    {depots
+                      .filter((d) => d.id !== depots[0]?.id)
+                      .map((depot) => (
+                        <option key={depot.id} value={depot.id}>
+                          {langName(depot)}
+                        </option>
+                      ))}
+                  </select>
+                </label>
+              ) : null}
               <label style={labelStyle}>
                 {formType === 'adjust' ? t('form.qtySigned') : t('form.qty')}
                 <input

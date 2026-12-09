@@ -11,7 +11,7 @@ const events = JSON.parse(readFileSync(eventsUrl, 'utf8'));
 test('replay by type matches hand-computed fixture totals', () => {
   const r = replay(events);
   assert.deepEqual(r.byType, { receipt: 550, issue: -457, transfer: -100, adjust: 7, expire: 0 });
-  assert.equal(r.grandNet, 0);
+  assert.equal(r.grandNet, 100); // S-6: dest credits +60/+40
   assert.equal(r.eventCount, 13);
 });
 
@@ -28,8 +28,8 @@ test('ledger time formats the instant, not the UTC slice', () => {
 test('replay by item derives on-hand per article', () => {
   const r = replay(events);
   const byItem = Object.fromEntries(r.byItem.map((x) => [x.item, x.onHand]));
-  assert.equal(byItem['Ciment CPJ-42,5'], 75);
+  assert.equal(byItem['Ciment CPJ-42,5'], 135); // 75 source + 60 Djelfa credit
   assert.equal(byItem['Acier fer à béton'], 45);
   assert.equal(byItem['Câble électrique 3×2,5'], 210);
-  assert.equal(byItem['Boulons M12×40'], -330);
+  assert.equal(byItem['Boulons M12×40'], -290); // -330 source + 40 Djelfa credit
 });

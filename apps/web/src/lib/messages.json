@@ -718,5 +718,13 @@
   "conf.saving": {
     "fr": "Enregistrement…",
     "ar": "جارٍ التسجيل…"
+  },
+  "form.destDepot": {
+    "fr": "Dépôt de destination",
+    "ar": "مستودع الوجهة"
+  },
+  "store.destRequired": {
+    "fr": "Un transfert exige un dépôt de destination différent du dépôt source.",
+    "ar": "يتطلب التحويل مستودع وجهة مختلف عن مستودع المصدر."
   }
 }

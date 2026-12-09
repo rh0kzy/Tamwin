@@ -90,6 +90,24 @@ class SqlJsLedgerStore implements LedgerStore {
     const db = bytes ? new this.sqlStatic.Database(bytes) : new this.sqlStatic.Database();
     db.exec('PRAGMA foreign_keys = ON');
     db.exec(SCHEMA_SQL);
+    // Migrate pre-S-6 persisted DBs (CREATE TABLE IF NOT EXISTS never adds
+    // columns): add dest_depot_id / item weight columns when missing.
+    const cols = (table: string): Set<string> => {
+      const stmt = db.prepare(`PRAGMA table_info(${table})`);
+      const names = new Set<string>();
+      try {
+        while (stmt.step()) names.add(String(stmt.getAsObject().name));
+      } finally {
+        stmt.free();
+      }
+      return names;
+    };
+    if (!cols('stock_events').has('dest_depot_id')) {
+      db.exec('ALTER TABLE stock_events ADD COLUMN dest_depot_id TEXT REFERENCES depots(id)');
+    }
+    const itemCols = cols('items');
+    if (!itemCols.has('unit_weight_kg')) db.exec('ALTER TABLE items ADD COLUMN unit_weight_kg REAL');
+    if (!itemCols.has('unit_volume_m3')) db.exec('ALTER TABLE items ADD COLUMN unit_volume_m3 REAL');
     return db;
   }
 
@@ -162,10 +180,11 @@ class SqlJsLedgerStore implements LedgerStore {
   async upsertItem(item: ItemRecord): Promise<ItemRecord> {
     this.requireDb();
     this.runOne(
-      `INSERT INTO items (id, sku, name_fr, name_ar, unit, category, shelf_life_days, min_stock)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+      `INSERT INTO items (id, sku, name_fr, name_ar, unit, category, shelf_life_days, min_stock, unit_weight_kg, unit_volume_m3)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
        ON CONFLICT(id) DO UPDATE SET sku = excluded.sku, name_fr = excluded.name_fr, name_ar = excluded.name_ar, unit = excluded.unit,
-         category = excluded.category, shelf_life_days = excluded.shelf_life_days, min_stock = excluded.min_stock`,
+         category = excluded.category, shelf_life_days = excluded.shelf_life_days, min_stock = excluded.min_stock,
+         unit_weight_kg = excluded.unit_weight_kg, unit_volume_m3 = excluded.unit_volume_m3`,
       [
         item.id,
         item.sku,
@@ -175,6 +194,8 @@ class SqlJsLedgerStore implements LedgerStore {
         item.category ?? null,
         item.shelfLifeDays ?? null,
         item.minStock ?? null,
+        item.unitWeightKg ?? null,
+        item.unitVolumeM3 ?? null,
       ],
     );
     return item;
@@ -317,11 +338,22 @@ class SqlJsLedgerStore implements LedgerStore {
   }
 
   private buildRecord(input: AppendEventInput): StockEventRecord {
+    // S-6 destination rules (store layer): transfer requires a distinct
+    // destination; non-transfers must not carry one.
+    const destDepotId = input.destDepotId ?? null;
+    if (input.type === 'transfer') {
+      if (!destDepotId) throw new Error('ERR_DEST_REQUIRED: transfer requires destDepotId');
+      if (destDepotId === input.depotId)
+        throw new Error('ERR_DEST_SAME: transfer destination must differ from source depot');
+    } else if (destDepotId) {
+      throw new Error('ERR_DEST_FORBIDDEN: only transfer events carry destDepotId');
+    }
     const nowIso = new Date().toISOString();
     return {
       id: input.id ?? this.nextId(),
       originDeviceId: input.originDeviceId ?? DEFAULT_DEVICE_ID,
       depotId: input.depotId,
+      destDepotId,
       itemId: input.itemId,
       type: input.type,
       qtySigned: input.qtySigned,
@@ -343,12 +375,13 @@ class SqlJsLedgerStore implements LedgerStore {
     ]);
     this.runOne(
       `INSERT INTO stock_events
-         (id, origin_device_id, depot_id, item_id, type, qty_signed, ref_doc, actor, occurred_at, recorded_at, note, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+         (id, origin_device_id, depot_id, dest_depot_id, item_id, type, qty_signed, ref_doc, actor, occurred_at, recorded_at, note, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       [
         record.id,
         record.originDeviceId,
         record.depotId,
+        record.destDepotId ?? null,
         record.itemId,
         record.type,
         record.qtySigned,
@@ -365,15 +398,27 @@ class SqlJsLedgerStore implements LedgerStore {
       record.id,
       record.updatedAt,
     ]);
-    const totals = this.queryAll(
-      'SELECT COALESCE(SUM(qty_signed), 0) AS on_hand FROM stock_events WHERE depot_id = ? AND item_id = ?',
-      [record.depotId, record.itemId],
-    );
-    this.runOne(
-      `INSERT INTO stock_levels (depot_id, item_id, on_hand, as_of_event_id) VALUES (?, ?, ?, ?)
-       ON CONFLICT(depot_id, item_id) DO UPDATE SET on_hand = excluded.on_hand, as_of_event_id = excluded.as_of_event_id`,
-      [record.depotId, record.itemId, Number(totals[0]?.on_hand ?? 0), record.id],
-    );
+    // S-6: source cell loses qty_signed; destination cell gains -qty_signed.
+    const updateCell = (cellDepotId: string): void => {
+      const totals = this.queryAll(
+        `SELECT COALESCE(SUM(qty_signed), 0) AS on_hand FROM stock_events
+         WHERE depot_id = ? AND item_id = ?`,
+        [cellDepotId, record.itemId],
+      );
+      const destCredits = this.queryAll(
+        `SELECT COALESCE(SUM(-qty_signed), 0) AS on_hand FROM stock_events
+         WHERE dest_depot_id = ? AND item_id = ? AND type = 'transfer'`,
+        [cellDepotId, record.itemId],
+      );
+      const onHand = Number(totals[0]?.on_hand ?? 0) + Number(destCredits[0]?.on_hand ?? 0);
+      this.runOne(
+        `INSERT INTO stock_levels (depot_id, item_id, on_hand, as_of_event_id) VALUES (?, ?, ?, ?)
+         ON CONFLICT(depot_id, item_id) DO UPDATE SET on_hand = excluded.on_hand, as_of_event_id = excluded.as_of_event_id`,
+        [cellDepotId, record.itemId, onHand, record.id],
+      );
+    };
+    updateCell(record.depotId);
+    if (record.type === 'transfer' && record.destDepotId) updateCell(record.destDepotId);
   }
 
   // Durable before visible: persistence completes before resolving; on
@@ -420,7 +465,7 @@ class SqlJsLedgerStore implements LedgerStore {
   async listEvents(): Promise<StockEventRecord[]> {
     this.requireDb();
     const rows = this.queryAll(
-      `SELECT e.id, e.origin_device_id, e.depot_id, e.item_id, e.type, e.qty_signed, e.ref_doc, e.actor, e.occurred_at, e.recorded_at, e.note, e.updated_at,
+      `SELECT e.id, e.origin_device_id, e.depot_id, e.dest_depot_id, e.item_id, e.type, e.qty_signed, e.ref_doc, e.actor, e.occurred_at, e.recorded_at, e.note, e.updated_at,
               COALESCE(s.synced, 0) AS synced
        FROM stock_events e LEFT JOIN event_sync s ON s.event_id = e.id
        ORDER BY e.occurred_at, e.id`,
@@ -429,6 +474,7 @@ class SqlJsLedgerStore implements LedgerStore {
       id: String(r.id),
       originDeviceId: String(r.origin_device_id),
       depotId: String(r.depot_id),
+      destDepotId: r.dest_depot_id == null ? null : String(r.dest_depot_id),
       itemId: String(r.item_id),
       type: r.type as EventType,
       qtySigned: Number(r.qty_signed),
@@ -445,7 +491,7 @@ class SqlJsLedgerStore implements LedgerStore {
   async listItems(): Promise<ItemRecord[]> {
     this.requireDb();
     return this.queryAll(
-      'SELECT id, sku, name_fr, name_ar, unit, category, shelf_life_days, min_stock FROM items ORDER BY sku',
+      'SELECT id, sku, name_fr, name_ar, unit, category, shelf_life_days, min_stock, unit_weight_kg, unit_volume_m3 FROM items ORDER BY sku',
     ).map((r) => ({
       id: String(r.id),
       sku: String(r.sku),
@@ -455,6 +501,8 @@ class SqlJsLedgerStore implements LedgerStore {
       category: r.category == null ? undefined : String(r.category),
       shelfLifeDays: r.shelf_life_days == null ? null : Number(r.shelf_life_days),
       minStock: r.min_stock == null ? null : Number(r.min_stock),
+      unitWeightKg: r.unit_weight_kg == null ? null : Number(r.unit_weight_kg),
+      unitVolumeM3: r.unit_volume_m3 == null ? null : Number(r.unit_volume_m3),
     }));
   }
 
@@ -481,19 +529,48 @@ class SqlJsLedgerStore implements LedgerStore {
     )) {
       byType[row.type as EventType] = Number(row.total);
     }
+    // S-6: on-hand per item = source effects + destination credits; a
+    // transfer therefore nets 0 globally per item (byType.transfer stays
+    // the signed display sum). grandNet = sum of all depot/item cells.
+    const deltaUnion = `
+      SELECT depot_id AS depot_id, item_id AS item_id, qty_signed AS delta FROM stock_events
+      UNION ALL
+      SELECT dest_depot_id AS depot_id, item_id AS item_id, -qty_signed AS delta
+      FROM stock_events WHERE type = 'transfer' AND dest_depot_id IS NOT NULL`;
     const byItem = this.queryAll(
-      `SELECT e.item_id AS item_id, i.name_fr AS item_name,
-              COALESCE(SUM(e.qty_signed), 0) AS on_hand, COUNT(*) AS event_count
-       FROM stock_events e JOIN items i ON i.id = e.item_id
-       GROUP BY e.item_id ORDER BY i.sku`,
+      `SELECT i.id AS item_id, i.name_fr AS item_name,
+              COALESCE((SELECT SUM(d.delta) FROM (${deltaUnion}) d WHERE d.item_id = i.id), 0) AS on_hand,
+              (SELECT COUNT(*) FROM stock_events e WHERE e.item_id = i.id) AS event_count
+       FROM items i
+       WHERE EXISTS (SELECT 1 FROM stock_events e WHERE e.item_id = i.id)
+       ORDER BY i.sku`,
     ).map((r) => ({
       itemId: String(r.item_id),
       itemName: String(r.item_name),
       onHand: Number(r.on_hand),
       eventCount: Number(r.event_count),
     }));
-    const grandNet = ALL_TYPES.reduce((acc, t) => acc + byType[t], 0);
-    return { byType, byItem, grandNet, eventCount: byItem.reduce((a, r) => a + r.eventCount, 0) };
+    const byDepotItem = this.queryAll(
+      `SELECT d.depot_id AS depot_id, d.item_id AS item_id, i.name_fr AS item_name,
+              SUM(d.delta) AS on_hand, COUNT(*) AS event_count
+       FROM (${deltaUnion}) d JOIN items i ON i.id = d.item_id
+       GROUP BY d.depot_id, d.item_id ORDER BY i.sku, d.depot_id`,
+    ).map((r) => ({
+      depotId: String(r.depot_id),
+      itemId: String(r.item_id),
+      itemName: String(r.item_name),
+      onHand: Number(r.on_hand),
+      eventCount: Number(r.event_count),
+    }));
+    const grandNet = byDepotItem.reduce((acc, r) => acc + r.onHand, 0);
+    const totalCount = this.queryAll('SELECT COUNT(*) AS c FROM stock_events');
+    return {
+      byType,
+      byItem,
+      byDepotItem,
+      grandNet,
+      eventCount: Number(totalCount[0]?.c ?? 0),
+    };
   }
 
   exportBytes(): Uint8Array {

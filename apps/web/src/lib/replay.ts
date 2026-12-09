@@ -37,7 +37,9 @@ export function replayByItem(events: StockEvent[]): ReplayByItem[] {
   const seen = new Map<string, ReplayByItem>();
   for (const e of events) {
     const row = seen.get(e.item) ?? { item: e.item, onHand: 0, eventCount: 0 };
-    row.onHand += e.qtySigned;
+    // S-6: a transfer debits the source and credits the destination, so
+    // globally per item it nets 0 (destination-aware fixture replay).
+    row.onHand += e.type === 'transfer' && e.dest ? 0 : e.qtySigned;
     row.eventCount += 1;
     seen.set(e.item, row);
   }
@@ -50,7 +52,8 @@ export function replay(events: StockEvent[]): ReplayResult {
   return {
     byType,
     byItem,
-    grandNet: Object.values(byType).reduce((a, b) => a + b, 0),
+    // Sum of cells (= sum of per-item balances), not sum of byType (S-6).
+    grandNet: byItem.reduce((a, r) => a + r.onHand, 0),
     eventCount: events.length,
   };
 }

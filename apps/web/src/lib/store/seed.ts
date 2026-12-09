@@ -12,6 +12,8 @@ const SAMPLE_MIN_STOCK: Record<string, number> = {
 
 export interface SeedResult {
   depotId: string;
+  /** Second seeded depot (Djelfa), transfer destination in fixtures (S-6). */
+  destDepotId?: string;
   itemIdByName: Record<string, string>;
 }
 
@@ -41,7 +43,14 @@ export async function seedFromEvents(
     const items = await store.listItems();
     const itemIdByName: Record<string, string> = {};
     for (const item of items) itemIdByName[item.nameFr] = item.id;
-    return { depotId: depots[0]?.id ?? existingEvents[0].depotId, itemIdByName };
+    return {
+      depotId: depots[0]?.id ?? existingEvents[0].depotId,
+      destDepotId:
+        depots.find((d) => d.nameFr === 'Djelfa')?.id ??
+        existingEvents.find((e) => e.destDepotId)?.destDepotId ??
+        undefined,
+      itemIdByName,
+    };
   }
 
   let currentMs = Date.parse('2026-12-09T00:00:00Z');
@@ -54,6 +63,14 @@ export async function seedFromEvents(
     nameFr: 'Blida',
     nameAr: 'البليدة',
     wilayaCode: '09',
+  });
+  // S-6: destination-aware transfers need a second depot in the seed.
+  const destDepotId = nextId();
+  await store.upsertDepot({
+    id: destDepotId,
+    nameFr: 'Djelfa',
+    nameAr: 'الجلفة',
+    wilayaCode: '17',
   });
 
   const itemIdByName: Record<string, string> = {};
@@ -84,6 +101,7 @@ export async function seedFromEvents(
         id: nextId(),
         originDeviceId: deviceId,
         depotId,
+        destDepotId: event.type === 'transfer' ? destDepotId : null,
         itemId: itemIdByName[event.item],
         type: event.type,
         qtySigned: event.qtySigned,
@@ -97,7 +115,7 @@ export async function seedFromEvents(
     }),
   );
 
-  return { depotId, itemIdByName };
+  return { depotId, destDepotId, itemIdByName };
 }
 
 export interface SeedRequestsResult {
