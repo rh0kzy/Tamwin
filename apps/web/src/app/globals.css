@@ -156,6 +156,7 @@ main{ flex:1 1 auto; min-width:0; padding:24px 20px 56px; }
 /* ---------- kpi tiles ---------- */
 .kpis{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:18px; }
 .kpi{
+  min-width:0;
   background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
   padding:14px 16px; box-shadow:var(--shadow);
 }
@@ -178,7 +179,7 @@ main{ flex:1 1 auto; min-width:0; padding:24px 20px 56px; }
 .section .sec-head .cta:hover{ border-color:var(--green-dark); }
 .section .sec-head .cta.primary:hover{ background:var(--green-dark); }
 
-.tablewrap{ overflow:auto; border:1px solid var(--line); border-radius:var(--radius); }
+.tablewrap{ overflow:auto; max-width:100%; border:1px solid var(--line); border-radius:var(--radius); }
 table{ width:100%; border-collapse:collapse; background:var(--surface); font-size:13px; }
 [dir="rtl"] table{ font-size:14px; }
 th{ text-align:start; padding:10px 12px; border-bottom:1px solid var(--line); color:var(--muted); font-weight:800; font-size:11.5px; text-transform:uppercase; letter-spacing:0.08em; }
@@ -218,7 +219,7 @@ tr:hover{ background:#F7F9FA; }
 .inputwrap svg{ position:absolute; left:10px; color:var(--faint); flex:0 0 18px; }
 [dir="rtl"] .inputwrap svg{ left:auto; right:10px; }
 .inputwrap input{
-  width:260px; min-height:44px; padding:9px 10px 9px 40px; border:1px solid var(--line);
+  width:min(260px,100%); min-height:44px; padding:9px 10px 9px 40px; border:1px solid var(--line);
   border-radius:8px; background:var(--surface); color:var(--ink); font:inherit; font-size:14px;
 }
 [dir="rtl"] .inputwrap input{ padding:9px 40px 9px 10px; text-align:right; }
@@ -239,7 +240,7 @@ tr:hover{ background:#F7F9FA; }
 /* ---------- conflict card ---------- */
 .conflict{ border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); background:var(--surface); }
 .conflict .conf-head{ display:flex; gap:10px; padding:12px 16px; border-bottom:1px solid var(--line); background:#F4F7F5; }
-.conflict .conf-head .side{ flex:1; display:flex; flex-direction:column; gap:4px; }
+.conflict .conf-head .side{ flex:1; min-width:0; display:flex; flex-direction:column; gap:4px; }
 .conflict .conf-head .side h3{ font-size:15px; margin-bottom:2px; }
 .conflict .conf-head .side .meta{ font-size:12px; color:var(--muted); display:flex; gap:10px; align-items:center; }
 .conflict .conf-head .vs{ display:flex; flex-direction:column; align-items:center; gap:6px; color:var(--faint); font-weight:800; }
@@ -290,12 +291,33 @@ tr:hover{ background:#F7F9FA; }
 
 /* responsive */
 @media (max-width:900px){
-  .shell{ flex-direction:column; }
+  /* align-items:flex-start (base .shell) makes <main> shrink-to-fit its
+     widest min-content (the data tables) in column direction, so the page
+     itself overflowed horizontally at phone widths (360px: 569–900px).
+     Stretch instead: main takes the shell (viewport) width, and wide
+     tables scroll inside .tablewrap rather than widening the page. */
+  .shell{ flex-direction:column; align-items:stretch; min-width:0; }
   .sidebar{ position:static; top:auto; width:100%; flex:0 0 auto; padding:10px; }
   .navbtn{ min-height:46px; font-size:13px; }
-  main{ padding:16px 14px 40px; }
-  .kpis{ grid-template-columns:repeat(2,1fr); }
+  main{ padding:16px 14px 40px; width:100%; max-width:100%; min-width:0; }
+  .screen,.section{ min-width:0; }
+  .kpis{ grid-template-columns:repeat(2,minmax(0,1fr)); }
   .kpi .numbig{ font-size:22px; }
+  .kpi .label,.kpi .delta{ overflow-wrap:anywhere; }
+  .kpi .top{ flex-wrap:wrap; }
+  /* Hint paragraphs carry long unspaced comma tokens (CSV column lists,
+     e.g. sku,name_ar,name_fr,unit,min_stock) whose min-content alone
+     overflowed the page at 320px; allow breaking them when needed. */
+  .section > p{ overflow-wrap:anywhere; }
+  .vbody td,.vbody th{ overflow-wrap:anywhere; }
+  .sec-head{ min-width:0; }
+  .sec-head h2{ min-width:0; }
+  input,select,textarea{ max-width:100%; }
+  .screen form label{ min-width:0; }
+  .vhead{ flex-wrap:wrap; gap:10px; }
+  .vhead .vcode{ max-width:100%; overflow-wrap:anywhere; }
+  .conflict .conf-head{ flex-wrap:wrap; }
+  .conflict table.conf td{ overflow-wrap:anywhere; }
 }
 
 /* ---------- Next.js port additions ---------- */
