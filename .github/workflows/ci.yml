@@ -64,26 +64,3 @@ jobs:
         run: docker build -f apps/web/Dockerfile -t tamwin-web:ci .
       - name: Build server image
         run: docker build ./server -t tamwin-server:ci
-
-  server:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.11"
-      - name: Install hub + planner deps
-        run: pip install -r server/requirements.txt -r server/requirements-dev.txt
-      - name: Hub tests (sync + plan endpoint)
-        run: python3 -m pytest server/tests -q
-      - name: Planner core tests
-        run: python3 -m unittest discover -s server/planner/tests -v
-
-  docker:
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
-      - name: Build web image
-        run: docker build -f apps/web/Dockerfile -t tamwin-web:ci .
-      - name: Build server image
-        run: docker build -t tamwin-server:ci ./server
