@@ -12,12 +12,36 @@ import type {
 import { SCHEMA_SQL } from './schema.ts';
 import { createUlidGenerator } from './ulid.ts';
 
+/**
+ * Result of the atomic confirm-append: either the event was written,
+ * or a matching event already existed and nothing was written.
+ */
+export type AppendIfAbsentResult =
+  | { status: 'written'; record: StockEventRecord }
+  | { status: 'duplicate' };
+
 export interface LedgerStore {
   init(): Promise<void>;
   ensureDevice(id: string, name?: string): Promise<void>;
   upsertDepot(depot: DepotRecord): Promise<DepotRecord>;
   upsertItem(item: ItemRecord): Promise<ItemRecord>;
   appendEvent(input: AppendEventInput): Promise<StockEventRecord>;
+  /**
+   * Atomic check-then-append (QR scan-back confirm): inside ONE
+   * transaction, returns `duplicate` without writing when an event
+   * with `absent.eventId` (stock_events.id) or `absent.refNote`
+   * (stock_events.note, e.g. `qr-scan:<event_id>`) already exists;
+   * otherwise appends and returns `written`. Cross-tab safety comes
+   * from the caller reloading latest persisted bytes under the
+   * `tamwin-ledger-write` Web Lock (see lib/store/persist.ts
+   * `appendIfAbsentWithLatestBytes`), so check+append+persist are
+   * serialized across tabs: two tabs confirming the same payload
+   * write exactly one event.
+   */
+  appendEventIfAbsent(
+    input: AppendEventInput,
+    absent: { eventId?: string; refNote?: string },
+  ): Promise<AppendIfAbsentResult>;
   appendEventsBatch(inputs: AppendEventInput[]): Promise<StockEventRecord[]>;
   /** Hub-slice hook: flag events synced in the outbox table (never rewrites stock_events). */
   markEventsSynced(ids: string[]): Promise<void>;
@@ -446,6 +470,48 @@ class SqlJsLedgerStore implements LedgerStore {
       throw err;
     }
     return this.commitAndPersist(record);
+  }
+
+  async appendEventIfAbsent(
+    input: AppendEventInput,
+    absent: { eventId?: string; refNote?: string },
+  ): Promise<AppendIfAbsentResult> {
+    const db = this.requireDb();
+    if (!absent.eventId && !absent.refNote) {
+      throw new Error('appendEventIfAbsent: absent.eventId or absent.refNote required');
+    }
+    const record = this.buildRecord(input);
+    db.run('BEGIN');
+    try {
+      // Fresh check inside the same transaction as the insert: no
+      // interleaving write (same tab) can slip between check and
+      // append; cross-tab interleaving is excluded by the caller
+      // holding the ledger write lock across reload+append+persist.
+      if (absent.eventId) {
+        const hit = this.queryAll('SELECT 1 AS found FROM stock_events WHERE id = ? LIMIT 1', [
+          absent.eventId,
+        ]);
+        if (hit.length > 0) {
+          db.run('ROLLBACK');
+          return { status: 'duplicate' };
+        }
+      }
+      if (absent.refNote) {
+        const hit = this.queryAll('SELECT 1 AS found FROM stock_events WHERE note = ? LIMIT 1', [
+          absent.refNote,
+        ]);
+        if (hit.length > 0) {
+          db.run('ROLLBACK');
+          return { status: 'duplicate' };
+        }
+      }
+      this.insertRecord(record);
+      db.run('COMMIT');
+    } catch (err) {
+      db.run('ROLLBACK');
+      throw err;
+    }
+    return { status: 'written', record: await this.commitAndPersist(record) };
   }
 
   async appendEventsBatch(inputs: AppendEventInput[]): Promise<StockEventRecord[]> {

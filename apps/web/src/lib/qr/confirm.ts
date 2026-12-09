@@ -6,14 +6,21 @@
 // (`pending`/`events` from render), so the second overlapping call could
 // not abort.
 //
-// Two independent protections, both required:
+// Three protections, in order:
 // 1. In-flight guard (`createSubmitGuard`): a second confirm entry for
 //    the same payload while the first is still appending is a no-op
 //    (`busy`) — it never reaches the store.
-// 2. Fresh re-check at write time: immediately before appending we
-//    re-read the authoritative store event list (`listEvents`, not React
-//    state) and abort as `duplicate` if the payload event_id or a
-//    `qr-scan:<event_id>` note is already present (sequential re-scan).
+// 2. Device-local scanned-ids short-circuit (shared localStorage).
+// 3. Authoritative store check at write time. Preferred path
+//    (`appendIfAbsent`, T3 cross-tab fix): the store checks for the
+//    payload event_id / `qr-scan:<event_id>` note and appends inside
+//    ONE transaction, and the provider holds the cross-tab ledger
+//    Web Lock across reload+check+append+persist — so two TABS
+//    confirming the same payload concurrently write exactly 1 event
+//    (each tab has its own in-flight guard, so guard 1 cannot help
+//    across tabs; only the locked atomic path can). Fallback path
+//    (no `appendIfAbsent` dep): fresh `listEvents` re-read + append,
+//    which is single-tab safe only.
 //
 // Pure of React/DOM: the voucher page supplies append/list/item deps.
 // Unit-tested in qr.test.mjs (double-submit = exactly 1 append).
@@ -42,8 +49,18 @@ export function createSubmitGuard(): SubmitGuard {
 }
 
 export interface ConfirmDeps {
-  /** Append one event to the store (authoritative write path). */
+  /** Append one event to the store (fallback write path). */
   appendEvent(input: AppendEventInput): Promise<unknown>;
+  /**
+   * Preferred atomic write path (T3): check `absent` (payload event
+   * id / `qr-scan:<event_id>` note) and append in one store
+   * transaction under the provider's cross-tab lock. When provided
+   * it supersedes the listEvents+append fallback below.
+   */
+  appendIfAbsent?: (
+    input: AppendEventInput,
+    absent: { eventId: string; refNote: string },
+  ) => Promise<'written' | 'duplicate'>;
   /** Fresh authoritative event list (direct store read, NOT React state). */
   listEvents(): Promise<readonly { id: string; note?: string }[]>;
   /** Resolve payload sku -> store item id, or null when unknown. */
@@ -51,7 +68,7 @@ export interface ConfirmDeps {
   /** Depot the scanned movement is booked against. */
   depotId: string;
   actor: string;
-  /** Device-local scanned ids (best-effort third guard, as before). */
+  /** Device-local scanned ids (best-effort guard, checked first). */
   scannedIds?: () => readonly string[];
   recordScanned?: (eventId: string) => void;
   guard: SubmitGuard;
@@ -73,14 +90,9 @@ export async function confirmScannedPayload(
     if (payload.type === 'transfer') return { status: 'transfer-unsupported' };
     const itemId = deps.resolveItemId(payload.sku);
     if (!itemId) return { status: 'unknown-sku' };
-    // Fresh re-check immediately before writing (authoritative list).
-    const fresh = await deps.listEvents();
-    const duplicate =
-      fresh.some((e) => e.id === payload.event_id) ||
-      fresh.some((e) => e.note === `qr-scan:${payload.event_id}`) ||
-      (deps.scannedIds?.().includes(payload.event_id) ?? false);
-    if (duplicate) return { status: 'duplicate' };
-    await deps.appendEvent({
+    // Device-local short-circuit before touching the store lock.
+    if (deps.scannedIds?.().includes(payload.event_id)) return { status: 'duplicate' };
+    const input: AppendEventInput = {
       depotId: deps.depotId,
       itemId,
       type: payload.type,
@@ -89,7 +101,24 @@ export async function confirmScannedPayload(
       actor: deps.actor.trim() || payload.device_id,
       occurredAt: payload.issued_at,
       note: `qr-scan:${payload.event_id}`,
-    });
+    };
+    if (deps.appendIfAbsent) {
+      // Atomic path: store transaction + cross-tab lock held by the
+      // provider across reload+check+append+persist.
+      const outcome = await deps.appendIfAbsent(input, {
+        eventId: payload.event_id,
+        refNote: `qr-scan:${payload.event_id}`,
+      });
+      if (outcome === 'duplicate') return { status: 'duplicate' };
+    } else {
+      // Fallback: fresh re-check immediately before writing.
+      const fresh = await deps.listEvents();
+      const duplicate =
+        fresh.some((e) => e.id === payload.event_id) ||
+        fresh.some((e) => e.note === `qr-scan:${payload.event_id}`);
+      if (duplicate) return { status: 'duplicate' };
+      await deps.appendEvent(input);
+    }
     deps.recordScanned?.(payload.event_id);
     return { status: 'written' };
   } finally {

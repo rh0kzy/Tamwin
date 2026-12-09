@@ -206,6 +206,89 @@ test('sequential re-confirm after write is duplicate, still 1 event', async () =
   assert.equal(appended.length, 1);
 });
 
+// --- T3 cross-tab regression: atomic confirm-append path ---
+// Each tab has its OWN submit guard, so two tabs confirming the same
+// payload both pass guard 1. The store-level atomic check (under the
+// provider's cross-tab ledger lock) must still write exactly 1 event.
+
+function fakeAtomicDeps(overrides = {}) {
+  const writtenInputs = [];
+  const storeEvents = [];
+  let chain = Promise.resolve();
+  let atomicCalls = 0;
+  const withLock = (fn) => {
+    const run = chain.then(fn, fn);
+    chain = run.then(
+      () => {},
+      () => {},
+    );
+    return run;
+  };
+  const deps = {
+    // Fallback paths must NOT be used on the atomic path.
+    appendEvent: async () => {
+      throw new Error('fallback appendEvent must not be called');
+    },
+    listEvents: async () => {
+      throw new Error('fallback listEvents must not be called');
+    },
+    appendIfAbsent: (input, absent) =>
+      withLock(async () => {
+        atomicCalls += 1;
+        await new Promise((r) => setTimeout(r, 15)); // overlap window inside the lock
+        const dup =
+          storeEvents.some((e) => e.id === absent.eventId) ||
+          storeEvents.some((e) => e.note === absent.refNote);
+        if (dup) return 'duplicate';
+        writtenInputs.push(input);
+        storeEvents.push({ id: 'generated', note: input.note ?? '' });
+        return 'written';
+      }),
+    resolveItemId: (sku) => (sku === 'CIM-425' ? 'item-ciment' : null),
+    depotId: 'depot-blida',
+    actor: 'S. Belkadi',
+    scannedIds: () => [],
+    recordScanned: () => {},
+    guard: createSubmitGuard(),
+    ...overrides,
+  };
+  return { deps, writtenInputs, storeEvents, atomicCalls: () => atomicCalls };
+}
+
+test('cross-tab: two tabs (separate guards) confirming same payload write exactly 1', async () => {
+  const tabA = fakeAtomicDeps();
+  const tabB = fakeAtomicDeps({ guard: createSubmitGuard() });
+  // Share one backing store + lock across the two simulated tabs by
+  // pointing B at A's appendIfAbsent implementation state.
+  tabB.deps.appendIfAbsent = tabA.deps.appendIfAbsent;
+  const [r1, r2] = await Promise.all([
+    confirmScannedPayload(CONFIRM_PAYLOAD, tabA.deps),
+    confirmScannedPayload(CONFIRM_PAYLOAD, tabB.deps),
+  ]);
+  assert.equal(tabA.writtenInputs.length, 1, 'exactly one event written across tabs');
+  assert.deepEqual([r1.status, r2.status].sort(), ['duplicate', 'written']);
+  assert.equal(tabA.writtenInputs[0].note, 'qr-scan:EVT-CONFIRM-001');
+});
+
+test('atomic path: sequential re-confirm is duplicate, still 1 event', async () => {
+  const { deps, writtenInputs } = fakeAtomicDeps();
+  const first = await confirmScannedPayload(CONFIRM_PAYLOAD, deps);
+  assert.equal(first.status, 'written');
+  const second = await confirmScannedPayload(CONFIRM_PAYLOAD, deps);
+  assert.equal(second.status, 'duplicate');
+  assert.equal(writtenInputs.length, 1);
+});
+
+test('atomic path: device-local scanned id short-circuits before the store', async () => {
+  const { deps, writtenInputs, atomicCalls } = fakeAtomicDeps({
+    scannedIds: () => ['EVT-CONFIRM-001'],
+  });
+  const result = await confirmScannedPayload(CONFIRM_PAYLOAD, deps);
+  assert.equal(result.status, 'duplicate');
+  assert.equal(atomicCalls(), 0, 'store lock never taken');
+  assert.equal(writtenInputs.length, 0);
+});
+
 test('confirm refuses unknown sku and transfer without appending', async () => {
   const { deps, appended } = fakeConfirmDeps();
   const unknown = await confirmScannedPayload({ ...CONFIRM_PAYLOAD, sku: 'NOPE-1' }, deps);

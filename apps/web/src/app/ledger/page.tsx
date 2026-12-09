@@ -6,6 +6,7 @@ import { useStore } from '@/components/StoreProvider';
 import { Code, DesignNotes, ScreenHead, Strip, SyncChip } from '@/components/ui';
 import { useLang } from '@/lib/i18n';
 import { formatLedgerTime, formatSigned } from '@/lib/replay';
+import { createTextCollator, matchesArabicSearch } from '@/lib/searchArabic';
 import { validateAppendInput, type AppendValidationCode } from '@/lib/store/validate';
 import type { EventType, SyncState } from '@/lib/types';
 
@@ -18,6 +19,8 @@ interface LedgerRow {
   id: string;
   time: string;
   item: string;
+  /** Arabic item name, searched alongside the French display name. */
+  itemAr: string;
   type: EventType;
   qtySigned: number;
   actor: string;
@@ -67,10 +70,12 @@ export default function LedgerPage() {
 
   const rows = useMemo<LedgerRow[]>(() => {
     const nameById = new Map(items.map((item) => [item.id, item.nameFr]));
+    const nameArById = new Map(items.map((item) => [item.id, item.nameAr]));
     return events.map((e) => ({
       id: e.id,
       time: formatLedgerTime(e.occurredAt),
       item: nameById.get(e.itemId) ?? e.itemId,
+      itemAr: nameArById.get(e.itemId) ?? '',
       type: e.type,
       qtySigned: e.qtySigned,
       actor: e.actor,
@@ -80,19 +85,46 @@ export default function LedgerPage() {
     }));
   }, [events, items]);
 
+  // Arabic-tolerant search (T3, lib/searchArabic): diacritics/tatweel
+  // stripped, alef/ة/ى variants folded, Latin lower-cased. Both item
+  // names (FR + AR) are searched so an Arabic query finds the row.
   const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
     return rows.filter((e) => {
       const okType = filter === 'all' || e.type === filter;
       const okSearch =
-        !q ||
-        e.item.toLowerCase().includes(q) ||
-        e.ref.toLowerCase().includes(q) ||
-        e.actor.toLowerCase().includes(q) ||
-        e.id.toLowerCase().includes(q);
+        matchesArabicSearch(e.item, search) ||
+        matchesArabicSearch(e.itemAr, search) ||
+        matchesArabicSearch(e.ref, search) ||
+        matchesArabicSearch(e.actor, search) ||
+        matchesArabicSearch(e.id, search);
       return okType && okSearch;
     });
   }, [filter, rows, search]);
+
+  // Item lists sorted with the UI-language collator (Arabic labels in
+  // Arabic order when lang=ar, French order otherwise) instead of raw
+  // code-unit order.
+  const labelCollator = useMemo(
+    () => createTextCollator(lang === 'ar' ? 'ar' : 'fr'),
+    [lang],
+  );
+  const sortedItems = useMemo(
+    () =>
+      [...items].sort((a, b) =>
+        labelCollator.compare(
+          lang === 'ar' ? a.nameAr : a.nameFr,
+          lang === 'ar' ? b.nameAr : b.nameFr,
+        ),
+      ),
+    [items, labelCollator, lang],
+  );
+  const sortedByItem = useMemo(
+    () =>
+      replayResult
+        ? [...replayResult.byItem].sort((a, b) => labelCollator.compare(a.itemName, b.itemName))
+        : [],
+    [replayResult, labelCollator],
+  );
 
   const filters: Filter[] = ['all', ...ALL_EVENT_TYPES];
 
@@ -207,9 +239,9 @@ export default function LedgerPage() {
               <label style={labelStyle}>
                 {t('form.item')}
                 <select style={controlStyle} value={effectiveItemId} onChange={(e) => setItemId(e.target.value)}>
-                  {items.map((item) => (
+                  {sortedItems.map((item) => (
                     <option key={item.id} value={item.id}>
-                      <bdi dir="ltr">{item.nameFr}</bdi>
+                      <bdi dir="auto">{langName(item)}</bdi>
                     </option>
                   ))}
                 </select>
@@ -392,7 +424,7 @@ export default function LedgerPage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {replayResult.byItem.map((row) => (
+                    {sortedByItem.map((row) => (
                       <tr key={row.itemId}>
                         <td>
                           <Code>{row.itemName}</Code>

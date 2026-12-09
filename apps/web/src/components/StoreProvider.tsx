@@ -12,6 +12,7 @@ import {
 import { EVENTS, REQUESTS } from '@/lib/fixtures';
 import { createSqlJsLedgerStore, type LedgerStore } from '@/lib/store/ledgerStore';
 import {
+  appendIfAbsentWithLatestBytes,
   appendWithLatestBytes,
   loadDbBytes,
   loadDeviceId,
@@ -46,6 +47,16 @@ export interface StoreContextValue {
   syncedIds: ReadonlySet<string>;
   deviceId: string;
   appendEvent(input: AppendEventInput): Promise<void>;
+  /**
+   * Atomic confirm-append for QR scan-back: duplicate check + append
+   * run under the cross-tab ledger write lock after reloading the
+   * latest persisted bytes, so two tabs confirming the same payload
+   * write exactly one event (the loser gets `duplicate`).
+   */
+  appendEventIfAbsent(
+    input: AppendEventInput,
+    absent: { eventId?: string; refNote?: string },
+  ): Promise<'written' | 'duplicate'>;
   /** Fresh authoritative event list straight from the store (not React
    * state) — used by the QR scan-back duplicate re-check at write time. */
   readEvents(): Promise<StockEventRecord[]>;
@@ -185,6 +196,30 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [refresh],
   );
 
+  const appendEventIfAbsent = useCallback(
+    async (
+      input: AppendEventInput,
+      absent: { eventId?: string; refNote?: string },
+    ): Promise<'written' | 'duplicate'> => {
+      const store = storeRef.current;
+      if (!store) throw new Error('Store not ready');
+      // Same cross-tab discipline as appendEvent, plus the duplicate
+      // check inside the store transaction while the lock is held.
+      const result = await appendIfAbsentWithLatestBytes(
+        store,
+        {
+          ...input,
+          originDeviceId: input.originDeviceId ?? deviceIdRef.current,
+        },
+        absent,
+        { loadBytes: loadDbBytes, withLock: withLedgerWriteLock },
+      );
+      await refresh();
+      return result.status;
+    },
+    [refresh],
+  );
+
   const readEvents = useCallback(async (): Promise<StockEventRecord[]> => {
     const store = storeRef.current;
     if (!store) throw new Error('Store not ready');
@@ -246,6 +281,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     syncedIds,
     deviceId,
     appendEvent,
+    appendEventIfAbsent,
     readEvents,
     appendEventsBatch,
     upsertItem,

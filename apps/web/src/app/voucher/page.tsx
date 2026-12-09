@@ -23,11 +23,14 @@ import { confirmScannedPayload, createSubmitGuard } from '@/lib/qr/confirm';
  * QR is real (P0): generated from the chosen issue event (payload v1).
  * Scan-back validates the keyless checksum (typo detection only, NOT a
  * signature), shows a confirm screen, then writes one event with a
- * duplicate guard by payload event_id.
+ * duplicate guard by payload event_id — atomic across tabs (T3:
+ * store transaction under the ledger write lock, see
+ * lib/qr/confirm.ts).
  */
 export default function VoucherPage() {
   const { lang, t } = useLang();
-  const { ready, error, events, items, depots, appendEvent, readEvents } = useStore();
+  const { ready, error, events, items, depots, appendEvent, appendEventIfAbsent, readEvents } =
+    useStore();
   const [selectedRef, setSelectedRef] = useState('');
   const [selectedEventId, setSelectedEventId] = useState('');
   const [qrData, setQrData] = useState<{
@@ -221,6 +224,10 @@ export default function VoucherPage() {
     try {
       const result = await confirmScannedPayload(payload, {
         appendEvent,
+        // T3 cross-tab atomic confirm-append (store transaction +
+        // ledger write lock): two tabs confirming the same payload
+        // write exactly one event; the loser gets `duplicate`.
+        appendIfAbsent: (input, absent) => appendEventIfAbsent(input, absent),
         listEvents: readEvents,
         resolveItemId: (sku) => items.find((i) => i.sku === sku)?.id ?? null,
         depotId: depots[0].id,

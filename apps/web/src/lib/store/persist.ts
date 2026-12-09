@@ -4,6 +4,7 @@
 // to an OPFS-backed engine later changes this file + the store impl,
 // not the UI.
 import type { AppendEventInput, StockEventRecord } from '../types.ts';
+import type { AppendIfAbsentResult } from './ledgerStore.ts';
 
 const DB_NAME = 'tamwin-store';
 const STORE_NAME = 'kv';
@@ -108,5 +109,38 @@ export async function appendWithLatestBytes(
     const latest = await deps.loadBytes();
     if (latest) await store.importBytes(latest);
     return store.appendEvent(input);
+  });
+}
+
+export interface AppendIfAbsentStoreLike {
+  importBytes(bytes: Uint8Array): Promise<void>;
+  appendEventIfAbsent(
+    input: AppendEventInput,
+    absent: { eventId?: string; refNote?: string },
+  ): Promise<AppendIfAbsentResult>;
+}
+
+/**
+ * Atomic QR confirm-append across tabs: the Web Lock is held across
+ * reload-latest-bytes → duplicate check → append → persist (persist
+ * is awaited inside `appendEventIfAbsent` via the store's
+ * onPersist). Two tabs confirming the same scanned payload therefore
+ * serialize: the second tab reloads the first tab's persisted DB,
+ * finds the `qr-scan:<event_id>` note / event id, and gets
+ * `duplicate` without writing. Exactly one event is written.
+ */
+export async function appendIfAbsentWithLatestBytes(
+  store: AppendIfAbsentStoreLike,
+  input: AppendEventInput,
+  absent: { eventId?: string; refNote?: string },
+  deps: {
+    loadBytes: () => Promise<Uint8Array | null>;
+    withLock: <T>(fn: () => Promise<T>) => Promise<T>;
+  },
+): Promise<AppendIfAbsentResult> {
+  return deps.withLock(async () => {
+    const latest = await deps.loadBytes();
+    if (latest) await store.importBytes(latest);
+    return store.appendEventIfAbsent(input, absent);
   });
 }
