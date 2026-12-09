@@ -1,0 +1,51 @@
+{
+  "kpi": {
+    "stock": 3124,
+    "low": 6,
+    "open": 4,
+    "fleet": 3
+  },
+  "queue": [
+    {
+      "item": "Câble électrique 3×2,5",
+      "typeKey": "q.stocklow",
+      "owner": "K. Mansouri",
+      "action": {
+        "fr": "Passer commande",
+        "ar": "تقديم طلب"
+      },
+      "state": "bad"
+    },
+    {
+      "item": "Demande Laghouat (REQ-004)",
+      "typeKey": "q.reqlate",
+      "owner": "S. Belkadi",
+      "action": {
+        "fr": "Charger T-01",
+        "ar": "تحميل T-01"
+      },
+      "state": "warn"
+    },
+    {
+      "item": "Conflit ADJ-032",
+      "typeKey": "q.conflict",
+      "owner": "—",
+      "action": {
+        "fr": "Choisir version B",
+        "ar": "اختيار النسخة ب"
+      },
+      "state": "bad",
+      "opensConflict": true
+    },
+    {
+      "item": "Transfert TRF-019",
+      "typeKey": "q.syncerr",
+      "owner": "K. Mansouri",
+      "action": {
+        "fr": "Réessayer",
+        "ar": "إعادة المحاولة"
+      },
+      "state": "bad"
+    }
+  ]
+}

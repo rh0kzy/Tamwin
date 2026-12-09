@@ -1,0 +1,48 @@
+{
+  "note": "Stylised schematic from the design mockup — not measured, no km/ETA presented as routed output.",
+  "stops": [
+    {
+      "n": 1,
+      "x": 60,
+      "y": 170,
+      "r": 9,
+      "label": "Blida — dépôt"
+    },
+    {
+      "n": 2,
+      "x": 150,
+      "y": 150,
+      "r": 7,
+      "label": "Médéa"
+    },
+    {
+      "n": 3,
+      "x": 240,
+      "y": 175,
+      "r": 7,
+      "label": "Djelfa"
+    },
+    {
+      "n": 4,
+      "x": 340,
+      "y": 155,
+      "r": 7,
+      "label": "Laghouat"
+    },
+    {
+      "n": 5,
+      "x": 450,
+      "y": 170,
+      "r": 6,
+      "label": "Ghardaïa"
+    },
+    {
+      "n": 6,
+      "x": 640,
+      "y": 150,
+      "r": 6,
+      "label": "Ouargla"
+    }
+  ],
+  "polyline": "60,170 150,150 240,175 340,155 450,170 540,160 640,150"
+}

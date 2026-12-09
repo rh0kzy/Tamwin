@@ -1,0 +1,50 @@
+{
+  "code": "BS-2026-0814",
+  "clerk": "S. Belkadi",
+  "date": {
+    "fr": "09 déc. 2026",
+    "ar": "09 ديسمبر 2026"
+  },
+  "drop": {
+    "fr": "Laghouat — point 4",
+    "ar": "الأغواط — نقطة 4"
+  },
+  "items": [
+    {
+      "sku": "CEM-001",
+      "designation": {
+        "fr": "Ciment CPJ-42,5",
+        "ar": "إسمنت CPJ-42,5"
+      },
+      "unit": {
+        "fr": "sac",
+        "ar": "كيس"
+      },
+      "qty": 20
+    },
+    {
+      "sku": "STL-002",
+      "designation": {
+        "fr": "Acier fer à béton 12 mm",
+        "ar": "حديد التسليح 12 مم"
+      },
+      "unit": {
+        "fr": "barre",
+        "ar": "قضيب"
+      },
+      "qty": 12
+    },
+    {
+      "sku": "CBL-003",
+      "designation": {
+        "fr": "Câble électrique 3×2,5 mm²",
+        "ar": "كابل كهربائي 3×2,5 مم²"
+      },
+      "unit": {
+        "fr": "mètre",
+        "ar": "متر"
+      },
+      "qty": 50
+    }
+  ]
+}

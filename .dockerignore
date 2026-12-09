@@ -1,0 +1,8 @@
+.git
+**/node_modules
+**/.next
+**/*.tsbuildinfo
+spikes/week1-routing/data
+*.db
+*.sqlite
+*.sqlite3

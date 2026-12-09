@@ -4,13 +4,60 @@ Open-source, offline-first execution layer for depot stock and resupply work.
 Arabic and French first, runs on one ordinary laptop with no internet, and every
 stock figure can be replayed from an append-only event ledger.
 
-**Status: folder created 9 Dec 2026; UI mockup added 9 Dec 2026. App code not
-built yet.** This repo starts from the approved v1 plan in
+**Status: week-1 spikes PASS (sync `9504781`, routing `d177d2a`, both
+Reviewer-PASS scoped); app scaffold added 9 Dec 2026.** `apps/web` is a
+Next.js (App Router, TypeScript) scaffold that builds and serves the five
+design views — Dashboard, Stock ledger, Requests+Planner, Voucher, and the
+Conflict card as a modal — with a real AR/FR toggle (`dir`/`lang` flip,
+sidebar switches side in Arabic, map/numbers/codes never mirrored) and
+fixture-only data visibly labelled sample/prototype on every screen.
+`server/` is a FastAPI `/health` stub only. The design baseline in
+[`design/tamwin-ui.html`](design/tamwin-ui.html) is the new white + depot
+green (#167A4A) version (Aymen's detailed edit feedback is still open and
+non-blocking). This repo starts from the approved v1 plan in
 [`docs/v1-spec.md`](docs/v1-spec.md). The eight-bot re-study that picked subject
 #30 (Military Logistics) over #31 is in
-[`docs/verdict-8-bot-restudy.md`](docs/verdict-8-bot-restudy.md). The clickable
-single-file design baseline is [`design/tamwin-ui.html`](design/tamwin-ui.html)
-(open it in a browser; Aymen's edit feedback is still to come).
+[`docs/verdict-8-bot-restudy.md`](docs/verdict-8-bot-restudy.md).
+
+**Run it:**
+
+```bash
+# Web app (dev)
+cd apps/web && npm install && npm run dev        # http://localhost:3000
+
+# Web checks (all must pass)
+cd apps/web && npm run lint && npm run typecheck && npm run test:replay && npm run build
+npm run start                                     # production serve
+
+# Everything via Docker (web :3000, server stub :8000/health)
+docker compose up --build
+
+# Week-1 spikes (unchanged Python harnesses, not integrated into the web app)
+python3 spikes/week1-sync/run.py                 # then: git checkout -- spikes/week1-sync/out/results.json
+python3 -m unittest discover -s spikes/week1-routing/tests -v   # unit tests only, no 289 MB extract download in CI
+```
+
+**Honest limits of this scaffold** (no AC-1/AC-5 product pass claimed):
+
+- Fixture data only (`fixtures/*.json`, imported by `apps/web`); no real
+  store yet — no browser SQLite (M-1) in the web app. The only persisted
+  state is the AR/FR language preference in `localStorage`.
+- Offline shell: the service worker caches the app shell (`/`,
+  manifest, icon) on install, navigations are network-first with the
+  cached `/` as offline fallback, and `/_next/static/*` is cache-first
+  at runtime (fixture JSON is bundled into those JS chunks, so it is
+  covered after the first visit). No API caching (the web app makes no
+  API calls), no background sync.
+- Ledger replay in TypeScript derives on-hand/by-type totals from the
+  fixture events (see `apps/web/src/lib/replay.ts` + replay/audit panel);
+  there is deliberately **no edit/delete path for events** (spec M-2).
+  The conflict modal records a resolution note in the UI only — no
+  ledger write, because there is no store yet.
+- `server/` is a stub: `/health` only, no auth/security claims, sync
+  ingest NOT implemented. The spikes remain standalone Python harnesses.
+- Dependencies are intentionally minimal: Next.js/React/TypeScript only
+  in `apps/web` (no extra runtime deps), FastAPI/uvicorn only in
+  `server/`.
 
 ## Why this exists
 

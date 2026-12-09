@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: apps/web/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run typecheck
+      - run: npm run test:replay
+      - run: npm run build
+
+  spikes:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Week-1 sync spike (simulation harness)
+        run: python3 spikes/week1-sync/run.py
+      - name: Restore timing-churned sync results
+        run: git checkout -- spikes/week1-sync/out/results.json
+      - name: Week-1 routing unit tests only (no OSM extract download)
+        run: python3 -m unittest discover -s spikes/week1-routing/tests -v

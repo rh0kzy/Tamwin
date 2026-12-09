@@ -1,0 +1,478 @@
+{
+  "app.name": {
+    "fr": "Tamwin",
+    "ar": "تموين"
+  },
+  "app.sub": {
+    "fr": "Gestion de stock de dépôt — hors ligne d'abord",
+    "ar": "إدارة مخزون المستودع — العمل دون إنترنت أولاً"
+  },
+  "sync.offline": {
+    "fr": "Hors ligne",
+    "ar": "غير متصل"
+  },
+  "sync.unsaved": {
+    "fr": "Aucune modification en attente",
+    "ar": "لا توجد تغييرات معلقة"
+  },
+  "sync.last": {
+    "fr": "Dernière synchro",
+    "ar": "آخر مزامنة"
+  },
+  "sync.pending": {
+    "fr": "En attente",
+    "ar": "قيد الانتظار"
+  },
+  "lang.fr": {
+    "fr": "FR",
+    "ar": "فرنسي"
+  },
+  "lang.ar": {
+    "fr": "العربية",
+    "ar": "العربية"
+  },
+  "proto.label": {
+    "fr": "Données d'exemple (fixture) · Prototype de recherche",
+    "ar": "بيانات تجريبية (نماذج) · نموذج بحث"
+  },
+  "nav.dashboard": {
+    "fr": "Tableau de bord",
+    "ar": "لوحة القيادة"
+  },
+  "nav.ledger": {
+    "fr": "Journal des mouvements",
+    "ar": "دفتر الحركات"
+  },
+  "nav.requests": {
+    "fr": "Demandes et tournées",
+    "ar": "الطلبات والجولات"
+  },
+  "nav.voucher": {
+    "fr": "Bons et impressions",
+    "ar": "الإيصالات والطباعة"
+  },
+  "side.depot": {
+    "fr": "Dépôt — Blida",
+    "ar": "المستودع — بلدية"
+  },
+  "side.status": {
+    "fr": "Statut du dépôt",
+    "ar": "حالة المستودع"
+  },
+  "side.open": {
+    "fr": "Ouvert",
+    "ar": "مفتوح"
+  },
+  "side.mode": {
+    "fr": "Mode",
+    "ar": "الوضع"
+  },
+  "side.local": {
+    "fr": "Local uniquement",
+    "ar": "محلي فقط"
+  },
+  "dash.title": {
+    "fr": "Tableau de bord",
+    "ar": "لوحة القيادة"
+  },
+  "dash.sub": {
+    "fr": "Ce qui nécessite votre attention maintenant, avant les analyses.",
+    "ar": "ما يحتاج إلى اهتمامك الآن، قبل التحليلات."
+  },
+  "dash.strip": {
+    "fr": "Dépôt ouvert · 4 demandes en attente · 1 conflit à traiter · 1 synchro échouée",
+    "ar": "المستودع مفتوح · 4 طلبات في الانتظار · تصادم واحد للمعالجة · مزامنة واحدة فاشلة"
+  },
+  "dash.queue": {
+    "fr": "File d'action",
+    "ar": "قائمة الإجراءات"
+  },
+  "dash.clear": {
+    "fr": "Tout voir",
+    "ar": "عرض الكل"
+  },
+  "dash.recent": {
+    "fr": "Événements récents (livret)",
+    "ar": "الأحداث الأخيرة (الدفتر)"
+  },
+  "dash.all": {
+    "fr": "Voir le journal",
+    "ar": "عرض الدفتر"
+  },
+  "led.title": {
+    "fr": "Journal des mouvements",
+    "ar": "دفتر الحركات"
+  },
+  "led.sub": {
+    "fr": "Livret immuable : rien n'est édité ni supprimé. Le stock se reconstitue en rejouant les événements.",
+    "ar": "دفتر غير قابل للتعديل: لا شيء يُعدّل أو يُحذف. يُعاد بناء المخزون بإعادة تشغيل الأحداث."
+  },
+  "led.strip": {
+    "fr": "Aucun événement n'est modifié : chaque entrée, sortie ou ajustement reste tracé avec acteur, heure et référence.",
+    "ar": "لا يتم تعديل أي حدث: كل دخول أو خروج أو تعديل يظل مسجلًا مع العامل والوقت والمرجع."
+  },
+  "led.search": {
+    "fr": "Rechercher un article, une référence ou un acteur…",
+    "ar": "ابحث عن عنصر أو مرجع أو عامل…"
+  },
+  "led.replay": {
+    "fr": "Replay / audit du stock",
+    "ar": "إعادة تشغيل / تدقيق المخزون"
+  },
+  "led.recalc": {
+    "fr": "Recalculer le stock à partir des événements",
+    "ar": "إعادة حساب المخزون من الأحداث"
+  },
+  "req.title": {
+    "fr": "Demandes et tournées",
+    "ar": "الطلبات والجولات"
+  },
+  "req.sub": {
+    "fr": "Demandes ouvertes, plan de chargement par camion et corridor Blida → Laghouat (route N1).",
+    "ar": "الطلبات المفتوحة، خطة التحميل حسب الشاحنة والممر بلدية → الأغواط (الطريق ن1)."
+  },
+  "req.strip": {
+    "fr": "La carte est un schéma stylisé, non mesuré : aucun kilomètre ni ETA n'est présenté comme issu d'un calcul routier réel.",
+    "ar": "الخريطة رسم تخطيطي غير مقاس: لا تُقدَّم أي مسافة ولا وقت وصول كناتج لحساب طريق حقيقي."
+  },
+  "req.map": {
+    "fr": "Ordre des arrêts prévu : Blida → Médéa → Djelfa → Laghouat. Chaque arrêt garde sa raison (capacité, créneau, distance).",
+    "ar": "ترتيب التوقفات المخطط: بلدية → المدية → الجلفة → الأغواط. كل توقف يحتفظ برره (السعة، الإطار الزمني، المسافة)."
+  },
+  "req.loads": {
+    "fr": "Fiches de chargement",
+    "ar": "بطاقات التحميل"
+  },
+  "vou.title": {
+    "fr": "Bon de sortie",
+    "ar": "إيصال صرف"
+  },
+  "vou.sub": {
+    "fr": "Aperçu imprimable du bon avec code QR et bloc de retour à scanner.",
+    "ar": "معاينة قابلة للطباعة للإيصال مع رمز QR وكتلة الإرجاع للمسح الضوئي."
+  },
+  "vou.strip": {
+    "fr": "Le QR est un emplacement de démonstration (« zone à valider ») — à remplacer par un vrai générateur QR lors de l'implémentation.",
+    "ar": "رمز QR هو مساحة تجريبية (« مساحة للتأكيد ») — يُستبدل بمولد QR حقيقي عند التنفيذ."
+  },
+  "vou.bon": {
+    "fr": "Bon de sortie — Échantillon",
+    "ar": "إيصال صرف — نموذج"
+  },
+  "vou.depot": {
+    "fr": "Dépôt de Blida · موفر بلدة",
+    "ar": "مستودع بلدية · Depôt Blida"
+  },
+  "vou.date": {
+    "fr": "Date",
+    "ar": "التاريخ"
+  },
+  "vou.clerk": {
+    "fr": "Préparé par",
+    "ar": "أعده"
+  },
+  "vou.drop": {
+    "fr": "Destination",
+    "ar": "الوجهة"
+  },
+  "vou.qr": {
+    "fr": "Code QR de retour à scanner — emplacement de démo",
+    "ar": "رمز QR للإرجاع للمسح الضوئي — مساحة تجريبية"
+  },
+  "vou.note": {
+    "fr": "Données d'exemple (fixture) — prototype de recherche",
+    "ar": "بيانات تجريبية (نماذج) — نموذج بحث"
+  },
+  "vou.lang": {
+    "fr": "AR + FR — rendu identique",
+    "ar": "عربي + فرنسي — العرض نفسه"
+  },
+  "vou.print": {
+    "fr": "Impression",
+    "ar": "الطباعة"
+  },
+  "vou.btnPrint": {
+    "fr": "Imprimer le bon",
+    "ar": "طباعة الإيصال"
+  },
+  "vou.btnScan": {
+    "fr": "Simuler le scan-retour",
+    "ar": "محاكاة المسح العكسي"
+  },
+  "vou.total": {
+    "fr": "Total des articles",
+    "ar": "إجمالي البنود"
+  },
+  "conf.title": {
+    "fr": "Conflit de synchronisation",
+    "ar": "تصادم المزامنة"
+  },
+  "conf.sub": {
+    "fr": "Même champ modifié sur deux appareils hors ligne. Choisissez la version à conserver.",
+    "ar": "تم تعديل نفس الحقل على جهازين غير متصلين. اختر النسخة التي تريد الاحتفاظ بها."
+  },
+  "conf.champ": {
+    "fr": "Champ",
+    "ar": "الحقل"
+  },
+  "conf.appA": {
+    "fr": "Appareil A",
+    "ar": "الجهاز أ"
+  },
+  "conf.appB": {
+    "fr": "Appareil B",
+    "ar": "الجهاز ب"
+  },
+  "conf.item": {
+    "fr": "Article",
+    "ar": "العنصر"
+  },
+  "conf.qty": {
+    "fr": "Quantité",
+    "ar": "الكمية"
+  },
+  "conf.ref": {
+    "fr": "Référence",
+    "ar": "المرجع"
+  },
+  "conf.time": {
+    "fr": "Heure de l'événement",
+    "ar": "وقت الحدث"
+  },
+  "conf.pickA": {
+    "fr": "Conserver la version A",
+    "ar": "احتفظ بالنسخة أ"
+  },
+  "conf.pickB": {
+    "fr": "Conserver la version B",
+    "ar": "احتفظ بالنسخة ب"
+  },
+  "conf.done": {
+    "fr": "Résolution enregistrée · REF-2026-021 · ajoutée au livret",
+    "ar": "تم تسجيل الحل · المرجع ٢٠٢٦-٠٢١ · أُضيف إلى الدفتر"
+  },
+  "conf.close": {
+    "fr": "Fermer",
+    "ar": "إغلاق"
+  },
+  "col.item": {
+    "fr": "Article",
+    "ar": "العنصر"
+  },
+  "col.type": {
+    "fr": "Type",
+    "ar": "النوع"
+  },
+  "col.owner": {
+    "fr": "Responsable",
+    "ar": "المسؤول"
+  },
+  "col.action": {
+    "fr": "Action suivante",
+    "ar": "الخطوة التالية"
+  },
+  "col.state": {
+    "fr": "État",
+    "ar": "الحالة"
+  },
+  "col.time": {
+    "fr": "Heure",
+    "ar": "الوقت"
+  },
+  "col.event": {
+    "fr": "Événement",
+    "ar": "الحدث"
+  },
+  "col.qty": {
+    "fr": "Qté signée",
+    "ar": "الكمية الموقعة"
+  },
+  "col.actor": {
+    "fr": "Acteur",
+    "ar": "العامل"
+  },
+  "col.ref": {
+    "fr": "Référence",
+    "ar": "المرجع"
+  },
+  "col.req": {
+    "fr": "Demande",
+    "ar": "الطلب"
+  },
+  "col.unit": {
+    "fr": "Unité",
+    "ar": "الوحدة"
+  },
+  "col.drop": {
+    "fr": "Point de dépôt",
+    "ar": "نقطة التسليم"
+  },
+  "col.prio": {
+    "fr": "Priorité",
+    "ar": "الأولوية"
+  },
+  "col.need": {
+    "fr": "Nécessité",
+    "ar": "الاحتياج بحلول"
+  },
+  "col.sku": {
+    "fr": "SKU",
+    "ar": "رمز المنتج"
+  },
+  "q.stocklow": {
+    "fr": "Stock bas",
+    "ar": "مخزون منخفض"
+  },
+  "q.reqlate": {
+    "fr": "Demande en retard",
+    "ar": "طلب متأخر"
+  },
+  "q.conflict": {
+    "fr": "Conflit de synchro",
+    "ar": "تصادم المزامنة"
+  },
+  "q.syncerr": {
+    "fr": "Synchro échouée",
+    "ar": "فشل المزامنة"
+  },
+  "col.designation": {
+    "fr": "Désignation",
+    "ar": "التسمية"
+  },
+  "kpi.stock": {
+    "fr": "En stock",
+    "ar": "في المخزون"
+  },
+  "kpi.stockLabel": {
+    "fr": "Unités en stock",
+    "ar": "وحدات في المخزون"
+  },
+  "kpi.stockDelta": {
+    "fr": "+12 % vs minimum",
+    "ar": "+12 % مقابل الحد الأدنى"
+  },
+  "kpi.low": {
+    "fr": "Stock bas",
+    "ar": "مخزون منخفض"
+  },
+  "kpi.lowLabel": {
+    "fr": "Références sous le seuil",
+    "ar": "مراجع أقل من الحد الأدنى"
+  },
+  "kpi.lowDelta": {
+    "fr": "Ciment, acier, câble",
+    "ar": "إسمنت، فولاذ، كابل"
+  },
+  "kpi.open": {
+    "fr": "Demandes ouvertes",
+    "ar": "طلبات مفتوحة"
+  },
+  "kpi.openLabel": {
+    "fr": "Bons à préparer",
+    "ar": "إيصالات للتحضير"
+  },
+  "kpi.openDelta": {
+    "fr": "2 sur la route N1",
+    "ar": "اثنان على الطريق ن1"
+  },
+  "kpi.fleet": {
+    "fr": "Camions disponibles",
+    "ar": "شاحنات متاحة"
+  },
+  "kpi.fleetLabel": {
+    "fr": "Prêts à charger",
+    "ar": "جاهزة للتحميل"
+  },
+  "kpi.fleetDelta": {
+    "fr": "T-01, T-02, T-03",
+    "ar": "T-01, T-02, T-03"
+  },
+  "req.plan": {
+    "fr": "Planifier",
+    "ar": "جدولة"
+  },
+  "req.why": {
+    "fr": "Pourquoi ce camion : capacité suffisante, créneau respecté, distance minimale sur la N1.",
+    "ar": "لماذا هذه الشاحنة: سعة كافية، الإطار الزمني محترم، أدنى مسافة على طريق ن1."
+  },
+  "led.all": {
+    "fr": "Tous",
+    "ar": "الكل"
+  },
+  "led.total": {
+    "fr": "Total net (replay)",
+    "ar": "المجموع الصافي (إعادة التشغيل)"
+  },
+  "replay.byItem": {
+    "fr": "Stock dérivé par article (replay)",
+    "ar": "المخزون المشتق حسب العنصر (إعادة التشغيل)"
+  },
+  "replay.byType": {
+    "fr": "Net par type de mouvement (replay)",
+    "ar": "الصافي حسب نوع الحركة (إعادة التشغيل)"
+  },
+  "state.synced": {
+    "fr": "Synchronisé",
+    "ar": "تمت المزامنة"
+  },
+  "state.queued": {
+    "fr": "En file",
+    "ar": "في الانتظار"
+  },
+  "state.local": {
+    "fr": "Local uniquement",
+    "ar": "محلي فقط"
+  },
+  "state.failed": {
+    "fr": "Échec",
+    "ar": "فشلت"
+  },
+  "type.receipt": {
+    "fr": "Réception",
+    "ar": "استلام"
+  },
+  "type.issue": {
+    "fr": "Issue",
+    "ar": "صرف"
+  },
+  "type.transfer": {
+    "fr": "Transfert",
+    "ar": "تحويل"
+  },
+  "type.adjust": {
+    "fr": "Ajustement",
+    "ar": "تسوية"
+  },
+  "prio.urgent": {
+    "fr": "Urgente",
+    "ar": "عاجلة"
+  },
+  "prio.high": {
+    "fr": "Haute",
+    "ar": "عالية"
+  },
+  "prio.normal": {
+    "fr": "Normale",
+    "ar": "عادية"
+  },
+  "reqState.planned": {
+    "fr": "planifié",
+    "ar": "مخطط"
+  },
+  "reqState.waiting": {
+    "fr": "en attente",
+    "ar": "في الانتظار"
+  },
+  "vou.scanDone": {
+    "fr": "Bon BS-2026-0814 lu · retour enregistré au livret",
+    "ar": "تمت قراءة الإيصال BS-2026-0814 · سُجّل الإرجاع في الدفتر"
+  },
+  "common.vs": {
+    "fr": "VS",
+    "ar": "مقابل"
+  },
+  "map.aria": {
+    "fr": "Corridor Blida vers Laghouat (schéma stylisé)",
+    "ar": "ممر البليدة نحو الأغواط (رسم تخطيطي)"
+  }
+}

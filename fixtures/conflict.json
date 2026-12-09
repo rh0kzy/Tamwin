@@ -1,0 +1,71 @@
+{
+  "reference": "REF-2026-021",
+  "sides": {
+    "A": {
+      "device": {
+        "fr": "Appareil A · Blida",
+        "ar": "الجهاز أ · البليدة"
+      },
+      "time": "09:14",
+      "state": "synced"
+    },
+    "B": {
+      "device": {
+        "fr": "Appareil B · Djelfa",
+        "ar": "الجهاز ب · الجلفة"
+      },
+      "time": "09:31",
+      "state": "local"
+    }
+  },
+  "rows": [
+    {
+      "fieldKey": "conf.item",
+      "a": {
+        "fr": "Ciment CPJ-42,5",
+        "ar": "إسمنت CPJ-42,5"
+      },
+      "b": {
+        "fr": "Ciment CPJ-42,5",
+        "ar": "إسمنت CPJ-42,5"
+      },
+      "diff": false
+    },
+    {
+      "fieldKey": "conf.qty",
+      "a": {
+        "fr": "20 sacs",
+        "ar": "20 كيس"
+      },
+      "b": {
+        "fr": "35 sacs",
+        "ar": "35 كيس"
+      },
+      "diff": true
+    },
+    {
+      "fieldKey": "conf.ref",
+      "a": {
+        "fr": "BON-101",
+        "ar": "BON-101"
+      },
+      "b": {
+        "fr": "BON-101",
+        "ar": "BON-101"
+      },
+      "diff": false
+    },
+    {
+      "fieldKey": "conf.time",
+      "a": {
+        "fr": "09:14",
+        "ar": "09:14"
+      },
+      "b": {
+        "fr": "09:31",
+        "ar": "09:31"
+      },
+      "diff": true
+    }
+  ]
+}

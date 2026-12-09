@@ -3,1422 +3,857 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tamwin — Maquette UI / نموذج الواجهة</title>
+<title>Tamwin — Gestion de stock de dépôt / نموذج واجهة المخزون</title>
 <style>
-/* Tamwin prototype — tokens
-   ink #16232E · paper #EEF1F3 · surface #FFFFFF · accent petrol #0E5A6D
-   warn amber (text+icon), danger red RESERVED for genuine exceptions only.
-   Status is never colour alone: every state chip = icon + text label. */
+/* ============================================================
+   Tamwin — professional offline-first depot console
+   Palette: white + depot green (no CDN, no external assets,
+   inline SVG icon sprite only). Opens by double-click.
+   ============================================================ */
 :root{
-  --ink:#16232E; --muted:#46586A; --faint:#6B7C8D;
-  --paper:#EEF1F3; --surface:#FFFFFF; --line:#D7DEE4; --line-soft:#E5EAF0;
-  --accent:#0E5A6D; --accent-ink:#FFFFFF; --accent-soft:#E3EFF3;
-  --ok:#0B6B4F; --ok-soft:#E2F2EC;
-  --warn:#8A5A00; --warn-soft:#FBF0D9; --warn-line:#E3C877;
-  --bad:#A91F14; --bad-soft:#FBEBE8;
-  --radius:8px; --radius-s:6px;
-  --font:"Segoe UI", system-ui, -apple-system, Roboto, "Noto Sans Arabic", Tahoma, Arial, sans-serif;
+  --ink:#101823;
+  --muted:#5B6770;
+  --faint:#8A97A0;
+  --paper:#FFFFFF;
+  --surface:#FFFFFF;
+  --line:#E3E9EC;
+  --line-hover:#CFD8DC;
+  --green:#167A4A;
+  --green-dark:#0E5A36;
+  --green-soft:#EAF5EF;
+  --green-ink:#0E5A36;
+  --ok:#167A4A;
+  --warn:#B45309;
+  --bad:#B91C1C;
+  --radius:10px;
+  --shadow:0 1px 3px rgba(16,24,35,.06), 0 4px 12px rgba(16,24,35,.04);
+  --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans Arabic", "Segoe UI Arabic", Tahoma, sans-serif;
+  --font-ar: "Segoe UI Arabic", "Noto Sans Arabic", "Arial", "Tahoma", system-ui, sans-serif;
 }
-*{box-sizing:border-box}
-html{scrollbar-gutter:stable}
+* { box-sizing:border-box }
+html { scrollbar-gutter:stable }
 body{
-  margin:0; font-family:var(--font); color:var(--ink); background:var(--paper);
-  font-size:15px; line-height:1.45; -webkit-font-smoothing:antialiased;
+  margin:0; font-family:var(--font); color:var(--ink);
+  background:var(--paper); font-size:14px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
 }
-[dir="rtl"] body{ font-size:16.5px; line-height:1.75; }
+[dir="rtl"] body{ font-family:var(--font-ar); font-size:15px; line-height:1.75; letter-spacing:normal; }
 [dir="rtl"]{ letter-spacing:normal !important; }
-button{font:inherit; cursor:pointer}
-button:focus-visible, a:focus-visible, select:focus-visible, input:focus-visible, summary:focus-visible{
-  outline:3px solid var(--accent); outline-offset:2px; border-radius:4px;
+button,.btn{ font:inherit; cursor:pointer; display:inline-flex; align-items:center; gap:8px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible{
+  outline:3px solid var(--green); outline-offset:2px; border-radius:6px;
 }
 .num{ font-variant-numeric:tabular-nums; unicode-bidi:isolate; }
-bdi.code{ font-variant-numeric:tabular-nums; }
+bdi.code{ font-variant-numeric:tabular-nums; direction:ltr; unicode-bidi:isolate; }
+h1,h2,h3{ margin:0 0 10px; font-weight:700; letter-spacing:-0.01em; }
+p{ margin:0 0 10px; color:var(--muted); }
+a{ color:var(--green); text-decoration:none; }
+a:hover{ text-decoration:underline; }
 
-/* ---------- Top bar ---------- */
+/* ---------- icon sprite ---------- */
+.icon{ width:18px; height:18px; flex:0 0 18px; display:block; }
+.icon-sm{ width:16px; height:16px; flex:0 0 16px; }
+.icon-lg{ width:22px; height:22px; flex:0 0 22px; }
+.icon-fill{ fill:currentColor; }
+.icon-stroke{ fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+
+/* ---------- top bar ---------- */
 .topbar{
-  position:sticky; top:0; z-index:30; background:var(--surface);
-  border-block-end:1px solid var(--line);
+  position:sticky; top:0; z-index:40; background:var(--paper);
+  border-bottom:1px solid var(--line);
   display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px;
   padding:10px 16px;
 }
-.brand{display:flex; align-items:center; gap:10px; min-height:48px}
+.brand{ display:flex; align-items:center; gap:10px; min-height:48px; }
 .brand .mark{
-  width:38px;height:38px;flex:0 0 38px;border-radius:var(--radius-s);
-  background:var(--accent); color:#fff; display:grid; place-items:center;
+  width:40px;height:40px;flex:0 0 40px;border-radius:8px;
+  background:var(--green); color:#fff; display:grid; place-items:center; font-weight:800;
 }
-.brand .name{font-size:19px; font-weight:700; letter-spacing:-.01em; line-height:1.1}
-[dir="rtl"] .brand .name{letter-spacing:0; font-size:20px}
-.brand .sub{font-size:12.5px; color:var(--muted); line-height:1.25}
-[dir="rtl"] .brand .sub{font-size:13.5px}
-.synccluster{display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-inline-start:auto}
+.brand .name{ font-size:18px; font-weight:800; line-height:1.1; letter-spacing:-0.02em; }
+[dir="rtl"] .brand .name{ font-size:19px; letter-spacing:0; }
+.brand .sub{ font-size:12px; color:var(--muted); line-height:1.25; }
+[dir="rtl"] .brand .sub{ font-size:13px; }
+.synccluster{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-inline-start:auto; }
 .badge{
   display:inline-flex; align-items:center; gap:7px; min-height:36px;
-  padding:5px 11px; border-radius:999px; border:1px solid var(--line);
-  background:var(--surface); font-size:13px; font-weight:600; color:var(--ink);
+  padding:5px 12px; border-radius:999px; border:1px solid var(--line);
+  background:var(--surface); font-size:13px; font-weight:700; color:var(--ink);
 }
-[dir="rtl"] .badge{font-size:14px}
-.badge svg{flex:0 0 auto}
-.badge.offline{background:var(--warn-soft); border-color:var(--warn-line); color:#5C3D00}
-.badge.online-sim{background:var(--accent-soft); border-color:#9FC6D2; color:#07404E}
-.badge .sep{opacity:.45; font-weight:400}
-.badge .lbl{font-weight:500; color:inherit; opacity:.85}
-.langtoggle{display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; background:var(--surface)}
+[dir="rtl"] .badge{ font-size:14px; }
+.badge svg{ flex:0 0 auto; }
+.badge.offline{ background:#FDF3F2; border-color:#F3C7C2; color:#8A1F14; }
+.badge.online{ background:var(--green-soft); border-color:#B8DCC9; color:var(--green-ink); }
+.badge.warn{ background:#FDF6E7; border-color:#EAD7B5; color:#7A4A00; }
+.badge .sep{ opacity:.45; font-weight:400; }
+.badge .lbl{ font-weight:500; color:inherit; opacity:.85; }
+.langtoggle{
+  display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; background:var(--surface);
+}
 .langtoggle button{
-  min-height:44px; min-width:56px; padding:8px 14px; border:0; background:transparent;
-  font-weight:700; color:var(--muted);
+  min-height:44px; min-width:52px; padding:8px 12px; border:0; background:transparent;
+  font-weight:800; color:var(--muted); font-size:14px;
 }
-.langtoggle button[aria-pressed="true"]{background:var(--accent); color:#fff}
+[dir="rtl"] .langtoggle button{ font-size:15px; }
+.langtoggle button[aria-pressed="true"]{ background:var(--green); color:#fff; }
 .protochip{
-  display:inline-flex; align-items:center; gap:6px; font-size:12.5px; font-weight:600;
-  color:var(--muted); border:1px dashed var(--faint); border-radius:999px; padding:6px 10px;
+  display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700;
+  color:var(--muted); border:1px dashed var(--faint); border-radius:999px; padding:5px 10px;
 }
-[dir="rtl"] .protochip{font-size:13.5px}
+[dir="rtl"] .protochip{ font-size:13px; }
 
-/* ---------- Shell / sidebar (logical properties: flips with dir) ---------- */
-.shell{display:flex; align-items:flex-start; max-width:1240px; margin:0 auto}
+/* ---------- shell ---------- */
+.shell{ display:flex; align-items:flex-start; max-width:1260px; margin:0 auto; }
 .sidebar{
-  position:sticky; top:73px; flex:0 0 232px; width:232px;
-  padding:16px 12px; display:flex; flex-direction:column; gap:4px;
+  position:sticky; top:74px; flex:0 0 240px; width:240px;
+  padding:14px 10px; display:flex; flex-direction:column; gap:4px;
 }
 .navbtn{
   display:flex; align-items:center; gap:10px; width:100%; min-height:52px;
-  padding:10px 12px; border:1px solid transparent; border-radius:var(--radius);
-  background:transparent; color:var(--ink); text-align:start; font-weight:600;
+  padding:9px 12px; border:1px solid transparent; border-radius:var(--radius);
+  background:transparent; color:var(--ink); text-align:start; font-weight:700; font-size:14px;
 }
-.navbtn svg{flex:0 0 auto; color:var(--muted)}
-.navbtn:hover{background:var(--surface)}
-.navbtn[aria-current="page"]{background:var(--surface); border-color:var(--line); box-shadow:0 1px 2px rgba(22,35,46,.06)}
-.navbtn[aria-current="page"] svg{color:var(--accent)}
+[dir="rtl"] .navbtn{ font-size:15px; }
+.navbtn svg{ flex:0 0 auto; color:var(--muted); }
+.navbtn:hover{ background:var(--green-soft); border-color:transparent; color:var(--green-dark); }
+.navbtn:hover svg{ color:var(--green-dark); }
+.navbtn[aria-current="page"]{ background:var(--green); color:#fff; border-color:transparent; box-shadow:0 2px 8px rgba(22,122,74,.18); }
+.navbtn[aria-current="page"] svg{ color:#fff; }
 .navbtn .count{
-  margin-inline-start:auto; min-width:24px; height:24px; padding:0 7px; border-radius:999px;
-  background:var(--bad); color:#fff; font-size:12.5px; font-weight:700;
+  margin-inline-start:auto; min-width:26px; height:26px; padding:0 8px; border-radius:999px;
+  background:var(--bad); color:#fff; font-size:12px; font-weight:800;
   display:inline-grid; place-items:center; font-variant-numeric:tabular-nums;
 }
 .sidebox{
   margin-top:16px; background:var(--surface); border:1px solid var(--line);
-  border-radius:var(--radius); padding:12px; font-size:13px; color:var(--muted);
+  border-radius:var(--radius); padding:12px; font-size:13px; color:var(--muted); box-shadow:var(--shadow);
 }
-[dir="rtl"] .sidebox{font-size:14px; line-height:1.7}
-.sidebox h3{margin:0 0 8px; font-size:13px; color:var(--ink)}
-[dir="rtl"] .sidebox h3{font-size:14.5px}
-.switchrow{display:flex; align-items:center; gap:8px; min-height:44px}
-.switchrow .grow{flex:1}
-main{flex:1 1 auto; min-width:0; padding:20px 18px 40px}
+[dir="rtl"] .sidebox{ font-size:14px; line-height:1.7; }
+.sidebox h3{ margin:0 0 8px; font-size:13px; color:var(--ink); }
+[dir="rtl"] .sidebox h3{ font-size:14px; }
+.switchrow{ display:flex; align-items:center; gap:8px; min-height:44px; }
+.switchrow .grow{ flex:1; }
+main{ flex:1 1 auto; min-width:0; padding:24px 20px 56px; }
 
-/* ---------- Screens & chrome ---------- */
-.screen[hidden]{display:none}
-.scr-head{margin-block-end:14px}
-.scr-head h1{font-size:26px; margin:0 0 4px; letter-spacing:-.015em; font-weight:700}
-[dir="rtl"] .scr-head h1{font-size:28px; letter-spacing:0}
-.scr-head p{margin:0; color:var(--muted); max-width:72ch}
+/* ---------- screens ---------- */
+.screen[hidden]{ display:none !important; }
+.scr-head{ margin-bottom:16px; }
+.scr-head h1{ font-size:24px; margin-bottom:4px; }
+[dir="rtl"] .scr-head h1{ font-size:26px; }
+.scr-head p{ max-width:72ch; color:var(--muted); }
 .strip{
-  display:flex; gap:8px; align-items:flex-start; margin-block-end:16px;
-  background:var(--warn-soft); border:1px solid var(--warn-line); color:#5C3D00;
-  border-radius:var(--radius); padding:9px 12px; font-size:13.5px; font-weight:600;
+  display:flex; gap:8px; align-items:flex-start; margin-bottom:16px;
+  background:var(--green-soft); border:1px solid var(--line); color:var(--green-ink);
+  border-radius:var(--radius); padding:9px 12px; font-size:13px; font-weight:700;
 }
-[dir="rtl"] .strip{font-size:14.5px; line-height:1.7}
-.strip svg{flex:0 0 auto; margin-block-start:2px}
-.card{
+[dir="rtl"] .strip{ font-size:14px; line-height:1.7; }
+.strip svg{ flex:0 0 auto; margin-top:2px; }
+.strip.warn{ background:#FDF6E7; border-color:#EAD7B5; color:#7A4A00; }
+.strip.bad{ background:#FDF3F2; border-color:#F3C7C2; color:#8A1F14; }
+.designnotes{
+  margin-top:14px; padding:10px 12px; border-left:3px solid var(--green); background:#F4F7F5;
+  border-radius:0 var(--radius) var(--radius) 0; font-size:12.5px; color:var(--muted);
+}
+[dir="rtl"] .designnotes{ border-left:none; border-right:3px solid var(--green); border-radius:var(--radius) 0 0 var(--radius); }
+.designnotes b{ color:var(--green-dark); }
+.designnotes li{ margin:3px 0; padding-left:14px; }
+[dir="rtl"] .designnotes li{ padding-left:0; padding-right:14px; }
+
+/* ---------- kpi tiles ---------- */
+.kpis{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:18px; }
+.kpi{
   background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
-  padding:16px; margin-block-end:16px;
+  padding:14px 16px; box-shadow:var(--shadow);
 }
-.card > h2{font-size:17px; margin:0 0 4px; font-weight:700}
-[dir="rtl"] .card > h2{font-size:18.5px}
-.card .hint{margin:0 0 12px; color:var(--muted); font-size:13.5px}
-[dir="rtl"] .card .hint{font-size:15px}
-.grid2{display:grid; grid-template-columns:1fr 1fr; gap:16px}
-.grid2 > *{min-width:0}
+.kpi .top{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+.kpi .numbig{ font-size:28px; font-weight:800; line-height:1.1; letter-spacing:-0.03em; margin-top:4px; }
+[dir="rtl"] .kpi .numbig{ font-size:30px; }
+.kpi .label{ font-size:12.5px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:0.06em; }
+[dir="rtl"] .kpi .label{ font-size:13px; }
+.kpi .delta{ font-size:12.5px; font-weight:700; margin-top:6px; }
+.kpi .delta.up{ color:var(--green); }
+.kpi .delta.down{ color:var(--bad); }
+.kpi svg{ color:var(--faint); flex:0 0 auto; }
 
-/* KPI tiles */
-.kpis{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-block-end:16px}
-.kpi{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px; min-width:0}
-.kpi .k-label{font-size:13px; color:var(--muted); font-weight:600; display:flex; gap:7px; align-items:center}
-[dir="rtl"] .kpi .k-label{font-size:14.5px}
-.kpi .k-value{font-size:32px; font-weight:750; letter-spacing:-.02em; line-height:1.15; margin-block-start:2px}
-[dir="rtl"] .kpi .k-value{letter-spacing:0}
-.kpi .k-note{font-size:12.5px; color:var(--muted); margin-block-start:2px}
-[dir="rtl"] .kpi .k-note{font-size:13.5px}
-.kpi.alert .k-value{color:var(--bad)}
-.kpi.alert{border-color:#E8B4AE; background:linear-gradient(0deg, var(--bad-soft), var(--surface) 55%)}
+/* ---------- queue / list ---------- */
+.section{ margin-bottom:26px; }
+.section .sec-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+.section .sec-head h2{ font-size:17px; margin:0; }
+.section .sec-head .cta{ min-height:40px; padding:7px 14px; border:1px solid var(--line); background:var(--surface); border-radius:8px; font-weight:700; font-size:13px; color:var(--ink); }
+.section .sec-head .cta.primary{ background:var(--green); color:#fff; border-color:transparent; }
+.section .sec-head .cta:hover{ border-color:var(--green-dark); }
+.section .sec-head .cta.primary:hover{ background:var(--green-dark); }
 
-/* Buttons */
+.tablewrap{ overflow:auto; border:1px solid var(--line); border-radius:var(--radius); }
+table{ width:100%; border-collapse:collapse; background:var(--surface); font-size:13px; }
+[dir="rtl"] table{ font-size:14px; }
+th{ text-align:start; padding:10px 12px; border-bottom:1px solid var(--line); color:var(--muted); font-weight:800; font-size:11.5px; text-transform:uppercase; letter-spacing:0.08em; }
+[dir="rtl"] th{ font-size:12.5px; text-align:right; }
+td{ padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:middle; }
+td:last-child, th:last-child{ border-right:0; }
+tr:last-child td{ border-bottom:0; }
+tr:hover{ background:#F7F9FA; }
+.chip{ display:inline-flex; align-items:center; gap:6px; min-height:26px; padding:3px 9px; border-radius:999px; font-size:11.5px; font-weight:800; border:1px solid transparent; }
+[dir="rtl"] .chip{ font-size:12px; }
+.chip svg{ flex:0 0 auto; }
+.chip.ok{ background:var(--green-soft); color:var(--green-dark); border-color:#B8DCC9; }
+.chip.warn{ background:#FDF6E7; color:#7A4A00; border-color:#EAD7B5; }
+.chip.bad{ background:#FDF3F2; color:#8A1F14; border-color:#F3C7C2; }
+.chip.neutral{ background:#F2F4F5; color:var(--muted); border-color:#D7DEE2; }
+.statusdot{ width:8px; height:8px; border-radius:50%; display:inline-block; margin-inline-end:6px; }
+[dir="rtl"] .statusdot{ margin-inline-end:0; margin-inline-start:6px; }
+.statusdot.ok{ background:var(--green); }
+.statusdot.warn{ background:var(--warn); }
+.statusdot.bad{ background:var(--bad); }
+
+/* ---------- buttons & inputs ---------- */
 .btn{
-  display:inline-flex; align-items:center; justify-content:center; gap:8px;
-  min-height:48px; padding:10px 16px; border-radius:var(--radius);
-  border:1px solid var(--line); background:var(--surface); color:var(--ink); font-weight:650;
-  text-decoration:none;
+  min-height:44px; padding:0 16px; border:1px solid var(--line); border-radius:8px;
+  background:var(--surface); color:var(--ink); font-weight:800; font-size:14px;
 }
-[dir="rtl"] .btn{font-size:15.5px}
-.btn:hover{border-color:var(--faint)}
-.btn.primary{background:var(--accent); border-color:var(--accent); color:#fff}
-.btn.primary:hover{background:#0B4A5C}
-.btn:disabled{opacity:.45; cursor:not-allowed}
-.btn.small{min-height:44px; padding:8px 12px; font-size:13.5px}
-[dir="rtl"] .btn.small{font-size:14.5px}
-.btn.danger-ghost{color:var(--bad); border-color:#E8B4AE}
-.flip-rtl{display:inline-flex}
-[dir="rtl"] .flip-rtl svg{transform:scaleX(-1)}
+[dir="rtl"] .btn{ font-size:15px; }
+.btn.primary{ background:var(--green); color:#fff; border-color:transparent; }
+.btn.primary:hover{ background:var(--green-dark); }
+.btn.ghost{ background:transparent; }
+.btn.danger{ background:#FDF3F2; color:var(--bad); border-color:#F3C7C2; }
+.btn.danger:hover{ background:#FBE9E7; }
+.btn.sm{ min-height:36px; padding:0 12px; font-size:13px; }
+.btn.icon{ padding:0 10px; justify-content:center; }
+.btn:disabled{ opacity:.55; cursor:not-allowed; }
+.inputwrap{ position:relative; display:flex; align-items:center; gap:8px; }
+.inputwrap svg{ position:absolute; left:10px; color:var(--faint); flex:0 0 18px; }
+[dir="rtl"] .inputwrap svg{ left:auto; right:10px; }
+.inputwrap input{
+  width:260px; min-height:44px; padding:9px 10px 9px 40px; border:1px solid var(--line);
+  border-radius:8px; background:var(--surface); color:var(--ink); font:inherit; font-size:14px;
+}
+[dir="rtl"] .inputwrap input{ padding:9px 40px 9px 10px; text-align:right; }
+.inputwrap input:focus{ border-color:var(--green); outline:none; }
+.tagsel{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+.tag{ min-height:32px; padding:0 11px; border:1px solid var(--line); border-radius:999px; background:var(--surface); font-size:13px; font-weight:700; color:var(--ink); cursor:pointer; }
+.tag.active{ background:var(--green); color:#fff; border-color:transparent; }
+.tag:hover{ border-color:var(--green); }
 
-/* Exception queue */
-.queue{display:flex; flex-direction:column; gap:10px}
-.qitem{
-  display:flex; gap:12px; align-items:flex-start; padding:13px 14px;
-  border:1px solid var(--line-soft); border-radius:var(--radius); background:var(--surface);
-}
-.qitem .q-ic{
-  flex:0 0 40px; width:40px; height:40px; border-radius:var(--radius-s);
-  display:grid; place-items:center; background:var(--accent-soft); color:var(--accent);
-}
-.qitem.sev-high .q-ic{background:var(--bad-soft); color:var(--bad)}
-.qitem.sev-warn .q-ic{background:var(--warn-soft); color:var(--warn)}
-.qitem .q-body{flex:1; min-width:0}
-.qitem .q-title{font-weight:700; margin:0}
-.qitem .q-desc{margin:2px 0 0; color:var(--muted); font-size:13.5px}
-[dir="rtl"] .qitem .q-desc{font-size:14.5px}
-.qitem .q-meta{margin-top:6px; display:flex; flex-wrap:wrap; gap:6px; align-items:center}
-.qitem .btn{flex:0 0 auto}
+/* ---------- map ---------- */
+.mapwrap{ border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; background:#F4F7F5; }
+.mapwrap svg{ display:block; width:100%; height:300px; }
+.stoplbl{ font-size:11.5px; font-weight:800; fill:var(--ink); }
+[dir="rtl"] .stoplbl{ font-size:12.5px; }
+.routeleg{ font-size:12px; color:var(--muted); margin-top:4px; }
+[dir="rtl"] .routeleg{ font-size:13px; }
 
-/* Chips: state = icon + text, never colour alone */
-.chip{
-  display:inline-flex; align-items:center; gap:5px; min-height:28px; padding:3px 9px;
-  border-radius:999px; border:1px solid var(--line); font-size:12px; font-weight:700;
-  background:var(--paper); color:var(--muted); white-space:nowrap;
-}
-[dir="rtl"] .chip{font-size:13px}
-.chip.ok{background:var(--ok-soft); border-color:#A9D6C4; color:var(--ok)}
-.chip.warn{background:var(--warn-soft); border-color:var(--warn-line); color:var(--warn)}
-.chip.bad{background:var(--bad-soft); border-color:#E8B4AE; color:var(--bad)}
-.chip.info{background:var(--accent-soft); border-color:#9FC6D2; color:#07404E}
-.tag{
-  display:inline-flex; align-items:center; gap:4px; font-size:12px; font-weight:700;
-  padding:2px 8px; border-radius:999px; background:var(--paper); border:1px solid var(--line); color:var(--muted);
-}
-[dir="rtl"] .tag{font-size:13px}
-.tag.prio-high{background:var(--bad-soft); border-color:#E8B4AE; color:var(--bad)}
-.tag.prio-med{background:var(--warn-soft); border-color:var(--warn-line); color:var(--warn)}
+/* ---------- conflict card ---------- */
+.conflict{ border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); background:var(--surface); }
+.conflict .conf-head{ display:flex; gap:10px; padding:12px 16px; border-bottom:1px solid var(--line); background:#F4F7F5; }
+.conflict .conf-head .side{ flex:1; display:flex; flex-direction:column; gap:4px; }
+.conflict .conf-head .side h3{ font-size:15px; margin-bottom:2px; }
+.conflict .conf-head .side .meta{ font-size:12px; color:var(--muted); display:flex; gap:10px; align-items:center; }
+.conflict .conf-head .vs{ display:flex; flex-direction:column; align-items:center; gap:6px; color:var(--faint); font-weight:800; }
+.conflict table.conf{ margin:0; }
+.conflict table.conf td{ padding:10px 16px; border-bottom:1px solid var(--line); vertical-align:top; width:50%; }
+.conflict table.conf td:first-child{ border-right:1px solid var(--line); }
+.conflict .diff{ background:#FDF6E7; }
+.conflict .diff .val{ color:#7A4A00; font-weight:800; }
+.conflict .actions{ display:flex; gap:10px; padding:14px 16px; border-top:1px solid var(--line); justify-content:flex-end; }
+.conflict .note{ padding:10px 16px; background:#F4F7F5; font-size:13px; color:var(--muted); border-top:1px solid var(--line); }
 
-/* Tables */
-.tablewrap{overflow-x:auto; border:1px solid var(--line-soft); border-radius:var(--radius-s)}
-table{border-collapse:collapse; width:100%; font-size:14px}
-[dir="rtl"] table{font-size:15px}
-th,td{padding:10px 12px; text-align:start; vertical-align:top; border-block-end:1px solid var(--line-soft)}
-thead th{background:#F4F7F9; font-size:12.5px; color:var(--muted); font-weight:700; white-space:nowrap}
-[dir="rtl"] thead th{font-size:13.5px}
-tbody tr:last-child td{border-block-end:0}
-td.qty{font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap}
-td.qty.neg{color:var(--bad)}
-td.qty.pos{color:var(--ok)}
-td .sub{display:block; font-size:12px; color:var(--faint); font-weight:500}
-[dir="rtl"] td .sub{font-size:13px}
-tr.row-hidden{display:none}
-.locknote{display:inline-flex; gap:6px; align-items:center; color:var(--muted); font-size:12.5px; font-weight:600}
-[dir="rtl"] .locknote{font-size:13.5px}
-
-/* Filters */
-.filters{display:flex; flex-wrap:wrap; gap:10px; align-items:end; margin-block-end:12px}
-.field{display:flex; flex-direction:column; gap:5px}
-.field label{font-size:12.5px; font-weight:700; color:var(--muted)}
-[dir="rtl"] .field label{font-size:13.5px}
-.field select,.field input{
-  min-height:48px; padding:9px 12px; border:1px solid var(--line); border-radius:var(--radius-s);
-  background:var(--surface); color:var(--ink); font:inherit; min-width:180px;
-}
-.field.grow{flex:1 1 220px}
-.field.grow input{width:100%}
-.rowcount{font-size:13px; color:var(--muted); font-variant-numeric:tabular-nums}
-[dir="rtl"] .rowcount{font-size:14px}
-
-/* Mini ledger list (dashboard) */
-.minilist{list-style:none; margin:0; padding:0}
-.minilist li{display:flex; gap:10px; align-items:baseline; padding:9px 2px; border-block-end:1px solid var(--line-soft)}
-.minilist li:last-child{border-block-end:0}
-.minilist .mi-qty{margin-inline-start:auto; font-weight:700; font-variant-numeric:tabular-nums; white-space:nowrap}
-.minilist time{color:var(--faint); font-size:12.5px; font-variant-numeric:tabular-nums; white-space:nowrap}
-[dir="rtl"] .minilist time{font-size:13.5px}
-
-/* Planner */
-.mapbox{border:1px solid var(--line); border-radius:var(--radius); background:#F7FAF8; padding:8px}
-.mapbox svg{display:block; width:100%; height:auto}
-.mapcap{font-size:12.5px; color:var(--muted); margin:8px 2px 2px}
-[dir="rtl"] .mapcap{font-size:13.5px}
-.req{border:1px solid var(--line-soft); border-radius:var(--radius); padding:13px 14px; margin-block-end:10px; background:var(--surface)}
-.req .r-top{display:flex; flex-wrap:wrap; gap:8px; align-items:center}
-.req .r-title{font-weight:750; margin:0}
-.req .r-lines{margin:8px 0 0; color:var(--muted); font-size:13.5px}
-[dir="rtl"] .req .r-lines{font-size:14.5px}
-.loadbar{height:12px; border-radius:999px; background:var(--paper); border:1px solid var(--line); overflow:hidden; margin-block-start:8px}
-.loadbar > i{display:block; height:100%; background:var(--accent)}
-.loadbar.full > i{background:var(--warn)}
-.truck{border:1px solid var(--line); border-radius:var(--radius); padding:14px; margin-block-end:12px; background:var(--surface)}
-.truck .t-top{display:flex; flex-wrap:wrap; gap:8px; align-items:baseline}
-.truck h3{margin:0; font-size:16px}
-[dir="rtl"] .truck h3{font-size:17.5px}
-.stops{list-style:none; margin:10px 0 0; padding:0; counter-reset:stop}
-.stops li{display:flex; gap:10px; align-items:flex-start; padding:7px 0; border-block-end:1px dashed var(--line-soft)}
-.stops li:last-child{border-block-end:0}
-.stops .n{
-  flex:0 0 26px; width:26px; height:26px; border-radius:50%; background:var(--accent); color:#fff;
-  display:grid; place-items:center; font-size:13px; font-weight:750; font-variant-numeric:tabular-nums;
-}
-details.why{margin-block-start:10px; border:1px solid var(--line-soft); border-radius:var(--radius-s); background:#F8FAFB}
-details.why summary{cursor:pointer; min-height:48px; display:flex; align-items:center; gap:8px; padding:10px 12px; font-weight:700; color:var(--accent)}
-[dir="rtl"] details.why summary{font-size:15.5px}
-details.why .why-body{padding:0 12px 12px 12px; padding-inline-start:12px; color:var(--muted); font-size:14px}
-[dir="rtl"] details.why .why-body{font-size:15px; line-height:1.75}
-details.why .why-body p{margin:0}
-.kv{display:flex; flex-wrap:wrap; gap:6px 18px; font-size:13.5px; color:var(--muted)}
-[dir="rtl"] .kv{font-size:14.5px}
-.kv b{color:var(--ink); font-variant-numeric:tabular-nums}
-
-/* Conflict */
-.compare{display:grid; grid-template-columns:1fr 1fr; gap:14px; margin-block-end:14px}
-.vcard{
-  text-align:start; border:2px solid var(--line); border-radius:var(--radius);
-  background:var(--surface); padding:16px; min-height:48px; position:relative; width:100%;
-}
-.vcard:hover{border-color:var(--faint)}
-.vcard[aria-pressed="true"]{border-color:var(--accent); box-shadow:0 0 0 3px var(--accent-soft)}
-.vcard .v-head{display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-block-end:10px}
-.vcard .v-head .v-who{font-weight:750; font-size:15.5px}
-[dir="rtl"] .vcard .v-head .v-who{font-size:16.5px}
-.vcard dl{margin:0; display:grid; grid-template-columns:auto 1fr; gap:7px 14px; font-size:14px}
-[dir="rtl"] .vcard dl{font-size:15px}
-.vcard dt{color:var(--muted); font-weight:600}
-.vcard dd{margin:0; font-weight:650}
-.vcard dd.diff{background:var(--warn-soft); border-radius:4px; padding:1px 6px; display:inline-block}
-.vcard .v-pick{margin-block-start:12px; display:flex; gap:8px; align-items:center; font-weight:700; color:var(--accent)}
-.vcard .v-pick .picked{display:none}
-.vcard[aria-pressed="true"] .v-pick .picked{display:inline-flex; gap:6px; align-items:center}
-.vcard[aria-pressed="true"] .v-pick .topick{display:none}
-.resolved{
-  display:none; gap:12px; align-items:flex-start; padding:14px 16px; margin-block-end:14px;
-  border:1px solid #A9D6C4; background:var(--ok-soft); color:#074531; border-radius:var(--radius); font-weight:600;
-}
-[dir="rtl"] .resolved{font-size:15.5px}
-.resolved.show{display:flex}
-.conf-actions{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
-
-/* Voucher */
-.voucher{
-  background:#fff; border:1px solid var(--line); border-radius:4px; padding:26px 28px;
-  max-width:760px; margin:0 auto; box-shadow:0 2px 10px rgba(22,35,46,.08);
-}
-.voucher .v-top{display:flex; flex-wrap:wrap; gap:10px; align-items:flex-start; border-block-end:2px solid var(--ink); padding-block-end:12px; margin-block-end:14px}
-.voucher h2{margin:0; font-size:22px}
-[dir="rtl"] .voucher h2{font-size:24px}
-.voucher .v-no{margin-inline-start:auto; text-align:end; font-size:13px; color:var(--muted)}
-[dir="rtl"] .voucher .v-no{font-size:14px}
-.voucher table{margin-block-end:16px}
-.voucher .v-grid{display:grid; grid-template-columns:1fr 1fr; gap:18px; align-items:start}
-.sig{font-size:13px; color:var(--muted)}
-[dir="rtl"] .sig{font-size:14px}
-.sig .sigline{border-block-start:1px solid var(--ink); margin-block-start:44px; padding-block-start:6px}
-.qr{border:1px solid var(--line); border-radius:var(--radius-s); padding:10px; text-align:center; background:#fff}
-.qr .qr-cap{font-size:11.5px; color:var(--muted); margin-top:6px; font-weight:600}
-[dir="rtl"] .qr .qr-cap{font-size:12.5px}
-.v-actions{display:flex; flex-wrap:wrap; gap:10px; justify-content:center; margin-block-start:16px}
-.scanstate{display:none; max-width:760px; margin:12px auto 0; padding:12px 14px; border-radius:var(--radius); border:1px solid #A9D6C4; background:var(--ok-soft); color:#074531; font-weight:650}
-.scanstate.show{display:block}
-
-/* Design notes strip per screen */
-.notes{
-  margin-block-start:18px; border:1px dashed var(--faint); border-radius:var(--radius);
-  padding:12px 16px; background:rgba(255,255,255,.55);
-}
-.notes h2{font-size:13px; margin:0 0 8px; color:var(--accent); font-weight:750}
-[dir="rtl"] .notes h2{font-size:14.5px}
-.notes ul{margin:0; padding-inline-start:20px; color:var(--muted); font-size:13px}
-[dir="rtl"] .notes ul{font-size:14px}
-.notes li{margin-block-end:4px}
-.notes li::marker{color:var(--accent)}
-
-footer.global{max-width:1240px; margin:0 auto; padding:0 18px 28px; color:var(--faint); font-size:12.5px}
-[dir="rtl"] footer.global{font-size:13.5px}
-
-/* Toast */
-.toast{
-  position:fixed; inset-inline-start:50%; transform:translateX(-50%); bottom:18px; z-index:60;
-  background:var(--ink); color:#fff; border-radius:var(--radius); padding:13px 18px;
-  font-weight:650; max-width:min(92vw,560px); text-align:center; box-shadow:0 10px 30px rgba(22,35,46,.35);
-  display:none;
-}
-[dir="rtl"] .toast{font-size:15.5px}
-.toast.show{display:block}
-
-@media (max-width:1020px){
-  .kpis{grid-template-columns:repeat(2,1fr)}
-}
-@media (max-width:860px){
-  .shell{flex-direction:column}
-  .sidebar{
-    position:static; width:100%; flex:none; flex-direction:row; overflow-x:auto;
-    padding:10px 12px; gap:8px; scrollbar-width:none;
-  }
-  .sidebar::-webkit-scrollbar{display:none}
-  .navbtn{flex:0 0 auto; width:auto; white-space:nowrap}
-  .navbtn .count{margin-inline-start:2px}
-  .sidebox{display:none}
-  main{width:100%; padding:16px 12px 32px}
-  .grid2,.compare{grid-template-columns:1fr}
-  .voucher .v-grid{grid-template-columns:1fr}
-  .qitem{flex-wrap:wrap}
-  .scr-head h1{font-size:23px}
-}
-@media (max-width:420px){
-  .kpis{grid-template-columns:1fr 1fr}
-  .kpi .k-value{font-size:26px}
-  .field select,.field input{min-width:0; width:100%}
-  .field{flex:1 1 100%}
-}
-@media (prefers-reduced-motion:reduce){ *{transition:none !important} }
-
+/* ---------- voucher ---------- */
+.voucher{ max-width:720px; margin:0 auto; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); background:var(--surface); page-break-inside:avoid; }
+.vhead{ background:var(--green); color:#fff; padding:18px 22px; display:flex; justify-content:space-between; align-items:flex-start; }
+.vhead .vtitle h2{ color:#fff; font-size:20px; margin-bottom:2px; }
+[dir="rtl"] .vhead .vtitle h2{ font-size:22px; }
+.vhead .vtitle p{ color:rgba(255,255,255,.85); font-size:13px; margin:0; }
+[dir="rtl"] .vhead .vtitle p{ font-size:14px; }
+.vhead .vcode{ font-size:15px; font-weight:800; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.35); padding:8px 12px; border-radius:8px; }
+.vbody{ padding:18px 22px; }
+.vbody table{ width:100%; border-collapse:collapse; margin-bottom:14px; font-size:13px; }
+[dir="rtl"] .vbody table{ font-size:14px; }
+.vbody th{ text-align:start; padding:8px 6px; border-bottom:2px solid var(--line); color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:0.1em; }
+[dir="rtl"] .vbody th{ font-size:12px; text-align:right; }
+.vbody td{ padding:8px 6px; border-bottom:1px solid var(--line); }
+.vbody .totals{ border-top:2px solid var(--green); }
+.vbody .totals td{ font-weight:800; border-bottom:none; padding-top:10px; }
+.qrblock{ border:2px dashed var(--line); border-radius:8px; height:120px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; color:var(--muted); font-size:12.5px; margin:16px 0; page-break-inside:avoid; }
+[dir="rtl"] .qrblock{ font-size:13.5px; }
+.qrblock svg{ width:70px; height:70px; color:var(--green); }
+.vfoot{ padding:14px 22px; border-top:1px solid var(--line); font-size:12px; color:var(--muted); display:flex; justify-content:space-between; gap:10px; }
+[dir="rtl"] .vfoot{ font-size:13px; }
 @media print{
-  body{background:#fff}
-  .topbar,.sidebar,.scr-head,.strip,.notes,footer.global,.v-actions,.toast,.scanstate{display:none !important}
-  .shell{display:block; max-width:none}
-  main{padding:0}
-  .screen{display:none !important}
-  .screen#printme{display:block !important}
-  .voucher{border:0; box-shadow:none; max-width:none}
+  body{ background:#fff; }
+  .topbar,.sidebar,.navbtn,.btn,.protochip,.strip,.section .sec-head,.designnotes{ display:none !important; }
+  .voucher{ border:none; box-shadow:none; max-width:none; }
+  .vhead,.vbody,.vfoot{ display:block; }
+  .no-print{ display:none !important; }
+}
+
+/* ---------- modal ---------- */
+.backdrop{ position:fixed; inset:0; background:rgba(16,24,35,.35); display:flex; align-items:center; justify-content:center; z-index:100; padding:24px; }
+.modal{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); width:min(720px,92vw); max-height:90vh; overflow:auto; box-shadow:0 20px 40px rgba(16,24,35,.18); }
+.modal .modal-head{ padding:14px 18px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; }
+.modal .modal-head h3{ font-size:17px; margin:0; }
+.modal .modal-body{ padding:16px 18px; }
+.modal .modal-foot{ padding:12px 18px; border-top:1px solid var(--line); display:flex; justify-content:flex-end; gap:8px; }
+
+/* responsive */
+@media (max-width:900px){
+  .shell{ flex-direction:column; }
+  .sidebar{ position:static; top:auto; width:100%; flex:0 0 auto; padding:10px; }
+  .navbtn{ min-height:46px; font-size:13px; }
+  main{ padding:16px 14px 40px; }
+  .kpis{ grid-template-columns:repeat(2,1fr); }
+  .kpi .numbig{ font-size:22px; }
 }
 </style>
 </head>
 <body>
 
-<!-- ===================== TOP BAR : sync state always visible ===================== -->
-<header class="topbar">
+<div class="topbar">
   <div class="brand">
-    <span class="mark" aria-hidden="true">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/><path d="M12 13v8"/></svg>
-    </span>
-    <span>
-      <span class="name">Tamwin <span lang="ar">تموين</span></span><br>
-      <span class="sub"><span data-i18n="depot_blida">Dépôt de Blida — poste de l'agent</span></span>
-    </span>
-  </div>
-
-  <span class="protochip">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>
-    <span data-i18n="proto_chip">Prototype — données d'exemple</span>
-  </span>
-
-  <div class="synccluster" role="group" aria-label="État de synchronisation">
-    <span class="badge offline" id="netBadge">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l20 20"/><path d="M8.5 16.5a5 5 0 0 1 7 0"/><path d="M5 12.9a10 10 0 0 1 3.2-2.3M12 7c2.4 0 4.8.7 6.8 2"/><path d="M12 20h.01"/></svg>
-      <span id="netBadgeText" data-i18n="offline_badge">Hors ligne — travail local sûr</span>
-    </span>
-    <span class="badge" title="pending">
-      <span class="lbl" data-i18n="last_sync">Dernière synchro</span>
-      <bdi class="num" id="lastSync">08:47</bdi>
-      <span class="sep">·</span>
-      <span><bdi class="num" id="pendCount">7</bdi> <span data-i18n="pending">en attente</span></span>
-    </span>
-    <button class="btn small primary" id="syncBtn" disabled>
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
-      <span data-i18n="sync_now">Synchroniser</span>
-    </button>
-    <div class="langtoggle" role="group" aria-label="Langue / اللغة">
-      <button type="button" id="langFr" aria-pressed="true">FR</button>
-      <button type="button" id="langAr" aria-pressed="false" lang="ar">العربية</button>
+    <div class="mark icon-lg icon-fill" aria-hidden="true"><svg><use href="#icon-home"/></svg></div>
+    <div>
+      <div class="name" data-i18n="app.name">Tamwin</div>
+      <div class="sub" data-i18n="app.sub">Gestion de stock de dépôt — hors ligne d'abord</div>
     </div>
   </div>
-</header>
+  <div class="synccluster">
+    <span class="badge offline" id="badgeSync" data-i18n="sync.offline" title="Hors ligne"><svg class="icon icon-fill" aria-hidden="true"><use href="#icon-wifi-off"/></svg><span class="lbl"><b>Hors ligne</b></span><span class="sep">·</span><span class="val" data-i18n="sync.unsaved">Aucune modification en attente</span></span>
+    <span class="badge online" id="badgeLast" data-i18n="sync.last" title="Dernière synchronisation"><svg class="icon icon-stroke" aria-hidden="true"><use href="#icon-sync"/></svg><span class="lbl">Dernière synchro</span><span class="sep">·</span><span class="val" id="valLast">—</span></span>
+    <span class="badge warn" id="badgePending" data-i18n="sync.pending" title="Événements en attente"><svg class="icon icon-stroke" aria-hidden="true"><use href="#icon-sync"/></svg><span class="lbl">En attente</span><span class="val" id="valPending">0</span></span>
+    <div class="langtoggle" role="group" aria-label="Langue">
+      <button id="btnLangFR" aria-pressed="true" data-i18n="lang.fr">FR</button>
+      <button id="btnLangAR" aria-pressed="false" data-i18n="lang.ar">العربية</button>
+    </div>
+    <span class="protochip" data-i18n="proto.label">Données d'exemple (fixture) · Prototype de recherche</span>
+  </div>
+</div>
 
 <div class="shell">
-  <!-- ===================== SIDEBAR NAV ===================== -->
-  <aside class="sidebar" aria-label="Navigation principale">
-    <button class="navbtn" data-go="scr-dashboard" aria-current="page">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
-      <span data-i18n="menu_dashboard">Tableau de bord</span>
-    </button>
-    <button class="navbtn" data-go="scr-ledger">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V2H6.5A2.5 2.5 0 0 0 4 4.5v15z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>
-      <span data-i18n="menu_ledger">Registre des mouvements</span>
-    </button>
-    <button class="navbtn" data-go="scr-planner">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 8h13v8H1z"/><path d="M14 11h4l3 3v2h-7z"/><circle cx="6" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg>
-      <span data-i18n="menu_planner">Demandes + planificateur</span>
-    </button>
-    <button class="navbtn" data-go="scr-conflict">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5V15a3 3 0 0 0 3 3h6.5"/><path d="M18 15.5V9a3 3 0 0 0-3-3H8.5"/></svg>
-      <span data-i18n="menu_conflict">Conflit de synchro</span>
-      <span class="count" id="confBadge">1</span>
-    </button>
-    <button class="navbtn" data-go="scr-voucher">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/></svg>
-      <span data-i18n="menu_voucher">Bon de sortie (imprimable)</span>
-    </button>
-
+  <aside class="sidebar" aria-label="Navigation">
+    <button class="navbtn" aria-current="page" data-screen="dashboard" onclick="show('dashboard')"><svg class="icon icon-fill" aria-hidden="true"><use href="#icon-layout-dashboard"/></svg><span data-i18n="nav.dashboard">Tableau de bord</span></button>
+    <button class="navbtn" data-screen="ledger" onclick="show('ledger')"><svg class="icon icon-fill" aria-hidden="true"><use href="#icon-package"/></svg><span data-i18n="nav.ledger">Journal des mouvements</span><span class="count" id="cntLedger">13</span></button>
+    <button class="navbtn" data-screen="requests" onclick="show('requests')"><svg class="icon icon-fill" aria-hidden="true"><use href="#icon-truck"/></svg><span data-i18n="nav.requests">Demandes et tournées</span><span class="count" id="cntRequests">4</span></button>
+    <button class="navbtn" data-screen="voucher" onclick="show('voucher')"><svg class="icon icon-fill" aria-hidden="true"><use href="#icon-printer"/></svg><span data-i18n="nav.voucher">Bons et impressions</span></button>
     <div class="sidebox">
-      <h3 data-i18n="demo_controls">Contrôles de démo du prototype</h3>
-      <div class="switchrow">
-        <span class="grow" data-i18n="demo_online_label">Simuler la reconnexion (réseau)</span>
-        <button class="btn small" id="netToggle" aria-pressed="false">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 12.5a10 10 0 0 1 3.2-2.3M12 7c2.4 0 4.8.7 6.8 2M8.5 16.5a5 5 0 0 1 7 0"/><path d="M12 20h.01"/></svg>
-          <span id="netToggleTxt" data-i18n="demo_off">Mode avion : activé</span>
-        </button>
-      </div>
-      <p style="margin:6px 0 0" class="bi" data-fr="Ces contrôles n'existent que dans la maquette, pour montrer les états hors-ligne / en attente / synchro / échec." data-ar="هذه الأزرار للعرض فقط، لإظهار الحالات: العمل دون اتصال، في الانتظار، تتم المزامنة، أو فشلها."></p>
-      <div class="switchrow" style="margin-top:8px">
-        <button class="btn small" id="resetBtn" style="width:100%">
-          <span data-i18n="demo_reset">Réinitialiser la démo</span>
-        </button>
-      </div>
+      <h3 data-i18n="side.depot">Dépôt — Blida</h3>
+      <div class="switchrow"><span class="grow" data-i18n="side.status">Statut du dépôt</span><span class="chip ok" data-i18n="side.open">Ouvert</span></div>
+      <div class="switchrow" style="margin-top:8px"><span class="grow" data-i18n="side.mode">Mode</span><span class="chip neutral" data-i18n="side.local">Local uniquement</span></div>
     </div>
   </aside>
 
-  <main id="main">
+  <main>
+    <!-- A. Dashboard -->
+    <section class="screen" id="screen-dashboard">
+      <div class="scr-head">
+        <h1 data-i18n="dash.title">Tableau de bord</h1>
+        <p data-i18n="dash.sub">Ce qui nécessite votre attention maintenant, avant les analyses.</p>
+      </div>
+      <div class="strip" data-i18n="dash.strip">Dépôt ouvert · 4 demandes en attente · 1 conflit à traiter · 1 synchro échouée</div>
+      <div class="kpis">
+        <div class="kpi"><div class="top"><svg class="icon icon-fill" aria-hidden="true"><use href="#icon-package"/></svg><span class="chip ok" style="margin-left:auto"><span class="statusdot ok"></span><span data-i18n="kpi.stock">En stock</span></span></div><div class="numbig" id="kpiStock">3 124</div><div class="label" data-i18n="kpi.stockLabel">Unités en stock</div><div class="delta up" data-i18n="kpi.stockDelta">+12 % vs minimum</div></div>
+        <div class="kpi"><div class="top"><svg class="icon icon-fill" aria-hidden="true"><use href="#icon-alert-triangle"/></svg><span class="chip bad" style="margin-left:auto"><span class="statusdot bad"></span><span data-i18n="kpi.low">Stock bas</span></span></div><div class="numbig" id="kpiLow">6</div><div class="label" data-i18n="kpi.lowLabel">Références sous le seuil</div><div class="delta down" data-i18n="kpi.lowDelta">Ciment, acier, câble</div></div>
+        <div class="kpi"><div class="top"><svg class="icon icon-fill" aria-hidden="true"><use href="#icon-truck"/></svg><span class="chip ok" style="margin-left:auto"><span class="statusdot ok"></span><span data-i18n="kpi.open">Demandes ouvertes</span></span></div><div class="numbig" id="kpiOpen">4</div><div class="label" data-i18n="kpi.openLabel">Bons à préparer</div><div class="delta up" data-i18n="kpi.openDelta">2 sur la route N1</div></div>
+        <div class="kpi"><div class="top"><svg class="icon icon-fill" aria-hidden="true"><use href="#icon-user-check"/></svg><span class="chip ok" style="margin-left:auto"><span class="statusdot ok"></span><span data-i18n="kpi.fleet">Camions disponibles</span></span></div><div class="numbig" id="kpiFleet">3</div><div class="label" data-i18n="kpi.fleetLabel">Prêts à charger</div><div class="delta up" data-i18n="kpi.fleetDelta">T-01, T-02, T-03</div></div>
+      </div>
 
-  <!-- ============================================================ A. DASHBOARD -->
-  <section class="screen" id="scr-dashboard" aria-labelledby="h-dash">
-    <div class="scr-head">
-      <h1 id="h-dash" data-i18n="dash_title">Qu'est-ce qui a besoin de moi, maintenant ?</h1>
-      <p data-i18n="dash_sub">Les exceptions d'abord, les chiffres ensuite. Chaque ligne dit qui agit et quelle est la prochaine étape.</p>
-    </div>
-    <div class="strip" role="note">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
-      <span class="bi" data-fr="Données d'exemple (fixture) — prototype de recherche. Aucun lien avec un ministère, une armée ou un déploiement réel." data-ar="بيانات نموذجية (عينات للعرض) — نموذج بحثي. لا صلة له بأي وزارة أو جيش أو نشر فعلي."></span>
-    </div>
+      <div class="section">
+        <div class="sec-head"><h2 data-i18n="dash.queue">File d'action</h2><button class="btn primary sm" data-i18n="dash.clear">Tout voir</button></div>
+        <div class="tablewrap"><table>
+          <thead><tr><th data-i18n="col.item">Article</th><th data-i18n="col.type">Type</th><th data-i18n="col.owner">Responsable</th><th data-i18n="col.action">Action suivante</th><th data-i18n="col.state">État</th></tr></thead>
+          <tbody id="dashQueue"></tbody>
+        </table></div>
+      </div>
 
-    <div class="kpis">
-      <div class="kpi">
-        <div class="k-label"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M21 8l-9-5-9 5v8l9 5 9-5V8z"/><path d="M3 8l9 5 9-5"/></svg><span data-i18n="kpi_stock">Unités en stock</span></div>
-        <div class="k-value num">1 303</div>
-        <div class="k-note bi" data-fr="6 références suivies · recalculé depuis le registre" data-ar="6 مواد متابَعة · يُعاد حسابه من السجل"></div>
+      <div class="section">
+        <div class="sec-head"><h2 data-i18n="dash.recent">Événements récents (livret)</h2><button class="btn sm" data-i18n="dash.all">Voir le journal</button></div>
+        <div class="tablewrap"><table>
+          <thead><tr><th data-i18n="col.time">Heure</th><th data-i18n="col.event">Événement</th><th data-i18n="col.item">Article</th><th data-i18n="col.qty">Qté</th><th data-i18n="col.ref">Référence</th><th data-i18n="col.state">État</th></tr></thead>
+          <tbody id="dashRecent"></tbody>
+        </table></div>
       </div>
-      <div class="kpi alert">
-        <div class="k-label"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span data-i18n="kpi_low">Sous le seuil minimum</span></div>
-        <div class="k-value num">3</div>
-        <div class="k-note bi" data-fr="Eau −26 % vs seuil · tentes −20 % · trousses −28 %" data-ar="الماء −26٪ تحت الحد · الخيام −20٪ · علب الإسعاف −28٪"></div>
-      </div>
-      <div class="kpi">
-        <div class="k-label"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg><span data-i18n="kpi_req">Demandes ouvertes</span></div>
-        <div class="k-value num">5</div>
-        <div class="k-note bi" data-fr="1 en retard (Laghouat, 08:00 dépassée)" data-ar="طلب واحد متأخر (الأغواط، فاتت الساعة 08:00)"></div>
-      </div>
-      <div class="kpi">
-        <div class="k-label"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 8h13v8H1z"/><path d="M14 11h4l3 3v2h-7z"/><circle cx="6" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg><span data-i18n="kpi_trucks">Camions disponibles</span></div>
-        <div class="k-value"><span class="num">2</span><span style="color:var(--faint);font-size:20px"> / <span class="num">3</span></span></div>
-        <div class="k-note bi" data-fr="T-03 en maintenance (fixture)" data-ar="الشاحنة T-03 في الصيانة (بيانات عرض)"></div>
-      </div>
-    </div>
 
-    <div class="card">
-      <h2 data-i18n="queue_title">File d'actions — à traiter</h2>
-      <p class="hint" data-i18n="queue_sub">Triée par urgence réelle. Le rouge est réservé aux vraies exceptions ; chaque état a une icône et un libellé, jamais la couleur seule.</p>
-      <div class="queue">
-        <div class="qitem sev-high">
-          <span class="q-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg></span>
-          <div class="q-body">
-            <p class="q-title"><span class="bi" data-fr="Stock bas — Eau potable 500 ml : 372 unités (seuil 500)" data-ar="المخزون منخفض — ماء الشرب 500 مل: 372 وحدة (الحد الأدنى 500)"></span></p>
-            <p class="q-desc bi" data-fr="La demande de Médéa (200 unités) passerait sous le seuil. Propriétaire : magasinier de Blida." data-ar="طلب المدية (200 وحدة) سيجعل المخزون تحت الحد. المسؤول: أمين المخزن بالبليدة."></p>
-            <div class="q-meta">
-              <span class="chip bad"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg><span data-i18n="st_low">Stock bas</span></span>
-              <span class="tag"><span class="bi" data-fr="Prochaine étape : préparer un transfert" data-ar="الخطوة التالية: تحضير تحويل"></span></span>
-            </div>
+      <div class="designnotes"><ul>
+        <li><b>Exceptions d'abord.</b> Pas de graphiques d'accueil : la file d'action répond à « que dois-je faire maintenant ? » avant toute analyse.</li>
+        <li><b>Le statut n'est jamais la couleur seule.</b> Chaque puce = icône + libellé texte, lisible daltonien et en plein soleil.</li>
+        <li><b>Palette blanc + vert dépôt.</b> Un seul accent (vert), réservé aux actions principales et aux états OK ; le rouge est réservé aux vraies exceptions.</li>
+      </ul></div>
+    </section>
+
+    <!-- B. Stock ledger -->
+    <section class="screen" id="screen-ledger">
+      <div class="scr-head">
+        <h1 data-i18n="led.title">Journal des mouvements</h1>
+        <p data-i18n="led.sub">Livret immuable : rien n'est édité ni supprimé. Le stock se reconstitue en rejouant les événements.</p>
+      </div>
+      <div class="strip" data-i18n="led.strip">Aucun événement n'est modifié : chaque entrée, sortie ou ajustement reste tracé avec acteur, heure et référence.</div>
+      <div class="inputwrap" style="max-width:340px"><svg class="icon icon-stroke" aria-hidden="true"><use href="#icon-search"/></svg><input id="ledSearch" data-i18n-placeholder="led.search" placeholder>Rechercher un article, une référence ou un acteur…</input></div>
+      <div class="tagsel" id="ledFilter"></div>
+      <div class="tablewrap"><table>
+        <thead><tr><th data-i18n="col.time">Heure</th><th data-i18n="col.event">Événement</th><th data-i18n="col.item">Article</th><th data-i18n="col.type">Type</th><th data-i18n="col.qty">Qté signée</th><th data-i18n="col.actor">Acteur</th><th data-i18n="col.ref">Référence</th><th data-i18n="col.state">État</th></tr></thead>
+        <tbody id="ledBody"></tbody>
+      </table></div>
+
+      <div class="section">
+        <div class="sec-head"><h2 data-i18n="led.replay">Replay / audit du stock</h2><button class="btn primary sm" onclick="replayLedger()" data-i18n="led.recalc">Recalculer le stock à partir des événements</button></div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-top:10px;" id="replayOut"></div>
+      </div>
+
+      <div class="designnotes"><ul>
+        <li><b>Source de vérité unique.</b> Pas de bouton « modifier » sur une ligne d'événement : le stock dérivé est calculé, jamais écrit à la main.</li>
+        <li><b>Filtres réactifs.</b> Type de mouvement + recherche texte ; le compteur de ligne se met à jour à chaque clic.</li>
+        <li><b>États de synchronisation visibles sur chaque ligne</b> (synchronisé / en file / local uniquement / échec), jamais une boule de chargement mystérieuse.</li>
+      </ul></div>
+    </section>
+
+    <!-- C. Requests + Planner -->
+    <section class="screen" id="screen-requests">
+      <div class="scr-head">
+        <h1 data-i18n="req.title">Demandes et tournées</h1>
+        <p data-i18n="req.sub">Demandes ouvertes, plan de chargement par camion et corridor Blida → Laghouat (route N1).</p>
+      </div>
+      <div class="strip warn" data-i18n="req.strip">La carte est un schéma stylisé, non mesuré : aucun kilomètre ni ETA n'est présenté comme issu d'un calcul routier réel.</div>
+      <div class="tablewrap"><table>
+        <thead><tr><th data-i18n="col.req">Demande</th><th data-i18n="col.unit">Unité</th><th data-i18n="col.drop">Point de dépôt</th><th data-i18n="col.prio">Priorité</th><th data-i18n="col.need">Nécessité</th><th data-i18n="col.state">État</th><th data-i18n="col.action">Action</th></tr></thead>
+        <tbody id="reqBody"></tbody>
+      </table></div>
+
+      <div class="mapwrap"><svg viewBox="0 0 700 260" preserveAspectRatio="xMidYMid meet" dir="ltr" role="img" aria-label="Corridor Blida vers Laghouat">
+        <defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="3" orient="auto"><path d="M0,0 L0,6 L9,3 z" fill="#167A4A"/></marker></defs>
+        <!-- corridor line -->
+        <polyline points="60,170 150,150 240,175 340,155 450,170 540,160 640,150" fill="none" stroke="#9FC6D2" stroke-width="14" stroke-linecap="round"/>
+        <polyline points="60,170 150,150 240,175 340,155 450,170 540,160 640,150" fill="none" stroke="#167A4A" stroke-width="4" stroke-linecap="round" marker-end="url(#arrow)"/>
+        <!-- stops -->
+        <g class="stop"><circle cx="60" cy="170" r="9" fill="#167A4A"/><text x="60" y="195" class="stoplbl" text-anchor="middle">1</text><text x="60" y="218" class="stoplbl" style="font-size:10px; fill:#5B6770; text-anchor:middle">Blida — dépôt</text></g>
+        <g class="stop"><circle cx="150" cy="150" r="7" fill="#0E5A36"/><text x="150" y="175" class="stoplbl" text-anchor="middle">2</text><text x="150" y="198" class="stoplbl" style="font-size:10px; fill:#5B6770; text-anchor:middle">Médéa</text></g>
+        <g class="stop"><circle cx="240" cy="175" r="7" fill="#0E5A36"/><text x="240" y="200" class="stoplbl" text-anchor="middle">3</text><text x="240" y="223" class="stoplbl" style="font-size:10px; fill:#5B6770; text-anchor:middle">Djelfa</text></g>
+        <g class="stop"><circle cx="340" cy="155" r="7" fill="#0E5A36"/><text x="340" y="180" class="stoplbl" text-anchor="middle">4</text><text x="340" y="203" class="stoplbl" style="font-size:10px; fill:#5B6770; text-anchor:middle">Laghouat</text></g>
+        <g class="stop"><circle cx="450" cy="170" r="6" fill="#5B6770"/><text x="450" y="195" class="stoplbl" text-anchor="middle">5</text><text x="450" y="218" class="stoplbl" style="font-size:10px; fill:#5B6770; text-anchor:middle">Ghardaïa</text></g>
+        <g class="stop"><circle cx="640" cy="150" r="6" fill="#5B6770"/><text x="640" y="175" class="stoplbl" text-anchor="middle">6</text><text x="640" y="198" class="stoplbl" style="font-size:10px; fill:#5B6770; text-anchor:middle">Ouargla</text></g>
+        <!-- labels left side -->
+        <text x="40" y="168" class="stoplbl" style="font-weight:700; fill:#167A4A">Blida (dépôt)</text>
+        <text x="40" y="200" class="stoplbl" style="font-size:11px; fill:#5B6770">N1 · corridor sud</text>
+      </svg>
+      <div class="routeleg" data-i18n="req.map">Ordre des arrêts prévu : Blida → Médéa → Djelfa → Laghouat. Chaque arrêt garde sa raison (capacité, créneau, distance).</div>
+      </div>
+
+      <div class="section" style="margin-top:6px">
+        <div class="sec-head"><h2 data-i18n="req.loads">Fiches de chargement</h2></div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap" id="loadSheets"></div>
+      </div>
+
+      <div class="designnotes"><ul>
+        <li><b>La logique s'affiche.</b> Chaque affectation camion affiche une ligne « pourquoi ce camion » (capacité, créneau, distance) au lieu d'une boîte noire.</li>
+        <li><b>La carte n'est jamais miroirée.</b> L'itinéraire reste de gauche à droite même en arabe ; les points, chiffres et codes SKU utilisent <code>&lt;bdi dir=ltr&gt;</code>.</li>
+        <li><b>Honêteté du prototype.</b> Schéma non mesuré — pas de kilomètres ou ETAs inventés présentés comme du routage réel.</li>
+      </ul></div>
+    </section>
+
+    <!-- E. Voucher -->
+    <section class="screen" id="screen-voucher">
+      <div class="scr-head">
+        <h1 data-i18n="vou.title">Bon de sortie</h1>
+        <p data-i18n="vou.sub">Aperçu imprimable du bon avec code QR et bloc de retour à scanner. Imprimez uniquement le bon (masque d'impression appliqué).</p>
+      </div>
+      <div class="strip" data-i18n="vou.strip">Le QR est un emplacement de démonstration (« zone à valider ») — à remplacer par un vrai générateur QR lors de l'implémentation.</div>
+      <div class="voucher no-print">
+        <div class="vhead">
+          <div class="vtitle">
+            <h2 data-i18n="vou.bon">Bon de sortie — Échantillon</h2>
+            <p data-i18n="vou.depot">Dépôt de Blida · موفر بلدة</p>
           </div>
-          <button class="btn small" data-go="scr-planner"><span data-i18n="q1a">Planifier</span><span class="flip-rtl"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+          <div class="vcode" id="vouCode">BS-2026-0814</div>
         </div>
-
-        <div class="qitem sev-high">
-          <span class="q-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>
-          <div class="q-body">
-            <p class="q-title"><span class="bi" data-fr="Demande en retard — Laghouat (unité U-03), requise à 08:00" data-ar="طلب متأخر — الأغواط (الوحدة U-03)، كان مطلوبًا على 08:00"></span></p>
-            <p class="q-desc bi" data-fr="Priorité haute. Le planificateur propose le camion T-02 en direct (voir l'écran Planificateur pour le pourquoi)." data-ar="أولوية عالية. المخطط يقترح الشاحنة T-02 مباشرة (انظر شاشة التخطيط لمعرفة السبب)."></p>
-            <div class="q-meta">
-              <span class="chip bad"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="st_late">En retard</span></span>
-              <span class="tag"><bdi class="num">U-03</bdi> · <span class="bi" data-fr="avant 08:00 aujourd'hui" data-ar="قبل 08:00 اليوم"></span></span>
-            </div>
+        <div class="vbody">
+          <div style="display:flex; gap:20px; flex-wrap:wrap; margin-bottom:14px;">
+            <div style="min-width:170px"><p style="font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:#5B6770; margin:0 0 4px" data-i18n="vou.date">Date</p><p style="font-weight:800; margin:0" id="vouDate">09 déc. 2026</p></div>
+            <div style="min-width:170px"><p style="font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:#5B6770; margin:0 0 4px" data-i18n="vou.clerk">Préparé par</p><p style="font-weight:800; margin:0" id="vouClerk">S. Belkadi</p></div>
+            <div style="min-width:170px"><p style="font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:#5B6770; margin:0 0 4px" data-i18n="vou.drop">Destination</p><p style="font-weight:800; margin:0" id="vouDrop">Laghouat — point 4</p></div>
           </div>
-          <button class="btn small" data-go="scr-planner"><span data-i18n="open_planner">Ouvrir le plan</span><span class="flip-rtl"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
-        </div>
-
-        <div class="qitem sev-warn" id="qConflict">
-          <span class="q-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5V15a3 3 0 0 0 3 3h6.5"/><path d="M18 15.5V9a3 3 0 0 0-3-3H8.5"/></svg></span>
-          <div class="q-body">
-            <p class="q-title"><span class="bi" data-fr="1 conflit de synchronisation à examiner" data-ar="تعارض مزامنة واحد يحتاج إلى مراجعة"></span></p>
-            <p class="q-desc bi" data-fr="Deux appareils ont modifié la même demande (Djelfa). Rien n'est perdu : la carte compare les deux versions." data-ar="جهازان عدّلا الطلب نفسه (الجلفة). لا شيء يضيع: البطاقة تقارن بين النسختين."></p>
-            <div class="q-meta"><span class="chip warn"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5V15a3 3 0 0 0 3 3h6.5"/></svg><span data-i18n="st_review">À examiner</span></span></div>
+          <table>
+            <thead><tr><th data-i18n="col.sku">SKU</th><th data-i18n="col.designation">Désignation</th><th data-i18n="col.unit">Unité</th><th data-i18n="col.qty">Qté</th></tr></thead>
+            <tbody id="vouItems"></tbody>
+            <tr class="totals"><td colspan="3" data-i18n="vou.total">Total des articles</td><td class="num" id="vouTotal">—</td></tr>
+          </table>
+          <div class="qrblock">
+            <svg class="icon-fill" width="90" height="90" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h6v6h-6zM9 9h6v6H9z" fill="#167A4A"/></svg>
+            <span data-i18n="vou.qr">Code QR de retour à scanner — emplacement de démo</span>
           </div>
-          <button class="btn small" data-go="scr-conflict"><span data-i18n="review_conflict">Examiner</span><span class="flip-rtl"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
         </div>
-
-        <div class="qitem sev-warn" id="qFailed">
-          <span class="q-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/><path d="M12 8v5M12 16.5h.01"/></svg></span>
-          <div class="q-body">
-            <p class="q-title"><span class="bi" data-fr="1 événement en échec de synchronisation (ajustement ADJ-032)" data-ar="حدث واحد فشلت مزامنته (تسوية ADJ-032)"></span></p>
-            <p class="q-desc bi" data-fr="L'événement reste en local, rien n'est perdu. Réessayez après reconnexion — ou depuis le registre, ligne ADJ-032." data-ar="يبقى الحدث محليًا ولا يضيع شيء. أعد المحاولة بعد عودة الاتصال — أو من السجل في سطر ADJ-032."></p>
-            <div class="q-meta"><span class="chip bad"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg><span data-i18n="st_failed">Échec</span></span></div>
-          </div>
-          <button class="btn small retry-btn"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg><span data-i18n="retry">Réessayer</span></button>
+        <div class="vfoot">
+          <span data-i18n="vou.note">Données d'exemple (fixture) — prototype de recherche</span>
+          <span class="chip ok" style="font-size:11px"><span data-i18n="vou.lang">AR + FR — rendu identique</span></span>
         </div>
       </div>
-    </div>
-
-    <div class="card">
-      <h2 data-i18n="recent_title">Derniers mouvements (registre)</h2>
-      <p class="hint bi" data-fr="Aperçu seulement — le détail complet et immuable est dans l'écran Registre." data-ar="نظرة سريعة فقط — التفاصيل الكاملة غير القابلة للتعديل في شاشة السجل."></p>
-      <ul class="minilist">
-        <li><time class="num">09:52</time><span><span class="bi" data-fr="Sortie piles AA — bon BON-2026-0141" data-ar="صرف بطاريات AA — سند BON-2026-0141"></span></span><span class="mi-qty num" style="color:var(--bad)">−36</span></li>
-        <li><time class="num">09:44</time><span><span class="bi" data-fr="Ajustement casse — eau 500 ml" data-ar="تسوية بسبب الكسر — ماء 500 مل"></span></span><span class="mi-qty num" style="color:var(--bad)">−8</span></li>
-        <li><time class="num">09:40</time><span><span class="bi" data-fr="Réception tentes 4 places" data-ar="استلام خيام لأربعة أشخاص"></span></span><span class="mi-qty num" style="color:var(--ok)">+24</span></li>
-        <li><time class="num">09:31</time><span><span class="bi" data-fr="Sortie trousses médicales — terminal Djelfa (local)" data-ar="صرف علب إسعافات — محطة الجلفة (محلي)"></span></span><span class="mi-qty num" style="color:var(--bad)">−12</span></li>
-      </ul>
-      <div style="margin-top:12px">
-        <button class="btn small" data-go="scr-ledger"><span data-i18n="view_ledger">Voir tout le registre</span><span class="flip-rtl"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></button>
+      <div class="section" style="margin-top:14px">
+        <div class="sec-head"><h2 data-i18n="vou.print">Impression</h2></div>
+        <button class="btn" onclick="window.print()" data-i18n="vou.btnPrint">Imprimer le bon</button>
+        <button class="btn ghost" onclick="scanSim()" data-i18n="vou.btnScan">Simuler le scan-retour</button>
+        <span id="scanMsg" style="font-size:13px; color:var(--green-dark); font-weight:800; margin-left:10px"></span>
       </div>
-    </div>
-
-    <aside class="notes" aria-label="Notes de conception">
-      <h2 data-i18n="notes_title">Notes de conception — à commenter</h2>
-      <ul>
-        <li class="bi" data-fr="Exceptions d'abord : la file d'actions répond à « quoi maintenant, qui, quelle étape » avant tout graphique." data-ar="الاستثناءات أولًا: قائمة الإجراءات تجيب عن «ماذا الآن، من يتصرف، ما الخطوة التالية» قبل أي رسم بياني."></li>
-        <li class="bi" data-fr="Rouge réservé aux vraies exceptions ; chaque statut combine icône + texte, jamais la couleur seule (soleil, daltonisme)." data-ar="الأحمر مخصص للاستثناءات الحقيقية فقط؛ كل حالة تجمع بين أيقونة ونص، ولا تعتمد على اللون وحده أبدًا."></li>
-        <li class="bi" data-fr="Tuiles KPI annotées (« −26 % vs seuil »), pas des chiffres nus — la tendance est lisible sans calcul mental." data-ar="بلاطات المؤشرات مرفقة بتعليق («−26٪ تحت الحد») لا أرقام مجردة — الاتجاه يُقرأ دون حساب ذهني."></li>
-      </ul>
-    </aside>
-  </section>
-
-  <!-- ============================================================ B. STOCK LEDGER -->
-  <section class="screen" id="scr-ledger" aria-labelledby="h-ledger" hidden>
-    <div class="scr-head">
-      <h1 id="h-ledger" data-i18n="led_title">Registre des mouvements — la vérité du stock</h1>
-      <p data-i18n="led_sub">Chaque ligne est un événement immuable : on n'édite jamais un événement, on en ajoute un nouveau. Le stock affiché est recalculé en rejouant le registre.</p>
-    </div>
-    <div class="strip" role="note">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
-      <span class="bi" data-fr="Données d'exemple (fixture) — prototype de recherche. Aucun lien avec un ministère, une armée ou un déploiement réel." data-ar="بيانات نموذجية (عينات للعرض) — نموذج بحثي. لا صلة له بأي وزارة أو جيش أو نشر فعلي."></span>
-    </div>
-
-    <div class="card">
-      <div class="filters">
-        <div class="field">
-          <label for="fType" data-i18n="f_type">Type d'événement</label>
-          <select id="fType">
-            <option value="all" data-i18n="f_all">Tous les types</option>
-            <option value="receipt" data-i18n="f_receipt">Réceptions</option>
-            <option value="issue" data-i18n="f_issue">Sorties</option>
-            <option value="transfer" data-i18n="f_transfer">Transferts</option>
-            <option value="adjust" data-i18n="f_adjust">Ajustements</option>
-          </select>
-        </div>
-        <div class="field grow">
-          <label for="fSearch" data-i18n="f_search">Rechercher (référence, article, acteur…)</label>
-          <input id="fSearch" type="search" data-i18n-ph="search_ph" placeholder="Ex. RATION, BON-2026, Sara…">
-        </div>
-        <span class="rowcount" id="rowCount"></span>
-      </div>
-
-      <div class="tablewrap">
-        <table id="ledgerTable">
-          <thead>
-            <tr>
-              <th scope="col" data-i18n="th_time">Heure</th>
-              <th scope="col" data-i18n="th_type">Type</th>
-              <th scope="col" data-i18n="th_item">Article</th>
-              <th scope="col" data-i18n="th_qty">Qté signée</th>
-              <th scope="col" data-i18n="th_actor">Par</th>
-              <th scope="col" data-i18n="th_refdoc">Réf. document</th>
-              <th scope="col" data-i18n="th_state">Synchro</th>
-            </tr>
-          </thead>
-          <tbody id="ledgerBody">
-            <!-- qty signed: + receipt/in, − issue/out. data-state drives demo sync simulation -->
-            <tr data-type="receipt" data-sku="BATT-AA"><td class="num">07:58</td><td><span class="bi" data-fr="Réception" data-ar="استلام"></span></td><td><bdi class="code">BATT-AA</bdi><span class="sub bi" data-fr="Piles AA (paquet de 4)" data-ar="بطاريات AA (علبة من 4)"></span></td><td class="qty pos num">+200</td><td><span class="bi" data-fr="Amine B. — Blida 1" data-ar="أمين ب. — البليدة 1"></span></td><td><bdi class="code">REC-2601</bdi></td><td><span class="chip ok state-chip" data-state="synced"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span class="state-txt" data-i18n="st_synced">Synchronisé</span></span></td></tr>
-            <tr data-type="receipt" data-sku="FUEL-DSL"><td class="num">08:02</td><td><span class="bi" data-fr="Réception" data-ar="استلام"></span></td><td><bdi class="code">FUEL-DSL</bdi><span class="sub bi" data-fr="Gasoil (litres)" data-ar="وقود ديزل (لتر)"></span></td><td class="qty pos num">+400</td><td><span class="bi" data-fr="Amine B. — Blida 1" data-ar="أمين ب. — البليدة 1"></span></td><td><bdi class="code">REC-2604</bdi></td><td><span class="chip ok state-chip" data-state="synced"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span class="state-txt" data-i18n="st_synced">Synchronisé</span></span></td></tr>
-            <tr data-type="receipt" data-sku="WTR-500ML"><td class="num">08:15</td><td><span class="bi" data-fr="Réception" data-ar="استلام"></span></td><td><bdi class="code">WTR-500ML</bdi><span class="sub bi" data-fr="Eau potable 500 ml" data-ar="ماء الشرب 500 مل"></span></td><td class="qty pos num">+500</td><td><span class="bi" data-fr="Sara M. — Blida 1" data-ar="سارة م. — البليدة 1"></span></td><td><bdi class="code">REC-2609</bdi></td><td><span class="chip ok state-chip" data-state="synced"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span class="state-txt" data-i18n="st_synced">Synchronisé</span></span></td></tr>
-            <tr data-type="receipt" data-sku="RATION-01"><td class="num">08:20</td><td><span class="bi" data-fr="Réception" data-ar="استلام"></span></td><td><bdi class="code">RATION-01</bdi><span class="sub bi" data-fr="Ration individuelle" data-ar="حصة غذائية فردية"></span></td><td class="qty pos num">+300</td><td><span class="bi" data-fr="Sara M. — Blida 1" data-ar="سارة م. — البليدة 1"></span></td><td><bdi class="code">REC-2612</bdi></td><td><span class="chip ok state-chip" data-state="synced"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span class="state-txt" data-i18n="st_synced">Synchronisé</span></span></td></tr>
-            <tr data-type="issue" data-sku="WTR-500ML"><td class="num">08:47</td><td><span class="bi" data-fr="Sortie" data-ar="صرف"></span></td><td><bdi class="code">WTR-500ML</bdi><span class="sub bi" data-fr="Eau potable 500 ml" data-ar="ماء الشرب 500 مل"></span></td><td class="qty neg num">−120</td><td><span class="bi" data-fr="Amine B. — Blida 1" data-ar="أمين ب. — البليدة 1"></span></td><td><bdi class="code">BON-2026-0141</bdi></td><td><span class="chip ok state-chip" data-state="synced"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span class="state-txt" data-i18n="st_synced">Synchronisé</span></span></td></tr>
-            <tr data-type="issue" data-sku="RATION-01"><td class="num">09:05</td><td><span class="bi" data-fr="Sortie" data-ar="صرف"></span></td><td><bdi class="code">RATION-01</bdi><span class="sub bi" data-fr="Ration individuelle" data-ar="حصة غذائية فردية"></span></td><td class="qty neg num">−45</td><td><span class="bi" data-fr="Yacine T. — Blida 1" data-ar="ياسين ط. — البليدة 1"></span></td><td><bdi class="code">BON-2026-0142</bdi></td><td><span class="chip ok state-chip" data-state="synced"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span class="state-txt" data-i18n="st_synced">Synchronisé</span></span></td></tr>
-            <tr data-type="transfer" data-sku="RATION-01"><td class="num">09:12</td><td><span class="bi" data-fr="Transfert entrant" data-ar="تحويل وارد"></span></td><td><bdi class="code">RATION-01</bdi><span class="sub bi" data-fr="Ration individuelle" data-ar="حصة غذائية فردية"></span></td><td class="qty pos num">+60</td><td><span class="bi" data-fr="Système — dépôt central (fixture)" data-ar="النظام — المخزن المركزي (عينة عرض)"></span></td><td><bdi class="code">TRF-118</bdi></td><td><span class="chip warn state-chip" data-state="queued"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="state-txt" data-i18n="st_queued">En file</span></span></td></tr>
-            <tr data-type="transfer" data-sku="FUEL-DSL"><td class="num">09:20</td><td><span class="bi" data-fr="Transfert sortant → Médéa" data-ar="تحويل صادر ← المدية"></span></td><td><bdi class="code">FUEL-DSL</bdi><span class="sub bi" data-fr="Gasoil (litres)" data-ar="وقود ديزل (لتر)"></span></td><td class="qty neg num">−80</td><td><span class="bi" data-fr="Amine B. — Blida 1" data-ar="أمين ب. — البليدة 1"></span></td><td><bdi class="code">TRF-121</bdi></td><td><span class="chip warn state-chip" data-state="queued"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="state-txt" data-i18n="st_queued">En file</span></span></td></tr>
-            <tr data-type="receipt" data-sku="MED-KIT"><td class="num">09:26</td><td><span class="bi" data-fr="Réception" data-ar="استلام"></span></td><td><bdi class="code">MED-KIT</bdi><span class="sub bi" data-fr="Trousse médicale" data-ar="علبة إسعافات أولية"></span></td><td class="qty pos num">+120</td><td><span class="bi" data-fr="Sara M. — Blida 1" data-ar="سارة م. — البليدة 1"></span></td><td><bdi class="code">REC-2620</bdi></td><td><span class="chip info state-chip" data-state="local"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span class="state-txt" data-i18n="st_local">Local seulement</span></span></td></tr>
-            <tr data-type="issue" data-sku="MED-KIT"><td class="num">09:31</td><td><span class="bi" data-fr="Sortie" data-ar="صرف"></span></td><td><bdi class="code">MED-KIT</bdi><span class="sub bi" data-fr="Trousse médicale" data-ar="علبة إسعافات أولية"></span></td><td class="qty neg num">−12</td><td><span class="bi" data-fr="Yacine T. — terminal Djelfa (fixture)" data-ar="ياسين ط. — محطة الجلفة (عينة عرض)"></span></td><td><bdi class="code">BON-2026-0147</bdi></td><td><span class="chip info state-chip" data-state="local"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span class="state-txt" data-i18n="st_local">Local seulement</span></span></td></tr>
-            <tr data-type="receipt" data-sku="TENT-4"><td class="num">09:40</td><td><span class="bi" data-fr="Réception" data-ar="استلام"></span></td><td><bdi class="code">TENT-4</bdi><span class="sub bi" data-fr="Tente 4 places" data-ar="خيمة لأربعة أشخاص"></span></td><td class="qty pos num">+24</td><td><span class="bi" data-fr="Sara M. — Blida 1" data-ar="سارة م. — البليدة 1"></span></td><td><bdi class="code">REC-2625</bdi></td><td><span class="chip warn state-chip" data-state="queued"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span class="state-txt" data-i18n="st_queued">En file</span></span></td></tr>
-            <tr data-type="adjust" data-sku="WTR-500ML"><td class="num">09:44</td><td><span class="bi" data-fr="Ajustement (casse)" data-ar="تسوية (كسر)"></span></td><td><bdi class="code">WTR-500ML</bdi><span class="sub bi" data-fr="Eau potable 500 ml" data-ar="ماء الشرب 500 مل"></span></td><td class="qty neg num">−8</td><td><span class="bi" data-fr="Amine B. — Blida 1" data-ar="أمين ب. — البليدة 1"></span></td><td><bdi class="code">ADJ-032</bdi></td><td><span class="chip bad state-chip" data-state="failed"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg><span class="state-txt" data-i18n="st_failed">Échec</span></span> <button class="btn small retry-btn" style="margin-inline-start:6px"><span data-i18n="retry">Réessayer</span></button></td></tr>
-            <tr data-type="issue" data-sku="BATT-AA"><td class="num">09:52</td><td><span class="bi" data-fr="Sortie" data-ar="صرف"></span></td><td><bdi class="code">BATT-AA</bdi><span class="sub bi" data-fr="Piles AA (paquet de 4)" data-ar="بطاريات AA (علبة من 4)"></span></td><td class="qty neg num">−36</td><td><span class="bi" data-fr="Yacine T. — Blida 1" data-ar="ياسين ط. — البليدة 1"></span></td><td><bdi class="code">BON-2026-0151</bdi></td><td><span class="chip info state-chip" data-state="local"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span class="state-txt" data-i18n="st_local">Local seulement</span></span></td></tr>
-          </tbody>
-        </table>
-      </div>
-      <p style="margin:10px 0 0">
-        <span class="locknote">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
-          <span class="bi" data-fr="Aucun bouton « modifier » / « supprimer » sur un événement : pour corriger, on ajoute un événement d'ajustement qui référence l'original." data-ar="لا يوجد زرا «تعديل» أو «حذف» على أي حدث: للتصحيح نضيف حدث تسوية يشير إلى الحدث الأصلي."></span>
-        </span>
-      </p>
-    </div>
-
-    <div class="card">
-      <h2 data-i18n="replay_title">Rejeu / audit — le stock se dérive des événements</h2>
-      <p class="hint bi" data-fr="« Rejouer » additionne les quantités signées ci-dessus, par article. Le résultat doit être identique, à l'unité près — c'est la preuve que le chiffre est traçable." data-ar="«إعادة التشغيل» تجمع الكميات الموقعة أعلاه لكل مادة. يجب أن تكون النتيجة مطابقة تمامًا — وهذا دليل تتبع الرقم."></p>
-      <div class="tablewrap" style="margin-block-end:12px">
-        <table>
-          <thead><tr>
-            <th scope="col" data-i18n="th_item">Article</th>
-            <th scope="col"><span data-i18n="replay_events">Événements</span></th>
-            <th scope="col"><span data-i18n="replay_onhand">En stock (dérivé)</span></th>
-            <th scope="col"><span data-i18n="replay_check">Contrôle</span></th>
-          </tr></thead>
-          <tbody id="replayBody">
-            <tr data-sku="WTR-500ML"><td><bdi class="code">WTR-500ML</bdi> <span class="sub bi" data-fr="Eau potable 500 ml — seuil min. 500" data-ar="ماء الشرب 500 مل — الحد الأدنى 500"></span></td><td class="num replay-n">3</td><td class="qty num replay-v">372</td><td class="replay-c"><span class="chip"><span data-i18n="replay_wait">En attente de rejeu</span></span></td></tr>
-            <tr data-sku="RATION-01"><td><bdi class="code">RATION-01</bdi> <span class="sub bi" data-fr="Ration individuelle — seuil min. 250" data-ar="حصة غذائية فردية — الحد الأدنى 250"></span></td><td class="num replay-n">3</td><td class="qty num replay-v">315</td><td class="replay-c"><span class="chip"><span data-i18n="replay_wait">En attente de rejeu</span></span></td></tr>
-            <tr data-sku="FUEL-DSL"><td><bdi class="code">FUEL-DSL</bdi> <span class="sub bi" data-fr="Gasoil (litres) — seuil min. 200" data-ar="وقود ديزل (لتر) — الحد الأدنى 200"></span></td><td class="num replay-n">2</td><td class="qty num replay-v">320</td><td class="replay-c"><span class="chip"><span data-i18n="replay_wait">En attente de rejeu</span></span></td></tr>
-            <tr data-sku="MED-KIT"><td><bdi class="code">MED-KIT</bdi> <span class="sub bi" data-fr="Trousse médicale — seuil min. 150" data-ar="علبة إسعافات أولية — الحد الأدنى 150"></span></td><td class="num replay-n">2</td><td class="qty num replay-v">108</td><td class="replay-c"><span class="chip"><span data-i18n="replay_wait">En attente de rejeu</span></span></td></tr>
-            <tr data-sku="TENT-4"><td><bdi class="code">TENT-4</bdi> <span class="sub bi" data-fr="Tente 4 places — seuil min. 30" data-ar="خيمة لأربعة أشخاص — الحد الأدنى 30"></span></td><td class="num replay-n">1</td><td class="qty num replay-v">24</td><td class="replay-c"><span class="chip"><span data-i18n="replay_wait">En attente de rejeu</span></span></td></tr>
-            <tr data-sku="BATT-AA"><td><bdi class="code">BATT-AA</bdi> <span class="sub bi" data-fr="Piles AA — seuil min. 100" data-ar="بطاريات AA — الحد الأدنى 100"></span></td><td class="num replay-n">2</td><td class="qty num replay-v">164</td><td class="replay-c"><span class="chip"><span data-i18n="replay_wait">En attente de rejeu</span></span></td></tr>
-          </tbody>
-        </table>
-      </div>
-      <button class="btn primary" id="replayBtn">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.6-6.4"/><path d="M21 3v6h-6"/></svg>
-        <span data-i18n="replay_btn">Rejouer le registre et vérifier</span>
-      </button>
-      <span id="replayDone" class="chip ok" style="display:none; margin-inline-start:10px">
-        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
-        <span id="replayDoneTxt"></span>
-      </span>
-    </div>
-
-    <aside class="notes" aria-label="Notes de conception">
-      <h2 data-i18n="notes_title">Notes de conception — à commenter</h2>
-      <ul>
-        <li class="bi" data-fr="Immuabilité visible : aucun bouton d'édition ; la correction passe par un nouvel événement (ajustement) qui référence l'original." data-ar="عدم القابلية للتعديل ظاهر: لا زر تعديل؛ التصحيح يكون بحدث جديد (تسوية) يشير إلى الأصل."></li>
-        <li class="bi" data-fr="Le rejeu est une vraie addition des lignes affichées (cliquez) — pas une image fixe. Chiffres tabulaires, codes isolés en LTR." data-ar="إعادة التشغيل جمع حقيقي للسطور المعروضة (جرّب بنفسك) — ليست صورة ثابتة. أرقام جدولية ورموز معزولة باتجاه LTR."></li>
-        <li class="bi" data-fr="État de synchro par événement (synchronisé / en file / local / échec) : on sait exactement ce qui n'est pas encore parti." data-ar="حالة المزامنة لكل حدث (تمت / في الانتظار / محلي / فشل): نعرف بدقة ما لم يُرسل بعد."></li>
-      </ul>
-    </aside>
-  </section>
-
-  <!-- ============================================================ C. REQUESTS + PLANNER -->
-  <section class="screen" id="scr-planner" aria-labelledby="h-plan" hidden>
-    <div class="scr-head">
-      <h1 id="h-plan" data-i18n="plan_title">Demandes et plan de réapprovisionnement</h1>
-      <p data-i18n="plan_sub">Routes réelles (OpenStreetMap, dans la vraie application). Ici : un schéma stylisé du corridor N1, volontairement non mesuré — le « pourquoi » de chaque affectation est écrit sous chaque camion.</p>
-    </div>
-    <div class="strip" role="note">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
-      <span class="bi" data-fr="Données d'exemple (fixture) — prototype de recherche. Aucun lien avec un ministère, une armée ou un déploiement réel." data-ar="بيانات نموذجية (عينات للعرض) — نموذج بحثي. لا صلة له بأي وزارة أو جيش أو نشر فعلي."></span>
-    </div>
-
-    <div class="grid2">
-      <div>
-        <div class="card">
-          <h2 data-i18n="req_title">Demandes ouvertes</h2>
-          <p class="hint" data-i18n="req_hint">Triées par priorité puis par heure requise. « En retard » est un libellé, pas seulement une couleur.</p>
-
-          <article class="req">
-            <div class="r-top">
-              <p class="r-title"><span class="bi" data-fr="Médéa — unité U-12" data-ar="المدية — الوحدة U-12"></span></p>
-              <span class="tag prio-high"><span data-i18n="prio_high">Priorité haute</span></span>
-              <span class="tag"><span data-i18n="needed_by">Requis avant</span> <bdi class="num">14:00</bdi></span>
-            </div>
-            <p class="r-lines bi" data-fr="Point de dépôt : Médéa Nord · Eau 500 ml × 200 · Rations × 120 · ≈ 470 kg (fixture)" data-ar="نقطة التسليم: شمال المدية · ماء 500 مل × 200 · حصص × 120 · ‎≈‎ 470 كغ (عينة عرض)"></p>
-          </article>
-
-          <article class="req">
-            <div class="r-top">
-              <p class="r-title"><span class="bi" data-fr="Djelfa — unité U-07" data-ar="الجلفة — الوحدة U-07"></span></p>
-              <span class="tag prio-med"><span data-i18n="prio_med">Priorité moyenne</span></span>
-              <span class="tag"><span data-i18n="needed_by">Requis avant</span> <span class="bi" data-fr="demain 08:00" data-ar="غدًا 08:00"></span></span>
-              <span class="chip warn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M6 8.5V15a3 3 0 0 0 3 3h6.5"/></svg><span data-i18n="st_review_short">Conflit à examiner</span></span>
-            </div>
-            <p class="r-lines bi" data-fr="Point de dépôt : Djelfa Est · Rations × 200 · Trousses × 40. Quantité et priorité en conflit entre deux appareils — voir l'écran Conflit." data-ar="نقطة التسليم: شرق الجلفة · حصص × 200 · علب إسعاف × 40. الكمية والأولوية متعارضتان بين جهازين — انظر شاشة التعارض."></p>
-          </article>
-
-          <article class="req">
-            <div class="r-top">
-              <p class="r-title"><span class="bi" data-fr="Laghouat — unité U-03" data-ar="الأغواط — الوحدة U-03"></span></p>
-              <span class="tag prio-high"><span data-i18n="prio_high">Priorité haute</span></span>
-              <span class="chip bad"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="st_late">En retard</span></span>
-              <span class="tag"><span data-i18n="needed_by">Requis avant</span> <bdi class="num">08:00</bdi></span>
-            </div>
-            <p class="r-lines bi" data-fr="Point de dépôt : Laghouat centre · Eau 500 ml × 150 · Tentes × 12 · ≈ 380 kg (fixture)" data-ar="نقطة التسليم: وسط الأغواط · ماء 500 مل × 150 · خيام × 12 · ‎≈‎ 380 كغ (عينة عرض)"></p>
-          </article>
-        </div>
-
-        <div class="card">
-          <h2 data-i18n="map_title">Corridor N1 — séquence planifiée (schéma)</h2>
-          <p class="hint bi" data-fr="Schéma de la maquette, pas une carte routière : dans l'application, le tracé suit les routes OpenStreetMap réelles. La carte n'est jamais mirroirée en arabe." data-ar="مخطط توضيحي للعرض وليس خريطة طرق: في التطبيق الفعلي يتبع المسار طرق OpenStreetMap الحقيقية. الخريطة لا تُعكَس أبدًا في العربية."></p>
-          <div class="mapbox" dir="ltr" role="img" aria-label="Schéma : Blida vers Médéa, Djelfa et Laghouat le long de la N1">
-            <svg viewBox="0 0 640 360" aria-hidden="true">
-              <!-- road base -->
-              <path d="M90 52 C150 90 170 110 215 142 C270 182 300 205 335 232 C385 270 420 290 462 312" fill="none" stroke="#B9C6CF" stroke-width="10" stroke-linecap="round"/>
-              <path d="M90 52 C150 90 170 110 215 142 C270 182 300 205 335 232 C385 270 420 290 462 312" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-dasharray="10 8" stroke-linecap="round"/>
-              <!-- T-01 route (accent) -->
-              <path d="M90 52 C150 90 170 110 215 142 C270 182 300 205 335 232" fill="none" stroke="#0E5A6D" stroke-width="4" stroke-linecap="round"/>
-              <!-- T-02 direct (dashed offset) -->
-              <path d="M104 66 C220 120 330 220 452 300" fill="none" stroke="#8A5A00" stroke-width="3" stroke-dasharray="8 6" stroke-linecap="round"/>
-              <!-- depot -->
-              <rect x="74" y="34" width="32" height="26" rx="4" fill="#0E5A6D"/>
-              <path d="M80 52h20M84 46h12" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>
-              <text x="116" y="48" font-size="16" font-weight="700" fill="#16232E" class="bi" data-fr="Blida (dépôt)" data-ar="البليدة (المخزن)">Blida (dépôt)</text>
-              <text x="116" y="68" font-size="12" fill="#46586A">N1 ↓</text>
-              <!-- stops -->
-              <g font-family="inherit">
-                <circle cx="215" cy="142" r="15" fill="#0E5A6D"/><text x="215" y="148" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">1</text>
-                <text x="240" y="138" font-size="15" font-weight="700" fill="#16232E" class="bi" data-fr="Médéa Nord — 10:35" data-ar="شمال المدية — 10:35">Médéa Nord — 10:35</text>
-                <text x="240" y="158" font-size="12" fill="#46586A" class="bi" data-fr="fenêtre 10:00–12:00 · T-01" data-ar="النافذة 10:00–12:00 · T-01">fenêtre 10:00–12:00 · T-01</text>
-                <circle cx="335" cy="232" r="15" fill="#0E5A6D"/><text x="335" y="238" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">2</text>
-                <text x="360" y="228" font-size="15" font-weight="700" fill="#16232E" class="bi" data-fr="Djelfa Est — 13:10" data-ar="شرق الجلفة — 13:10">Djelfa Est — 13:10</text>
-                <text x="360" y="248" font-size="12" fill="#46586A" class="bi" data-fr="fenêtre 12:30–15:00 · T-01" data-ar="النافذة 12:30–15:00 · T-01">fenêtre 12:30–15:00 · T-01</text>
-                <circle cx="462" cy="312" r="15" fill="#A91F14"/><text x="462" y="318" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">!</text>
-                <text x="420" y="292" font-size="15" font-weight="700" fill="#A91F14" class="bi" data-fr="Laghouat — en retard" data-ar="الأغواط — متأخر">Laghouat — en retard</text>
-                <text x="420" y="272" font-size="12" fill="#46586A" class="bi" data-fr="T-02 direct · ETA 16:40" data-ar="T-02 مباشرة · الوصول 16:40">T-02 direct · ETA 16:40</text>
-              </g>
-              <!-- north-ish marker (compass never mirrors) -->
-              <g transform="translate(600,36)">
-                <circle r="16" fill="#fff" stroke="#B9C6CF"/>
-                <path d="M0 -10 L4 4 L0 1 L-4 4 Z" fill="#0E5A6D"/>
-                <text y="-20" text-anchor="middle" font-size="11" font-weight="700" fill="#46586A">N</text>
-              </g>
-              <!-- legend -->
-              <g font-size="12" fill="#46586A">
-                <line x1="24" y1="330" x2="56" y2="330" stroke="#0E5A6D" stroke-width="4" stroke-linecap="round"/>
-                <text x="62" y="334" class="bi" data-fr="T-01 — Médéa puis Djelfa" data-ar="T-01 — المدية ثم الجلفة">T-01 — Médéa puis Djelfa</text>
-                <line x1="24" y1="350" x2="56" y2="350" stroke="#8A5A00" stroke-width="3" stroke-dasharray="8 6" stroke-linecap="round"/>
-                <text x="62" y="354" class="bi" data-fr="T-02 — Laghouat en direct" data-ar="T-02 — الأغواط مباشرة">T-02 — Laghouat en direct</text>
-              </g>
-            </svg>
-          </div>
-          <p class="mapcap bi" data-fr="Km et heures de trajet viendront du graphe routier OSM dans la vraie application ; ici les distances sont volontairement absentes pour ne rien inventer." data-ar="المسافة والمدة ستأتيان من شبكة طرق OSM في التطبيق الفعلي؛ غيابهما هنا مقصود حتى لا نخترع أرقامًا."></p>
-        </div>
-      </div>
-
-      <div>
-        <div class="card">
-          <h2 data-i18n="trucks_title">Feuilles de chargement par camion</h2>
-          <p class="hint" data-i18n="trucks_hint">Capacité, séquence, ETA — et une ligne « pourquoi » par affectation, dépliable.</p>
-
-          <article class="truck">
-            <div class="t-top">
-              <h3><span data-i18n="truck">Camion</span> <bdi class="code">T-01</bdi></h3>
-              <span class="tag"><bdi class="code">16-12345-09</bdi> <span class="bi" data-fr="(plaque fixture)" data-ar="(لوحة عرض)"></span></span>
-              <span class="chip ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="st_ready">Prêt</span></span>
-            </div>
-            <div class="kv" style="margin-top:8px">
-              <span><span data-i18n="cap_used">Capacité utilisée</span> <b><span class="num">1 450</span> / <span class="num">2 000</span> kg</b> (<bdi class="num">73 %</bdi>)</span>
-              <span><span data-i18n="route_label">Trajet</span> <b><span class="bi" data-fr="Blida → Médéa → Djelfa (N1)" data-ar="البليدة ← المدية ← الجلفة (N1)"></span></b></span>
-            </div>
-            <div class="loadbar" role="img" aria-label="73 %"><i style="width:73%"></i></div>
-            <ol class="stops">
-              <li><span class="n num">1</span><span><b class="bi" data-fr="Médéa Nord — ETA 10:35" data-ar="شمال المدية — الوصول 10:35"></b><span class="sub" style="display:block;color:var(--muted);font-size:12.5px"><span class="bi" data-fr="Eau × 200 · Rations × 120 — fenêtre 10:00–12:00 respectée" data-ar="ماء × 200 · حصص × 120 — النافذة 10:00–12:00 محترمة"></span></span></span></li>
-              <li><span class="n num">2</span><span><b class="bi" data-fr="Djelfa Est — ETA 13:10" data-ar="شرق الجلفة — الوصول 13:10"></b><span class="sub" style="display:block;color:var(--muted);font-size:12.5px"><span class="bi" data-fr="Rations × 200 · Trousses × 40 — fenêtre 12:30–15:00 respectée" data-ar="حصص × 200 · علب × 40 — النافذة 12:30–15:00 محترمة"></span></span></span></li>
-            </ol>
-            <details class="why">
-              <summary><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5A2.6 2.6 0 1 1 12 12.5V14"/><path d="M12 17.5h.01"/></svg><span data-i18n="why_label">Pourquoi ce camion, dans cet ordre ?</span></summary>
-              <div class="why-body"><p class="bi" data-fr="Capacité restante après Médéa : 550 kg ≥ charge Djelfa (≈ 480 kg, fixture). Même axe N1, aucun détour : Médéa avant Djelfa minimise la distance totale et respecte les deux fenêtres. L'autre camion est réservé à Laghouat, déjà en retard." data-ar="السعة المتبقية بعد المدية: 550 كغ ≥ حمولة الجلفة (≈ 480 كغ، عينة عرض). على المحور نفسه N1 دون التفاف: المدية قبل الجلفة يقلل المسافة الكلية ويحترم النافذتين. الشاحنة الأخرى محجوزة للأغواط المتأخرة أصلًا."></p></div>
-            </details>
-          </article>
-
-          <article class="truck">
-            <div class="t-top">
-              <h3><span data-i18n="truck">Camion</span> <bdi class="code">T-02</bdi></h3>
-              <span class="tag"><bdi class="code">16-67890-35</bdi> <span class="bi" data-fr="(plaque fixture)" data-ar="(لوحة عرض)"></span></span>
-              <span class="chip ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="st_ready">Prêt</span></span>
-            </div>
-            <div class="kv" style="margin-top:8px">
-              <span><span data-i18n="cap_used">Capacité utilisée</span> <b><span class="num">380</span> / <span class="num">1 500</span> kg</b> (<bdi class="num">25 %</bdi>)</span>
-              <span><span data-i18n="route_label">Trajet</span> <b><span class="bi" data-fr="Blida → Laghouat direct (N1)" data-ar="البليدة ← الأغواط مباشرة (N1)"></span></b></span>
-            </div>
-            <div class="loadbar" role="img" aria-label="25 %"><i style="width:25%"></i></div>
-            <ol class="stops">
-              <li><span class="n num">1</span><span><b class="bi" data-fr="Laghouat centre — ETA 16:40" data-ar="وسط الأغواط — الوصول 16:40"></b><span class="sub" style="display:block;color:var(--muted);font-size:12.5px"><span class="bi" data-fr="Eau × 150 · Tentes × 12 — demande déjà en retard (08:00)" data-ar="ماء × 150 · خيام × 12 — الطلب متأخر أصلًا (08:00)"></span></span></span></li>
-            </ol>
-            <details class="why">
-              <summary><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9.5A2.6 2.6 0 1 1 12 12.5V14"/><path d="M12 17.5h.01"/></svg><span data-i18n="why_label">Pourquoi ce camion, dans cet ordre ?</span></summary>
-              <div class="why-body"><p class="bi" data-fr="Un seul arrêt, le plus lointain et déjà en retard : le trajet direct évite toute attente aux arrêts précédents. Charge 380 kg ≪ 1 500 kg — aucun autre camion n'est contraint. On ne peut pas rattraper l'horaire dépassé ; l'écran le dit franchement au lieu de le masquer." data-ar="توقف واحد هو الأبعد والمتأخر أصلًا: المسار المباشر يتجنب أي انتظار عند توقفات سابقة. الحمولة 380 كغ ≪ 1 500 كغ — لا قيد على أي شاحنة أخرى. لا يمكن تعويض الموعد الفائت؛ الشاشة تقول ذلك بوضوح بدل إخفائه."></p></div>
-            </details>
-          </article>
-
-          <article class="truck" style="opacity:.75">
-            <div class="t-top">
-              <h3><span data-i18n="truck">Camion</span> <bdi class="code">T-03</bdi></h3>
-              <span class="chip warn"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg><span data-i18n="st_maint">En maintenance</span></span>
-            </div>
-            <p class="r-lines bi" data-fr="Indisponible pour ce plan (fixture). Le planificateur doit expliquer aussi ce qu'il n'a pas utilisé." data-ar="غير متاح في هذا المخطط (عينة عرض). على المخطط أيضًا أن يشرح ما لم يستخدمه ولماذا."></p>
-          </article>
-        </div>
-      </div>
-    </div>
-
-    <aside class="notes" aria-label="Notes de conception">
-      <h2 data-i18n="notes_title">Notes de conception — à commenter</h2>
-      <ul>
-        <li class="bi" data-fr="La logique est montrée : capacité restante, fenêtre, distance — une phrase dépliable par affectation, jamais une boîte noire." data-ar="المنطق ظاهر: السعة المتبقية، النافذة الزمنية، المسافة — جملة واحدة قابلة للفتح لكل تعيين، لا صندوق أسود أبدًا."></li>
-        <li class="bi" data-fr="La carte-schéma n'est jamais mirroirée (dir=ltr forcé) ; seuls les icônes directionnelles (flèches) se mirroient en arabe." data-ar="مخطط الخريطة لا يُعكَس أبدًا (اتجاه LTR مفروض)؛ وحدها الأيقونات الاتجاهية (الأسهم) تنعكس في العربية."></li>
-        <li class="bi" data-fr="Séquence numérotée 1→2→3 identique sur la carte, la liste d'arrêts et la feuille de chargement : on suit le trajet du regard." data-ar="تسلسل مرقم 1←2←3 نفسه على الخريطة وقائمة التوقفات وورقة الحمولة: نتتبع الرحلة بالعين."></li>
-      </ul>
-    </aside>
-  </section>
-
-  <!-- ============================================================ D. CONFLICT CARD -->
-  <section class="screen" id="scr-conflict" aria-labelledby="h-conf" hidden>
-    <div class="scr-head">
-      <h1 id="h-conf" data-i18n="conf_title">Conflit de synchronisation — à examiner</h1>
-      <p data-i18n="conf_sub">Deux appareils ont travaillé hors ligne et modifié la même demande. Aucune version n'est écrasée : comparez, choisissez, la décision est consignée au registre.</p>
-    </div>
-    <div class="strip" role="note">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
-      <span class="bi" data-fr="Données d'exemple (fixture) — prototype de recherche. Aucun lien avec un ministère, une armée ou un déploiement réel." data-ar="بيانات نموذجية (عينات للعرض) — نموذج بحثي. لا صلة له بأي وزارة أو جيش أو نشر فعلي."></span>
-    </div>
-
-    <div class="card">
-      <h2 class="bi" data-fr="Demande R-02 — Djelfa, unité U-07 : quantité et priorité modifiées des deux côtés" data-ar="الطلب R-02 — الجلفة، الوحدة U-07: الكمية والأولوية عُدّلتا من الطرفين"></h2>
-      <p class="hint bi" data-fr="Les champs en surbrillance ambrée sont ceux qui divergent. Les autres champs sont identiques et déjà fusionnés — ils ne sont pas affichés pour ne pas noyer l'essentiel (voir la note de conception)." data-ar="الحقول المضيئة بالكهرماني هي المختلفه. باقي الحقول متطابقة ومدمجة أصلًا — لا تُعرض حتى لا تضيع الفكرة الأساسية (انظر ملاحظة التصميم)."></p>
-
-      <div class="compare" role="group" aria-label="Versions en conflit">
-        <button type="button" class="vcard" id="vcA" aria-pressed="false">
-          <span class="v-head">
-            <span class="v-who"><span data-i18n="dev_a">Appareil A</span> — <span class="bi" data-fr="Poste Blida 1" data-ar="محطة البليدة 1"></span></span>
-            <span class="chip ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span class="num">09:14</span></span>
-            <span class="tag"><span class="bi" data-fr="déjà synchronisé" data-ar="تمت مزامنته أصلًا"></span></span>
-          </span>
-          <dl>
-            <dt data-i18n="field_qty">Quantité (RATION-01)</dt><dd><span class="diff"><bdi class="num">200</bdi> <span data-i18n="units">unités</span></span></dd>
-            <dt data-i18n="field_prio">Priorité</dt><dd><span class="diff"><span data-i18n="prio_med">Priorité moyenne</span></span></dd>
-            <dt data-i18n="field_note">Note</dt><dd class="bi" data-fr="« Livraison avant demain 08:00, horaire habituel. »" data-ar="«التسليم قبل غدٍ 08:00، التوقيت المعتاد.»"></dd>
-            <dt data-i18n="field_by">Saisi par</dt><dd><span class="bi" data-fr="Sara M. — Blida 1 (fixture)" data-ar="سارة م. — البليدة 1 (عينة عرض)"></span></dd>
-          </dl>
-          <span class="v-pick">
-            <span class="topick"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg><span data-i18n="choose_a">Choisir la version A</span></span>
-            <span class="picked"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="chosen">Version choisie</span></span>
-          </span>
-        </button>
-
-        <button type="button" class="vcard" id="vcB" aria-pressed="false">
-          <span class="v-head">
-            <span class="v-who"><span data-i18n="dev_b">Appareil B</span> — <span class="bi" data-fr="Terminal Djelfa" data-ar="محطة الجلفة"></span></span>
-            <span class="chip info"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span class="num">09:31</span></span>
-            <span class="tag"><span class="bi" data-fr="local seulement, jamais envoyé" data-ar="محلي فقط، لم يُرسل بعد"></span></span>
-          </span>
-          <dl>
-            <dt data-i18n="field_qty">Quantité (RATION-01)</dt><dd><span class="diff"><bdi class="num">320</bdi> <span data-i18n="units">unités</span></span></dd>
-            <dt data-i18n="field_prio">Priorité</dt><dd><span class="diff"><span data-i18n="prio_high">Priorité haute</span></span></dd>
-            <dt data-i18n="field_note">Note</dt><dd class="bi" data-fr="« L'unité U-07 a doublé son effectif — confirmé par téléphone. »" data-ar="«ضاعفت الوحدة U-07 عدد أفرادها — تأكد عبر الهاتف.»"></dd>
-            <dt data-i18n="field_by">Saisi par</dt><dd><span class="bi" data-fr="Yacine T. — Djelfa (fixture)" data-ar="ياسين ط. — الجلفة (عينة عرض)"></span></dd>
-          </dl>
-          <span class="v-pick">
-            <span class="topick"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/></svg><span data-i18n="choose_b">Choisir la version B</span></span>
-            <span class="picked"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span data-i18n="chosen">Version choisie</span></span>
-          </span>
-        </button>
-      </div>
-
-      <div class="resolved" id="resolvedNote" role="status">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto;margin-top:2px"><path d="M22 11.1V12a10 10 0 1 1-5.9-9.1"/><path d="M22 4L12 14l-3-3"/></svg>
-        <span id="resolvedTxt"></span>
-      </div>
-
-      <div class="conf-actions">
-        <button class="btn primary" id="confirmResBtn" disabled>
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
-          <span data-i18n="confirm_res">Confirmer et consigner la résolution</span>
-        </button>
-        <button class="btn" data-go="scr-ledger">
-          <span data-i18n="goto_ledger_ev">Voir les deux événements au registre</span>
-          <span class="flip-rtl"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>
-        </button>
-        <span class="hint" style="margin:0" id="confHint" data-i18n="conf_hint">Choisissez d'abord une version — le bouton se débloque ensuite.</span>
-      </div>
-    </div>
-
-    <aside class="notes" aria-label="Notes de conception">
-      <h2 data-i18n="notes_title">Notes de conception — à commenter</h2>
-      <ul>
-        <li class="bi" data-fr="Côte-à-côte bilingue, seuls les champs divergents sont surlignés : l'œil va directement à la décision, pas à une liste de 15 champs identiques." data-ar="جنبًا إلى جنب بلغتين، والحقول المختلفة فقط مضيئة: العين تذهب مباشرة إلى القرار لا إلى قائمة من 15 حقلًا متطابقًا."></li>
-        <li class="bi" data-fr="La résolution n'écrase rien : elle ajoute un événement RES au registre ; les deux versions originales restent consultables (bouton ci-dessus)." data-ar="الحل لا يمحو شيئًا: يضيف حدث RES إلى السجل؛ والنسختان الأصليتان تبقيان قابلتين للاطلاع (الزر أعلاه)."></li>
-        <li class="bi" data-fr="Alternative écartée pour v1 : la fusion champ-par-champ (mixer quantité de B et priorité de A). Plus flexible, mais plus lente à relire sur le terrain — à décider si Aymen la veut." data-ar="بديل مستبعَد في النسخة الأولى: الدمج حقلًا بحقل (كمية من B وأولوية من A). أكثر مرونة لكن أبطأ في المراجعة الميدانية — القرار لأيمن إن أراده."></li>
-      </ul>
-    </aside>
-  </section>
-
-  <!-- ============================================================ E. VOUCHER -->
-  <section class="screen" id="scr-voucher" aria-labelledby="h-vou">
-    <div class="scr-head">
-      <h1 id="h-vou" data-i18n="vou_title">Bon de sortie — le pont papier</h1>
-      <p data-i18n="vou_sub">Le papier reste le processus réel : ce bon s'imprime, voyage avec le camion, et son QR se rescanne au retour pour fermer la boucle — le tout hors ligne.</p>
-    </div>
-    <div class="strip" role="note">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>
-      <span class="bi" data-fr="Données d'exemple (fixture) — prototype de recherche. Aucun lien avec un ministère, une armée ou un déploiement réel." data-ar="بيانات نموذجية (عينات للعرض) — نموذج بحثي. لا صلة له بأي وزارة أو جيش أو نشر فعلي."></span>
-    </div>
-
-    <div class="card" style="background:transparent;border:0;padding:0">
-      <div id="voucherSheet">
-        <div class="voucher" id="voucherDoc">
-          <div class="v-top">
-            <div>
-              <h2 class="bi" data-fr="BON DE SORTIE" data-ar="سند الإخراج">BON DE SORTIE</h2>
-              <div style="color:var(--muted);font-size:13.5px" class="bi" data-fr="Dépôt de Blida — poste 1 (fixture)" data-ar="مخزن البليدة — المحطة 1 (عينة عرض)"></div>
-            </div>
-            <div class="v-no">
-              <div><span data-i18n="vou_no">N° du bon</span> : <bdi class="code">BON-2026-0142</bdi></div>
-              <div><span data-i18n="vou_date">Date</span> : <bdi class="num">09/12/2026 — <span id="vouHour">09:05</span></bdi></div>
-              <div><span data-i18n="vou_truck">Camion</span> : <bdi class="code">T-01</bdi></div>
-            </div>
-          </div>
-
-          <dl style="display:grid;grid-template-columns:auto 1fr;gap:6px 16px;margin:0 0 16px;font-size:14.5px">
-            <dt style="color:var(--muted);font-weight:600" class="bi" data-fr="Destination" data-ar="الوجهة"></dt>
-            <dd style="margin:0;font-weight:700"><span class="bi" data-fr="Médéa Nord — unité U-12" data-ar="شمال المدية — الوحدة U-12"></span></dd>
-            <dt style="color:var(--muted);font-weight:600" class="bi" data-fr="Demande liée" data-ar="الطلب المرتبط"></dt>
-            <dd style="margin:0"><bdi class="code">R-01</bdi> · <span data-i18n="prio_high">Priorité haute</span></dd>
-            <dt style="color:var(--muted);font-weight:600" class="bi" data-fr="Émis par" data-ar="صدر من"></dt>
-            <dd style="margin:0"><span class="bi" data-fr="Amine B. — magasinier, Blida (fixture)" data-ar="أمين ب. — أمين المخزن، البليدة (عينة عرض)"></span></dd>
-          </dl>
-
-          <div class="tablewrap">
-            <table>
-              <thead><tr>
-                <th scope="col" data-i18n="th_item">Article</th>
-                <th scope="col" data-i18n="th_qty">Qté signée</th>
-                <th scope="col" data-i18n="vou_lot">Lot / remarque</th>
-              </tr></thead>
-              <tbody>
-                <tr><td><bdi class="code">WTR-500ML</bdi><span class="sub bi" data-fr="Eau potable 500 ml" data-ar="ماء الشرب 500 مل"></span></td><td class="qty num">200</td><td><span class="bi" data-fr="Lot L-118 (fixture)" data-ar="دفعة L-118 (عينة عرض)"></span></td></tr>
-                <tr><td><bdi class="code">RATION-01</bdi><span class="sub bi" data-fr="Ration individuelle" data-ar="حصة غذائية فردية"></span></td><td class="qty num">120</td><td><span class="bi" data-fr="Lot R-045 (fixture)" data-ar="دفعة R-045 (عينة عرض)"></span></td></tr>
-              </tbody>
-            </table>
-          </div>
-
-          <div class="v-grid">
-            <div class="sig">
-              <div class="sigline"><span data-i18n="sig_issuer">Signé — magasinier (Blida)</span><br><span class="bi" data-fr="Amine B. (fixture)" data-ar="أمين ب. (عينة عرض)"></span></div>
-              <div class="sigline"><span data-i18n="sig_receiver">Reçu — conducteur / unité</span><br><span class="bi" data-fr="Nom + signature (papier)" data-ar="الاسم + التوقيع (على الورق)"></span></div>
-            </div>
-            <div class="qr">
-              <!-- QR placeholder : static pattern, honestly labelled; real QR generated at build time -->
-              <svg viewBox="0 0 120 120" width="132" height="132" dir="ltr" role="img" aria-label="QR placeholder">
-                <rect x="2" y="2" width="116" height="116" fill="#fff"/>
-                <rect x="6" y="6" width="30" height="30" fill="#16232E"/><rect x="13" y="13" width="16" height="16" fill="#fff"/><rect x="17" y="17" width="8" height="8" fill="#16232E"/>
-                <rect x="84" y="6" width="30" height="30" fill="#16232E"/><rect x="91" y="13" width="16" height="16" fill="#fff"/><rect x="95" y="17" width="8" height="8" fill="#16232E"/>
-                <rect x="6" y="84" width="30" height="30" fill="#16232E"/><rect x="13" y="91" width="16" height="16" fill="#fff"/><rect x="17" y="95" width="8" height="8" fill="#16232E"/>
-                <g fill="#16232E">
-                  <rect x="44" y="6" width="8" height="8"/><rect x="58" y="14" width="14" height="8"/><rect x="44" y="22" width="8" height="14"/><rect x="66" y="30" width="8" height="8"/>
-                  <rect x="6" y="44" width="14" height="8"/><rect x="28" y="52" width="8" height="8"/><rect x="44" y="44" width="16" height="8"/><rect x="66" y="52" width="8" height="14"/><rect x="80" y="44" width="14" height="8"/><rect x="100" y="52" width="14" height="8"/>
-                  <rect x="14" y="60" width="8" height="16"/><rect x="28" y="66" width="14" height="8"/><rect x="48" y="60" width="8" height="8"/><rect x="62" y="72" width="16" height="8"/><rect x="86" y="66" width="8" height="14"/><rect x="100" y="80" width="14" height="8"/>
-                  <rect x="44" y="84" width="8" height="14"/><rect x="58" y="92" width="16" height="8"/><rect x="80" y="92" width="8" height="8"/><rect x="94" y="100" width="20" height="14"/>
-                  <rect x="108" y="6" width="6" height="6"/><rect x="6" y="108" width="6" height="6"/>
-                </g>
-              </svg>
-              <div class="qr-cap"><span class="bi" data-fr="QR de démonstration — au build, il encodera la référence du bon. ZONE À VALIDER." data-ar="رمز QR للعرض — عند البناء سيحتوي على مرجع السند. منطقة تحتاج إلى تأكيد."></span></div>
-            </div>
-          </div>
-          <p style="margin:14px 0 0;font-size:12.5px;color:var(--faint)" class="bi" data-fr="Même gabarit en arabe et en français : basculez FR / العربية en haut de page — ce bon se rend dans l'autre langue, sans changer de structure." data-ar="القالب نفسه بالعربية والفرنسية: بدّل بين FR والعربية أعلى الصفحة — سيظهر هذا السند باللغة الأخرى دون تغيير بنيته."></p>
-        </div>
-
-        <div class="v-actions">
-          <button class="btn primary" id="printBtn">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
-            <span data-i18n="print_btn">Imprimer le bon</span>
-          </button>
-          <button class="btn" id="scanBtn">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></svg>
-            <span data-i18n="scan_btn">Simuler le scan de retour</span>
-          </button>
-        </div>
-        <div class="scanstate" id="scanState" role="status">
-          <span class="bi" data-fr="✓ Scanné au retour — BON-2026-0142 rattaché à la demande R-01 (simulation de maquette : dans l'app, un événement «scan» entre au registre)." data-ar="✓ تم مسحه عند العودة — BON-2026-0142 مرتبط بالطلب R-01 (محاكاة للعرض: في التطبيق يدخل حدث «مسح» إلى السجل)."></span>
-        </div>
-      </div>
-    </div>
-
-    <aside class="notes" aria-label="Notes de conception">
-      <h2 data-i18n="notes_title">Notes de conception — à commenter</h2>
-      <ul>
-        <li class="bi" data-fr="Le papier est le pont : le bon imprimé existe hors ligne, le QR placeholder est honnêtement labellé « démonstration » plutôt que dessiné comme un vrai code." data-ar="الورق هو الجسر: السند المطبوع يعمل دون اتصال، ورمز QR التجريبي موسوم بوضوح «للعرض» بدل رسمه كرمز حقيقي."></li>
-        <li class="bi" data-fr="Scan de retour = un événement au registre, pas un statut collé sur le bon : la boucle se ferme dans la même vérité que le stock." data-ar="المسح عند العودة = حدث في السجل، لا حالة ملصقة على السند: الحلقة تُغلق في الحقيقة نفسها كالمخزون."></li>
-        <li class="bi" data-fr="Un seul gabarit AR/FR : la bascule de langue (haut de page) rend ce même bon dans l'autre langue — testez-le." data-ar="قالب واحد AR/FR: مبدّل اللغة (أعلى الصفحة) يُظهر هذا السند نفسه باللغة الأخرى — جرّبه."></li>
-      </ul>
-    </aside>
-  </section>
-
+      <div class="designnotes"><ul>
+        <li><b>Impression propre.</b> Feuille @media print : seule la zone du bon sort sur papier ; chrome et navigation masqués.</li>
+        <li><b>QR clairement identifié comme démo.</b> Aucun faussairement : la zone QR est étiquetée « emplacement à valider ».</li>
+        <li><b>Bilingue AR/FR.</b> Le même bon rend identiquement en arabe et en français (bascule en un clic en haut de page).</li>
+      </ul></div>
+    </section>
   </main>
 </div>
 
-<footer class="global">
-  <span class="bi" data-fr="Tamwin — maquette de recherche, fichier unique, aucune donnée réelle, aucun logo ni affiliation. À commenter écran par écran avant tout code." data-ar="تموين — نموذج بحثي في ملف واحد، دون بيانات حقيقية ودون أي شعار أو انتماء. يُعلَّق عليه شاشة بشاشة قبل أي كود."></span>
-</footer>
+<!-- D. Conflict card (modal) -->
+<div class="backdrop" id="confBackdrop" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <h3 data-i18n="conf.title">Conflit de synchronisation</h3>
+      <button class="btn icon ghost" onclick="closeConf()" aria-label="Fermer"><svg class="icon icon-stroke" aria-hidden="true"><use href="#icon-x"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:12px; color:var(--muted); margin-bottom:10px" data-i18n="conf.sub">Même champ modifié sur deux appareils hors ligne. Choisissez la version à conserver.</p>
+      <div class="conflict">
+        <div class="conf-head">
+          <div class="side">
+            <h3>Appareil A · Blida</h3>
+            <div class="meta"><span class="statusdot ok"></span><span>Synchronisé</span> · <span>09:14</span></div>
+          </div>
+          <div class="vs" style="font-size:20px">VS</div>
+          <div class="side">
+            <h3>Appareil B · Djelfa</h3>
+            <div class="meta"><span class="statusdot warn"></span><span>Local uniquement</span> · <span>09:31</span></div>
+          </div>
+        </div>
+        <table class="conf">
+          <thead><tr><th style="width:50%; padding:10px 16px; border-bottom:1px solid var(--line); color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.08em" data-i18n="conf.champ">Champ</th><th style="padding:10px 16px; border-bottom:1px solid var(--line); color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.08em" data-i18n="conf.appA">Appareil A</th><th style="padding:10px 16px; border-bottom:1px solid var(--line); color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.08em" data-i18n="conf.appB">Appareil B</th></tr></thead>
+          <tbody>
+            <tr><td style="font-weight:700; color:var(--ink)" data-i18n="conf.item">Article</td><td>Ciment CPJ-42,5</td><td>Ciment CPJ-42,5</td></tr>
+            <tr class="diff"><td style="font-weight:700; color:var(--ink)" data-i18n="conf.qty">Quantité</td><td class="val">20 sacs</td><td class="val">35 sacs</td></tr>
+            <tr><td style="font-weight:700; color:var(--ink)" data-i18n="conf.ref">Référence</td><td>BON-101</td><td>BON-101</td></tr>
+            <tr class="diff"><td style="font-weight:700; color:var(--ink)" data-i18n="conf.time">Heure de l'événement</td><td class="val">09:14</td><td class="val">09:31</td></tr>
+          </tbody>
+        </table>
+        <div class="actions">
+          <button class="btn sm" onclick="pickConf('A')" data-i18n="conf.pickA">Conserver la version A</button>
+          <button class="btn primary sm" onclick="pickConf('B')" data-i18n="conf.pickB">Conserver la version B</button>
+        </div>
+        <div class="note" id="confNote" hidden data-i18n="conf.done">Résolution enregistrée · REF-2026-021 · ajoutée au livret</div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn" onclick="closeConf()" data-i18n="conf.close">Fermer</button></div>
+  </div>
+</div>
 
-<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<!-- Inline SVG icon sprite (self-contained, no external assets) -->
+<svg style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="icon-home" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3z" fill="#fff"/></symbol>
+  <symbol id="icon-layout-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" fill="#fff"/><rect x="14" y="3" width="7" height="7" fill="#fff"/><rect x="14" y="14" width="7" height="7" fill="#fff"/><rect x="3" y="14" width="7" height="7" fill="#fff"/></symbol>
+  <symbol id="icon-package" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 6" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><line x1="5" y1="12" x2="19" y2="12" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="icon-truck" viewBox="0 0 24 24"><path d="M1 19h3l1.5-10h9.5l1.5 10H23m-10-8h6m-6 8H4m15 3h2m-4-2h-6m11-11h-3l-2-3H5l-2 3H2m14-2h-3l1-3 1-3" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="icon-printer" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 15h20a2 2 0 0 0 2-2v-5a2 2 0 0 0-2-2H2a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2z" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="icon-user-check" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8.5" cy="7" r="4" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><polyline points="17 21 17 14 15 11 10 16 11 10 15 16" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="icon-alert-triangle" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="9" x2="12" y2="13" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><line x1="12" y1="17" x2="12.01" y2="17" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="icon-sync" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M27 12a15 15 0 0 0-1-3M12 1a15 15 0 0 0-1 3M12 15a3 3 0 1 1 0-6M5 12a3 3 0 1 1 0-6" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="icon-wifi-off" viewBox="0 0 24 24"><line x1="1" y1="1" x2="23" y2="23" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/><path d="M21 14a8.91 8.91 0 0 0-3.07 1.23M13.17 3a10.21 10.21 0 0 1 5.66 5.66M1.73 18.27a10.21 10.21 0 0 1 5.66-5.66M22.27 11a10.21 10.21 0 0 1-5.66-5.66" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><line x1="21" y1="21" x2="16.65" y2="16.65" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="icon-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><line x1="6" y1="6" x2="18" y2="18" fill="#fff" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
 
 <script>
-"use strict";
-/* ============== i18n dictionary (chrome) ============== */
-var I18N = {
-fr:{
-  depot_blida:"Dépôt de Blida — poste de l'agent",
-  proto_chip:"Prototype — données d'exemple",
-  offline_badge:"Hors ligne — travail local sûr",
-  online_sim:"En ligne — simulation démo",
-  syncing:"Synchronisation…",
-  last_sync:"Dernière synchro", pending:"en attente",
-  sync_now:"Synchroniser", retry:"Réessayer",
-  menu_dashboard:"Tableau de bord", menu_ledger:"Registre des mouvements",
-  menu_planner:"Demandes + planificateur", menu_conflict:"Conflit de synchro", menu_voucher:"Bon de sortie (imprimable)",
-  demo_controls:"Contrôles de démo du prototype",
-  demo_online_label:"Simuler la reconnexion (réseau)",
-  demo_off:"Mode avion : activé", demo_on:"Mode avion : désactivé (en ligne)",
-  demo_reset:"Réinitialiser la démo",
-  notes_title:"Notes de conception — à commenter",
-  dash_title:"Qu'est-ce qui a besoin de moi, maintenant ?",
-  dash_sub:"Les exceptions d'abord, les chiffres ensuite. Chaque ligne dit qui agit et quelle est la prochaine étape.",
-  kpi_stock:"Unités en stock", kpi_low:"Sous le seuil minimum", kpi_req:"Demandes ouvertes", kpi_trucks:"Camions disponibles",
-  queue_title:"File d'actions — à traiter",
-  queue_sub:"Triée par urgence réelle. Le rouge est réservé aux vraies exceptions ; chaque état a une icône et un libellé, jamais la couleur seule.",
-  q1a:"Planifier", open_planner:"Ouvrir le plan", review_conflict:"Examiner", view_ledger:"Voir tout le registre",
-  recent_title:"Derniers mouvements (registre)",
-  st_low:"Stock bas", st_late:"En retard", st_review:"À examiner", st_review_short:"Conflit à examiner",
-  st_failed:"Échec", st_synced:"Synchronisé", st_queued:"En file", st_local:"Local seulement",
-  st_ready:"Prêt", st_maint:"En maintenance",
-  led_title:"Registre des mouvements — la vérité du stock",
-  led_sub:"Chaque ligne est un événement immuable : on n'édite jamais un événement, on en ajoute un nouveau. Le stock affiché est recalculé en rejouant le registre.",
-  f_type:"Type d'événement", f_search:"Rechercher (référence, article, acteur…)",
-  f_all:"Tous les types", f_receipt:"Réceptions", f_issue:"Sorties", f_transfer:"Transferts", f_adjust:"Ajustements",
-  search_ph:"Ex. RATION, BON-2026, Sara…",
-  th_time:"Heure", th_type:"Type", th_item:"Article", th_qty:"Qté signée", th_actor:"Par", th_refdoc:"Réf. document", th_state:"Synchro",
-  rows_of:"événements affichés sur",
-  replay_title:"Rejeu / audit — le stock se dérive des événements",
-  replay_btn:"Rejouer le registre et vérifier",
-  replay_events:"Événements", replay_onhand:"En stock (dérivé)", replay_check:"Contrôle",
-  replay_wait:"En attente de rejeu", replay_identical:"Identique",
-  replay_done:"Rejeu terminé à {t} — les 6 totaux sont identiques aux événements affichés.",
-  plan_title:"Demandes et plan de réapprovisionnement",
-  plan_sub:"Routes réelles (OpenStreetMap, dans la vraie application). Ici : un schéma stylisé du corridor N1, volontairement non mesuré — le « pourquoi » de chaque affectation est écrit sous chaque camion.",
-  req_title:"Demandes ouvertes",
-  req_hint:"Triées par priorité puis par heure requise. « En retard » est un libellé, pas seulement une couleur.",
-  map_title:"Corridor N1 — séquence planifiée (schéma)",
-  trucks_title:"Feuilles de chargement par camion",
-  trucks_hint:"Capacité, séquence, ETA — et une ligne « pourquoi » par affectation, dépliable.",
-  prio_high:"Priorité haute", prio_med:"Priorité moyenne", needed_by:"Requis avant",
-  truck:"Camion", cap_used:"Capacité utilisée", route_label:"Trajet",
-  why_label:"Pourquoi ce camion, dans cet ordre ?",
-  conf_title:"Conflit de synchronisation — à examiner",
-  conf_sub:"Deux appareils ont travaillé hors ligne et modifié la même demande. Aucune version n'est écrasée : comparez, choisissez, la décision est consignée au registre.",
-  dev_a:"Appareil A", dev_b:"Appareil B",
-  field_qty:"Quantité (RATION-01)", field_prio:"Priorité", field_note:"Note", field_by:"Saisi par",
-  units:"unités", choose_a:"Choisir la version A", choose_b:"Choisir la version B", chosen:"Version choisie",
-  confirm_res:"Confirmer et consigner la résolution",
-  goto_ledger_ev:"Voir les deux événements au registre",
-  conf_hint:"Choisissez d'abord une version — le bouton se débloque ensuite.",
-  res_done:"Résolution consignée : version {v} retenue par Sara M. à {t} — événement RES-2026-021 ajouté au registre. Les deux événements d'origine restent visibles et inchangés.",
-  vou_title:"Bon de sortie — le pont papier",
-  vou_sub:"Le papier reste le processus réel : ce bon s'imprime, voyage avec le camion, et son QR se rescannne au retour pour fermer la boucle — le tout hors ligne.",
-  vou_no:"N° du bon", vou_date:"Date", vou_truck:"Camion", vou_lot:"Lot / remarque",
-  sig_issuer:"Signé — magasinier (Blida)", sig_receiver:"Reçu — conducteur / unité",
-  print_btn:"Imprimer le bon", scan_btn:"Simuler le scan de retour",
-  toast_retry_offline:"Hors ligne : le réessai restera en file locale — reconnectez la simulation (panneau latéral) puis réessayez.",
-  toast_retry_ok:"Réessai réussi — ADJ-032 est maintenant synchronisé. L'événement d'origine est inchangé.",
-  toast_scan:"Scan enregistré (simulation) — BON-2026-0142 rattaché à R-01.",
-  toast_sync_done:"Synchronisation terminée — événements envoyés, dernier horodatage mis à jour.",
-  toast_still_failed:"Synchronisation terminée — 1 événement reste en échec (ADJ-032), réessai disponible.",
-  toast_pick_first:"Choisissez d'abord la version A ou B."
-},
-ar:{
-  depot_blida:"مخزن البليدة — محطة الموظف",
-  proto_chip:"نموذج أولي — بيانات للعرض",
-  offline_badge:"دون اتصال — العمل المحلي آمن",
-  online_sim:"متصل — محاكاة عرض",
-  syncing:"جارٍ المزامنة…",
-  last_sync:"آخر مزامنة", pending:"في الانتظار",
-  sync_now:"مزامنة الآن", retry:"إعادة المحاولة",
-  menu_dashboard:"لوحة المعلومات", menu_ledger:"سجل الحركات",
-  menu_planner:"الطلبات + المخطط", menu_conflict:"تعارض المزامنة", menu_voucher:"سند الإخراج (قابل للطباعة)",
-  demo_controls:"أزرار التحكم في العرض",
-  demo_online_label:"محاكاة عودة الاتصال (الشبكة)",
-  demo_off:"وضع الطيران: مفعّل", demo_on:"وضع الطيران: معطّل (متصل)",
-  demo_reset:"إعادة ضبط العرض",
-  notes_title:"ملاحظات التصميم — بانتظار تعليقك",
-  dash_title:"ما الذي يحتاج إليّ الآن؟",
-  dash_sub:"الاستثناءات أولًا ثم الأرقام. كل سطر يوضح من يتصرف وما الخطوة التالية.",
-  kpi_stock:"الوحدات في المخزون", kpi_low:"تحت الحد الأدنى", kpi_req:"الطلبات المفتوحة", kpi_trucks:"الشاحنات المتاحة",
-  queue_title:"قائمة الإجراءات — للمعالجة",
-  queue_sub:"مرتبة حسب الاستعجال الفعلي. الأحمر مخصص للاستثناءات الحقيقية فقط؛ لكل حالة أيقونة ونص، لا لون وحده أبدًا.",
-  q1a:"التخطيط", open_planner:"فتح المخطط", review_conflict:"مراجعة", view_ledger:"عرض السجل الكامل",
-  recent_title:"آخر الحركات (السجل)",
-  st_low:"مخزون منخفض", st_late:"متأخر", st_review:"للمراجعة", st_review_short:"تعارض للمراجعة",
-  st_failed:"فشل", st_synced:"تمت المزامنة", st_queued:"في الانتظار", st_local:"محلي فقط",
-  st_ready:"جاهز", st_maint:"في الصيانة",
-  led_title:"سجل الحركات — حقيقة المخزون",
-  led_sub:"كل سطر حدث لا يُعدَّل: لا نعدّل حدثًا أبدًا، بل نضيف حدثًا جديدًا. المخزون المعروض يُعاد حسابه بتشغيل السجل.",
-  f_type:"نوع الحدث", f_search:"بحث (مرجع، مادة، منفّذ…)",
-  f_all:"كل الأنواع", f_receipt:"استلامات", f_issue:"صرف", f_transfer:"تحويلات", f_adjust:"تسويات",
-  search_ph:"مثال: RATION أو BON-2026 أو Sara…",
-  th_time:"الوقت", th_type:"النوع", th_item:"المادة", th_qty:"الكمية الموقعة", th_actor:"بواسطة", th_refdoc:"مرجع المستند", th_state:"المزامنة",
-  rows_of:"حدثًا معروضًا من",
-  replay_title:"إعادة التشغيل / التدقيق — المخزون يُشتق من الأحداث",
-  replay_btn:"إعادة تشغيل السجل والتحقق",
-  replay_events:"الأحداث", replay_onhand:"في المخزون (مشتق)", replay_check:"التحقق",
-  replay_wait:"بانتظار إعادة التشغيل", replay_identical:"مطابق",
-  replay_done:"اكتملت إعادة التشغيل على {t} — المجاميع الستة مطابقة للأحداث المعروضة.",
-  plan_title:"الطلبات ومخطط إعادة التموين",
-  plan_sub:"طرق حقيقية (OpenStreetMap في التطبيق الفعلي). هنا: مخطط توضيحي لممر N1 دون قياس — سبب كل تعيين مكتوب تحت كل شاحنة.",
-  req_title:"الطلبات المفتوحة",
-  req_hint:"مرتبة حسب الأولوية ثم وقت الاستحقاق. «متأخر» نص صريح لا لون فقط.",
-  map_title:"ممر N1 — التسلسل المخطط (مخطط)",
-  trucks_title:"أوراق حمولة كل شاحنة",
-  trucks_hint:"السعة، التسلسل، وقت الوصول — وسطر «لماذا» لكل تعيين، قابل للفتح.",
-  prio_high:"أولوية عالية", prio_med:"أولوية متوسطة", needed_by:"مطلوب قبل",
-  truck:"الشاحنة", cap_used:"السعة المستخدمة", route_label:"المسار",
-  why_label:"لماذا هذه الشاحنة بهذا الترتيب؟",
-  conf_title:"تعارض المزامنة — للمراجعة",
-  conf_sub:"عمل جهازان دون اتصال وعدّلا الطلب نفسه. لا تُستبدل أي نسخة: قارن، اختر، ويُدوَّن القرار في السجل.",
-  dev_a:"الجهاز A", dev_b:"الجهاز B",
-  field_qty:"الكمية (RATION-01)", field_prio:"الأولوية", field_note:"ملاحظة", field_by:"أدخله",
-  units:"وحدة", choose_a:"اختيار النسخة A", choose_b:"اختيار النسخة B", chosen:"النسخة المختارة",
-  confirm_res:"تأكيد الحل وتدوينه",
-  goto_ledger_ev:"عرض الحدثين في السجل",
-  conf_hint:"اختر نسخة أولًا — ثم يتفعّل الزر.",
-  res_done:"تم تدوين الحل: اعتُمدت النسخة {v} من سارة م. على {t} — وأُضيف الحدث RES-2026-021 إلى السجل. الحدثان الأصليان باقيان دون تغيير.",
-  vou_title:"سند الإخراج — جسر الورق",
-  vou_sub:"الورق يبقى العملية الحقيقية: يُطبع هذا السند ويرافق الشاحنة، ويُمسح رمزه عند العودة لإغلاق الحلقة — كل ذلك دون اتصال.",
-  vou_no:"رقم السند", vou_date:"التاريخ", vou_truck:"الشاحنة", vou_lot:"الدفعة / ملاحظة",
-  sig_issuer:"التوقيع — أمين المخزن (البليدة)", sig_receiver:"الاستلام — السائق / الوحدة",
-  print_btn:"طباعة السند", scan_btn:"محاكاة المسح عند العودة",
-  toast_retry_offline:"دون اتصال: ستبقى إعادة المحاولة في الانتظار المحلي — وصّل المحاكاة (الشريط الجانبي) ثم أعد المحاولة.",
-  toast_retry_ok:"نجحت إعادة المحاولة — أصبح ADJ-032 مزامَنًا. الحدث الأصلي دون تغيير.",
-  toast_scan:"تم تسجيل المسح (محاكاة) — BON-2026-0142 مرتبط بـ R-01.",
-  toast_sync_done:"اكتملت المزامنة — أُرسلت الأحداث وحُدّث وقت آخر مزامنة.",
-  toast_still_failed:"اكتملت المزامنة — حدث واحد ما زال فاشلًا (ADJ-032)، وإعادة المحاولة متاحة.",
-  toast_pick_first:"اختر النسخة A أو B أولًا."
-}};
-function t(k){ return (I18N[LANG] && I18N[LANG][k]) || I18N.fr[k] || k; }
+// ================= i18n dictionary (FR / MSA Arabic) =================
+const I18N = {
+  'app.name': { fr:'Tamwin', ar:'تموين' },
+  'app.sub': { fr:'Gestion de stock de dépôt — hors ligne d\'abord', ar:'إدارة مخزون المستودع — العمل دون إنترنت أولاً' },
+  'sync.offline': { fr:'Hors ligne', ar:'غير متصل' },
+  'sync.unsaved': { fr:'Aucune modification en attente', ar:'لا توجد تغييرات معلقة' },
+  'sync.last': { fr:'Dernière synchro', ar:'آخر مزامنة' },
+  'sync.pending': { fr:'En attente', ar:'قيد الانتظار' },
+  'lang.fr': { fr:'FR', ar:'فرنسي' },
+  'lang.ar': { fr:'العربية', ar:'العربية' },
+  'proto.label': { fr:'Données d\'exemple (fixture) · Prototype de recherche', ar:'بيانات تجريبية (نماذج) · نموذج بحث' },
+  'nav.dashboard': { fr:'Tableau de bord', ar:'لوحة القيادة' },
+  'nav.ledger': { fr:'Journal des mouvements', ar:'دفتر الحركات' },
+  'nav.requests': { fr:'Demandes et tournées', ar:'الطلبات والجولات' },
+  'nav.voucher': { fr:'Bons et impressions', ar:'الإbons والطباعة' },
+  'side.depot': { fr:'Dépôt — Blida', ar:'المستودع — بلدية' },
+  'side.status': { fr:'Statut du dépôt', ar:'حالة المستودع' },
+  'side.open': { fr:'Ouvert', ar:'مفتوح' },
+  'side.mode': { fr:'Mode', ar:'الوضع' },
+  'side.local': { fr:'Local uniquement', ar:'محلي فقط' },
+  'dash.title': { fr:'Tableau de bord', ar:'لوحة القيادة' },
+  'dash.sub': { fr:'Ce qui nécessite votre attention maintenant, avant les analyses.', ar:'ما يحتاج إلى اهتمامك الآن، قبل التحليلات.' },
+  'dash.strip': { fr:'Dépôt ouvert · 4 demandes en attente · 1 conflit à traiter · 1 synchro échouée', ar:'المستودع مفتوح · 4 طلبات في الانتظار · تصادم واحد للمعالجة · مزامنة واحدة فاشلة' },
+  'dash.queue': { fr:'File d\'action', ar:'قائمة الإجراءات' },
+  'dash.clear': { fr:'Tout voir', ar:'عرض الكل' },
+  'dash.recent': { fr:'Événements récents (livret)', ar:'الأحداث الأخيرة (الدفتر)' },
+  'dash.all': { fr:'Voir le journal', ar:'عرض الدفتر' },
+  'led.title': { fr:'Journal des mouvements', ar:'دفتر الحركات' },
+  'led.sub': { fr:'Livret immuable : rien n\'est édité ni supprimé. Le stock se reconstitue en rejouant les événements.', ar:'دفتر غير قابل للتعديل: لا شيء يُعدّل أو يُحذف. يُعاد بناء المخزون بإعادة تشغيل الأحداث.' },
+  'led.strip': { fr:'Aucun événement n\'est modifié : chaque entrée, sortie ou ajustement reste tracé avec acteur, heure et référence.', ar:'لا يتم تعديل أي حدث: كل دخول أو خروج أو تعديل يظل مسجلًا مع العامل والوقت والمرجع.' },
+  'led.search': { fr:'Rechercher un article, une référence ou un acteur…', ar:'ابحث عن عنصر أو مرجع أو عامل…' },
+  'led.replay': { fr:'Replay / audit du stock', ar:'إعادة تشغيل / تدقيق المخزون' },
+  'led.recalc': { fr:'Recalculer le stock à partir des événements', ar:'إعادة حساب المخزون من الأحداث' },
+  'req.title': { fr:'Demandes et tournées', ar:'الطلبات والجولات' },
+  'req.sub': { fr:'Demandes ouvertes, plan de chargement par camion et corridor Blida → Laghouat (route N1).', ar:'الطلبات المفتوحة، خطة التحميل حسب الشاحنة والممر بلدية → الأغواط (الطريق ن1).' },
+  'req.strip': { fr:'La carte est un schéma stylisé, non mesuré : aucun kilomètre ni ETA n\'est présenté comme issu d\'un calcul routier réel.', ar:'الخريطة رسم تخطيطي غير مقاس: لا Kilometer ولا وقت وصول مقدّم كناتج لحساب طريق حقيقي.' },
+  'req.map': { fr:'Ordre des arrêts prévu : Blida → Médéa → Djelfa → Laghouat. Chaque arrêt garde sa raison (capacité, créneau, distance).', ar:'ترتيب التوقفات المخطط: بلدية → المدية → الجلفة → الأغواط. كل توقف يحتفظ برره (السعة، الإطار الزمني، المسافة).' },
+  'req.loads': { fr:'Fiches de chargement', ar:'بطاقات التحميل' },
+  'vou.title': { fr:'Bon de sortie', ar:'إيصال صرف' },
+  'vou.sub': { fr:'Aperçu imprimable du bon avec code QR et bloc de retour à scanner.', ar:'معاينة قابلة للطباعة للإيصال مع رمز QR وكتلة الإرجاع للمسح الضوئي.' },
+  'vou.strip': { fr:'Le QR est un emplacement de démonstration (« zone à valider ») — à remplacer par un vrai générateur QR lors de l\'implémentation.', ar:'رمز QR هو مساحة تجريبية (« مساحة للتأكيد ») — يُستبدل بمولد QR حقيقي عند التنفيذ.' },
+  'vou.bon': { fr:'Bon de sortie — Échantillon', ar:'إيصال صرف — نموذج' },
+  'vou.depot': { fr:'Dépôt de Blida · موفر بلدة', ar:'مستودع بلدية · Depôt Blida' },
+  'vou.date': { fr:'Date', ar:'التاريخ' },
+  'vou.clerk': { fr:'Préparé par', ar:'أعده' },
+  'vou.drop': { fr:'Destination', ar:'الوجهة' },
+  'vou.qr': { fr:'Code QR de retour à scanner — emplacement de démo', ar:'رمز QR للإرجاع للمسح الضوئي — مساحة تجريبية' },
+  'vou.note': { fr:'Données d\'exemple (fixture) — prototype de recherche', ar:'بيانات تجريبية (نماذج) — نموذج بحث' },
+  'vou.lang': { fr:'AR + FR — rendu identique', ar:'عربي + فرنسي — العرض identique' },
+  'vou.print': { fr:'Impression', ar:'الطباعة' },
+  'vou.btnPrint': { fr:'Imprimer le bon', ar:'طباعة الإيصال' },
+  'vou.btnScan': { fr:'Simuler le scan-retour', ar:'محاكاة المسح العكسي' },
+  'vou.total': { fr:'Total des articles', ar:'إجمالي البنود' },
+  'conf.title': { fr:'Conflit de synchronisation', ar:'تصادم المزامنة' },
+  'conf.sub': { fr:'Même champ modifié sur deux appareils hors ligne. Choisissez la version à conserver.', ar:'تم تعديل نفس الحقل على جهازين غير متصلين. اختر النسخة التي تريد الاحتفاظ بها.' },
+  'conf.champ': { fr:'Champ', ar:'الحقل' },
+  'conf.appA': { fr:'Appareil A', ar:'الجهاز أ' },
+  'conf.appB': { fr:'Appareil B', ar:'الجهاز ب' },
+  'conf.item': { fr:'Article', ar:'العنصر' },
+  'conf.qty': { fr:'Quantité', ar:'الكمية' },
+  'conf.ref': { fr:'Référence', ar:'المرجع' },
+  'conf.time': { fr:'Heure de l\'événement', ar:'وقت الحدث' },
+  'conf.pickA': { fr:'Conserver la version A', ar:'احتفظ بالنسخة أ' },
+  'conf.pickB': { fr:'Conserver la version B', ar:'احتفظ بالنسخة ب' },
+  'conf.done': { fr:'Résolution enregistrée · REF-2026-021 · ajoutée au livret', ar:'تم تسجيل الحل · المرجع ٢٠٢٦-٠٢١ · أُضيف إلى الدفتر' },
+  'conf.close': { fr:'Fermer', ar:'إغلاق' },
+  'col.item': { fr:'Article', ar:'العنصر' },
+  'col.type': { fr:'Type', ar:'النوع' },
+  'col.owner': { fr:'Responsable', ar:'المسؤول' },
+  'col.action': { fr:'Action suivante', ar:'الخطوة التالية' },
+  'col.state': { fr:'État', ar:'الحالة' },
+  'col.time': { fr:'Heure', ar:'الوقت' },
+  'col.event': { fr:'Événement', ar:'الحدث' },
+  'col.qty': { fr:'Qté signée', ar:'الكمية الموقعة' },
+  'col.actor': { fr:'Acteur', ar:'العامل' },
+  'col.ref': { fr:'Référence', ar:'المرجع' },
+  'col.req': { fr:'Demande', ar:'الطلب' },
+  'col.unit': { fr:'Unité', ar:'الوحدة' },
+  'col.drop': { fr:'Point de dépôt', ar:'نقطة التسليم' },
+  'col.prio': { fr:'Priorité', ar:'الأولوية' },
+  'col.need': { fr:'Nécessité', ar:'الاحتياج بحلول' },
+  'col.sku': { fr:'SKU', ar:'رمز sklad' },
+  'q.stocklow': { fr:'Stock bas', ar:'مخزون منخفض' },
+  'q.reqlate': { fr:'Demande en retard', ar:'طلب متأخر' },
+  'q.conflict': { fr:'Conflit de synchro', ar:'تصادم المزامنة' },
+  'q.syncerr': { fr:'Synchro échouée', ar:'فشل المزامنة' },
+  'col.designation': { fr:'Désignation', ar:'التسمية' },
+  'kpi.stock': { fr:'En stock', ar:'في المخزون' },
+  'kpi.stockLabel': { fr:'Unités en stock', ar:'وحدات في المخزون' },
+  'kpi.stockDelta': { fr:'+12 % vs minimum', ar:'+12 % مقابل الحد الأدنى' },
+  'kpi.low': { fr:'Stock bas', ar:'مخزون منخفض' },
+  'kpi.lowLabel': { fr:'Références sous le seuil', ar:'مراجع أقل من الحد الأدنى' },
+  'kpi.lowDelta': { fr:'Ciment, acier, câble', ar:'إسمنت، فولاذ، كابل' },
+  'kpi.open': { fr:'Demandes ouvertes', ar:'طلبات مفتوحة' },
+  'kpi.openLabel': { fr:'Bons à préparer', ar:'إيصالات للتحضير' },
+  'kpi.openDelta': { fr:'2 sur la route N1', ar:'اثنان على الطريق ن1' },
+  'kpi.fleet': { fr:'Camions disponibles', ar:'شاحنات متاحة' },
+  'kpi.fleetLabel': { fr:'Prêts à charger', ar:'جاهزة للتحميل' },
+  'kpi.fleetDelta': { fr:'T-01, T-02, T-03', ar:'T-01, T-02, T-03' },
+};
 
-/* ============== Language / RTL ============== */
-var LANG = "fr";
-var stateChipKeys = {synced:"st_synced", queued:"st_queued", local:"st_local", failed:"st_failed"};
-var stateChipClass = {synced:"chip ok state-chip", queued:"chip warn state-chip", local:"chip info state-chip", failed:"chip bad state-chip"};
+// ================= state =================
+let lang = 'fr';
+let syncPending = 0;
+let syncLast = '—';
+let offline = true;
 
-function applyLang(lang){
-  LANG = lang;
-  var html = document.documentElement;
-  html.lang = (lang === "ar") ? "ar" : "fr";
-  html.dir = (lang === "ar") ? "rtl" : "ltr";
-  document.getElementById("langFr").setAttribute("aria-pressed", lang === "fr" ? "true" : "false");
-  document.getElementById("langAr").setAttribute("aria-pressed", lang === "ar" ? "true" : "false");
-  document.querySelectorAll("[data-i18n]").forEach(function(el){
-    var k = el.getAttribute("data-i18n");
-    if (I18N[lang][k]) el.textContent = I18N[lang][k];
+const EVENTS = [
+  {t:'09:14', type:'Réception', item:'Ciment CPJ-42,5', qty:'+120', actor:'S. Belkadi', ref:'BON-101', state:'synced'},
+  {t:'09:22', type:'Issue', item:'Acier fer à béton', qty:'−45', actor:'S. Belkadi', ref:'REQ-004', state:'synced'},
+  {t:'09:31', type:'Réception', item:'Câble électrique 3×2,5', qty:'+80', actor:'K. Mansouri', ref:'BON-102', state:'queued'},
+  {t:'09:38', type:'Ajustement', item:'Câble électrique 3×2,5', qty:'−8', actor:'K. Mansouri', ref:'ADJ-032', state:'failed'},
+  {t:'09:45', type:'Issue', item:'Boulons M12×40', qty:'−200', actor:'S. Belkadi', ref:'REQ-005', state:'synced'},
+  {t:'10:02', type:'Transfert', item:'Ciment CPJ-42,5', qty:'−60', actor:'K. Mansouri', ref:'TRF-019', state:'local'},
+  {t:'10:11', type:'Réception', item:'Acier fer à béton', qty:'+200', actor:'S. Belkadi', ref:'BON-103', state:'queued'},
+  {t:'10:20', type:'Issue', item:'Câble électrique 3×2,5', qty:'−12', actor:'K. Mansouri', ref:'REQ-006', state:'synced'},
+  {t:'10:33', type:'Issue', item:'Boulons M12×40', qty:'−90', actor:'S. Belkadi', ref:'REQ-007', state:'synced'},
+  {t:'10:41', type:'Réception', item:'Câble électrique 3×2,5', qty:'+150', actor:'K. Mansouri', ref:'BON-104', state:'synced'},
+  {t:'10:50', type:'Ajustement', item:'Ciment CPJ-42,5', qty:'+15', actor:'S. Belkadi', ref:'ADJ-033', state:'local'},
+  {t:'10:58', type:'Issue', item:'Acier fer à béton', qty:'−110', actor:'K. Mansouri', ref:'REQ-008', state:'queued'},
+  {t:'11:05', type:'Transfert', item:'Boulons M12×40', qty:'−40', actor:'S. Belkadi', ref:'TRF-020', state:'synced'},
+];
+const REQUESTS = [
+  {id:'REQ-004', unit:'Unité de maintenance Laghouat', drop:'Laghouat — point 4', prio:'Haute', need:'12 déc.', state:'planifié', truck:'T-01'},
+  {id:'REQ-005', unit:'Chantier Médéa', drop:'Médéa — point 2', prio:'Normale', need:'11 déc.', state:'planifié', truck:'T-02'},
+  {id:'REQ-006', unit:'Unité de maintenance Djelfa', drop:'Djelfa — point 3', prio:'Urgente', need:'10 déc.', state:'en attente', truck:'—'},
+  {id:'REQ-007', unit:'Chantier Ghardaïa', drop:'Ghardaïa — point 5', prio:'Normale', need:'14 déc.', state:'en attente', truck:'—'},
+];
+const TRUCKS = [
+  {id:'T-01', cap:'1 200 kg', used:'780 kg', stops:['Blida','Médéa','Laghouat'], eta:'09:45 → 11:10'},
+  {id:'T-02', cap:'900 kg', used:'540 kg', stops:['Blida','Djelfa'], eta:'10:00 → 11:35'},
+];
+const KPI = {stock:3124, low:6, open:4, fleet:3};
+const RECENT = EVENTS.slice(0,6);
+
+// ================= render helpers =================
+function t(key){ return I18N[key][lang]; }
+function setLang(l){
+  lang = l;
+  document.documentElement.lang = l === 'ar' ? 'ar' : 'fr';
+  document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+  document.getElementById('btnLangFR').ariaPressed = l === 'fr';
+  document.getElementById('btnLangAR').ariaPressed = l === 'ar';
+  $$('[data-i18n-placeholder]').forEach(el=>{ el.placeholder = t(el.dataset.i18nPlaceholder); });
+  refreshAll();
+}
+function $(sel, root=document){ return root.querySelector(sel); }
+function $$(sel, root=document){ return Array.from(root.querySelectorAll(sel)); }
+function txt(el, key){ if(el){ el.textContent = t(key); } }
+
+// ================= sync simulation =================
+function simSync(){
+  if(syncPending === 0){ syncPending = 7; syncLast = '—'; offline = true; refreshBadges(); }
+  const step = setInterval(()=>{
+    syncPending--;
+    if(syncPending <= 0){ syncPending = 0; syncLast = new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}); offline = false; clearInterval(step); }
+    refreshBadges();
+  }, 700);
+}
+function refreshBadges(){
+  const bSync = $('#badgeSync'), bLast = $('#badgeLast'), bPend = $('#badgePending');
+  if(offline){ bSync.className='badge offline'; bSync.querySelector('.lbl').innerHTML = '<b>'+t('sync.offline')+'</b>'; bSync.querySelector('.val').textContent = t('sync.unsaved'); }
+  else { bSync.className='badge online'; bSync.querySelector('.lbl').innerHTML = '<b>'+t('sync.last')+'</b>'; bSync.querySelector('.val').textContent = syncLast; }
+  bPend.querySelector('.val').textContent = syncPending;
+  if(syncPending > 0) bPend.className='badge warn'; else bPend.className='badge online';
+}
+
+// ================= screens =================
+function show(screen){
+  $$('.screen').forEach(s=>s.hidden=true);
+  $(`#screen-${screen}`).hidden=false;
+  $$('.navbtn').forEach(b=>b.removeAttribute('aria-current'));
+  $(`.navbtn[data-screen="${screen}"]`).setAttribute('aria-current','page');
+  if(screen==='ledger') renderLedger();
+  if(screen==='requests') renderRequests();
+  if(screen==='dashboard') renderDashboard();
+  if(screen==='voucher') renderVoucher();
+}
+
+function renderDashboard(){
+  $('#kpiStock').textContent = KPI.stock.toLocaleString();
+  $('#kpiLow').textContent = KPI.low;
+  $('#kpiOpen').textContent = KPI.open;
+  $('#kpiFleet').textContent = KPI.fleet;
+  const q = $('#dashQueue');
+  const rows = [
+    {item:'Câble électrique 3×2,5', type:'Stock bas', owner:'K. Mansouri', action:'Passer commande', state:'bad'},
+    {item:'Demande Laghouat (REQ-004)', type:'Demande en retard', owner:'S. Belkadi', action:'Charger T-01', state:'warn'},
+    {item:'Conflit ADJ-032', type:'Conflit de synchro', owner:'—', action:'Choisir version B', state:'bad'},
+    {item:'Transfert TRF-019', type:'Synchro échouée', owner:'K. Mansouri', action:'Réessayer', state:'bad'},
+  ];
+  q.innerHTML = rows.map(r=>{
+    const st = {ok:'ok', warn:'warn', bad:'bad'}[r.state];
+    const qkey = { 'Stock bas':'q.stocklow', 'Demande en retard':'q.reqlate', 'Conflit de synchro':'q.conflict', 'Synchro échouée':'q.syncerr' }[r.type]||'';
+    return `<tr><td><bdi class="code" dir="ltr">${r.item}</bdi></td><td><span class="chip ${st}">${t(qkey)||r.type}</span></td><td><bdi class="code" dir="ltr">${r.owner}</bdi></td><td>${r.action}</td><td><span class="chip ${st}">${r.state==='bad'?'Échec': r.state==='warn'?'En attente':'OK'}</span></td></tr>`;
+  }).join('');
+  const rec = $('#dashRecent');
+  rec.innerHTML = RECENT.map(e=>{
+    const st = {synced:'ok', queued:'warn', local:'neutral', failed:'bad'}[e.state];
+    const stt = {synced:'Synchronisé', queued:'En file', local:'Local uniquement', failed:'Échec'}[e.state];
+    return `<tr><td>${e.t}</td><td>${e.type}</td><td><bdi class="code" dir="ltr">${e.item}</bdi></td><td class="num">${e.qty}</td><td><bdi class="code" dir="ltr">${e.ref}</bdi></td><td><span class="chip ${st}">${stt}</span></td></tr>`;
+  }).join('');
+}
+
+// Ledger
+let ledFilterType = 'all', ledSearch = '';
+function renderLedger(){
+  const sel = $('#ledFilter');
+  const types = ['all','Réception','Issue','Transfert','Ajustement'];
+  sel.innerHTML = types.map(type=>{
+    const active = ledFilterType === type ? 'active' : '';
+    const label = type==='all' ? t('led.all')||'Tous' : type;
+    return `<span class="tag ${active}" onclick="setLedFilter('${type}')">${label}</span>`;
+  }).join('');
+  const q = ledSearch.toLowerCase();
+  const list = EVENTS.filter(e=>{
+    const okType = ledFilterType==='all' || e.type===ledFilterType;
+    const okSearch = !q || e.item.toLowerCase().includes(q) || e.ref.toLowerCase().includes(q) || e.actor.toLowerCase().includes(q) || e.type.toLowerCase().includes(q);
+    return okType && okSearch;
   });
-  document.querySelectorAll("[data-i18n-ph]").forEach(function(el){
-    var k = el.getAttribute("data-i18n-ph");
-    if (I18N[lang][k]) el.setAttribute("placeholder", I18N[lang][k]);
+  $('#cntLedger').textContent = list.length;
+  const body = $('#ledBody');
+  body.innerHTML = list.map(e=>{
+    const st = {synced:'ok', queued:'warn', local:'neutral', failed:'bad'}[e.state];
+    const stt = {synced:'Synchronisé', queued:'En file', local:'Local uniquement', failed:'Échec'}[e.state];
+    const sign = e.qty.startsWith('+') ? 'ok' : 'bad';
+    return `<tr><td>${e.t}</td><td>${e.type}</td><td><bdi class="code" dir="ltr">${e.item}</bdi></td><td><span class="chip ${sign}">${e.qty}</span></td><td class="num">${e.qty}</td><td><bdi class="code" dir="ltr">${e.actor}</bdi></td><td><bdi class="code" dir="ltr">${e.ref}</bdi></td><td><span class="chip ${st}">${stt}</span></td></tr>`;
+  }).join('');
+}
+function setLedFilter(type){ ledFilterType = type; renderLedger(); }
+$('#ledSearch').addEventListener('input',(e)=>{ ledSearch = e.target.value; renderLedger(); });
+function replayLedger(){
+  const out = $('#replayOut');
+  const totals = {Réception:0, Issue:0, Transfert:0, Ajustement:0};
+  EVENTS.forEach(e=>{
+    const v = parseInt(e.qty.replace(/[^0-9-]/g,'')||'0',10);
+    totals[e.type] = (totals[e.type]||0) + v;
   });
-  document.querySelectorAll(".bi").forEach(function(el){
-    var v = el.getAttribute("data-" + lang);
-    if (v) el.textContent = v;
-  });
-  /* state chips */
-  document.querySelectorAll(".state-chip").forEach(function(chip){
-    var st = chip.getAttribute("data-state");
-    chip.className = stateChipClass[st] || "chip state-chip";
-    var txt = chip.querySelector(".state-txt");
-    if (txt) txt.textContent = t(stateChipKeys[st]);
-  });
-  refreshNetTexts();
-  updateRowCount();
+  const grand = Object.values(totals).reduce((a,b)=>a+b,0);
+  out.innerHTML = Object.entries(totals).map(([k,v])=>
+    `<div class="kpi"><div class="label">${k}</div><div class="numbig" style="font-size:20px" class="num">${v}</div></div>`).join(`
+    <div class="kpi" style="border-top:2px solid var(--green)"><div class="label" data-i18n="led.total">Total net (replay)</div><div class="numbig" style="font-size:22px" class="num">${grand}</div></div>
+  `);
+  refreshAll();
 }
 
-document.getElementById("langFr").addEventListener("click", function(){ applyLang("fr"); });
-document.getElementById("langAr").addEventListener("click", function(){ applyLang("ar"); });
-
-/* ============== Screen switching ============== */
-function showScreen(id){
-  document.querySelectorAll(".screen").forEach(function(s){ s.hidden = (s.id !== id); });
-  document.querySelectorAll(".navbtn[data-go]").forEach(function(b){
-    if (b.getAttribute("data-go") === id) b.setAttribute("aria-current","page");
-    else b.removeAttribute("aria-current");
-  });
-  var scr = document.getElementById(id);
-  if (scr) scr.removeAttribute("hidden");
-  window.scrollTo({top:0, behavior:"smooth"});
-  try { history.replaceState(null, "", "#" + id.replace("scr-","")); } catch(e){}
+// Requests
+function renderRequests(){
+  const body = $('#reqBody');
+  body.innerHTML = REQUESTS.map(r=>{
+    const prio = r.prio==='Urgente'?'bad': r.prio==='Haute'?'warn':'neutral';
+    return `<tr><td><bdi class="code" dir="ltr">${r.id}</bdi></td><td>${r.unit}</td><td>${r.drop}</td><td><span class="chip ${prio}">${r.prio}</span></td><td>${r.need}</td><td><span class="chip ${r.state==='planifié'?'ok':'neutral'}">${r.state}</span></td><td><button class="btn sm" onclick="openConf()" data-i18n="req.plan">Planifier</button></td></tr>`;
+  }).join('');
+  const sheets = $('#loadSheets');
+  sheets.innerHTML = TRUCKS.map(tr=>{
+    const pct = Math.round((parseInt(tr.used)/parseInt(tr.cap))*100);
+    return `<div style="flex:1; min-width:230px; border:1px solid var(--line); border-radius:var(--radius); padding:12px; background:var(--surface); box-shadow:var(--shadow)">
+      <div style="display:flex; justify-content:space-between; margin-bottom:8px"><div style="font-weight:800">${tr.id}</div><div style="font-size:12px; color:var(--muted)">${tr.cap}</div></div>
+      <div style="font-size:11.5px; color:var(--muted); margin-bottom:8px">${tr.stops.join(' → ')}</div>
+      <div style="background:#EEF2F1; height:8px; border-radius:4px; overflow:hidden; margin-bottom:6px"><div style="background:var(--green); width:${pct}%; height:100%"></div></div>
+      <div style="font-size:12px; color:var(--muted)">${tr.used} / ${tr.cap} utilisés · ${tr.eta}</div>
+      <div style="margin-top:8px; font-size:12px; border-top:1px solid var(--line); padding-top:8px; color:var(--green-dark); font-weight:700">${t('req.why')||'Pourquoi ce camion : capacité suffisante, créneau respecté, distance minimale sur la N1.'}</div>
+    </div>`;
+  }).join('');
 }
-document.addEventListener("click", function(ev){
-  var b = ev.target.closest("[data-go]");
-  if (b) showScreen(b.getAttribute("data-go"));
-});
-document.querySelectorAll(".navbtn[data-go]").forEach(function(b){
-  b.addEventListener("click", function(){ showScreen(b.getAttribute("data-go")); });
-});
+I18N['req.plan'] = {fr:'Planifier', ar:'جدولة'};
+I18N['req.why'] = {fr:'Pourquoi ce camion : capacité suffisante, créneau respecté, distance minimale sur la N1.', ar:'لماذا هذه الشاحنة: سعة كافية، الإطار الزمني محترم، أدنى مسافة على طريق ن1.'};
 
-/* ============== Toast ============== */
-var toastTimer = null;
-function toast(msg){
-  var el = document.getElementById("toast");
-  el.textContent = msg;
-  el.classList.add("show");
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 4200);
+// Voucher
+function renderVoucher(){
+  $('#vouDate').textContent = new Date().toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'});
+  const items = [
+    {sku:'CEM-001', des:'Ciment CPJ-42,5', unit:'sac', qty:'20'},
+    {sku:'STL-002', des:'Acier fer à béton 12 mm', unit:'barre', qty:'12'},
+    {sku:'CBL-003', des:'Câble électrique 3×2,5 mm²', unit:'mètre', qty:'50'},
+  ];
+  $('#vouItems').innerHTML = items.map(i=>`<tr><td><bdi class="code" dir="ltr">${i.sku}</bdi></td><td>${i.des}</td><td>${i.unit}</td><td class="num">${i.qty}</td></tr>`).join('');
+  $('#vouTotal').textContent = items.reduce((a,i)=>a+parseInt(i.qty),0);
+}
+function scanSim(){
+  const m = $('#scanMsg');
+  m.textContent = t('vou.btnScan')+'…';
+  setTimeout(()=>{ m.textContent = 'Bon BS-2026-0814 lu · retour enregistré au livret'; m.style.color='var(--green)'; }, 900);
 }
 
-/* ============== Sync simulation (prototype controls) ============== */
-var online = false, pending = 7, failedLeft = 1, syncing = false;
-function nowHM(){
-  var d = new Date(), p = function(n){ return (n < 10 ? "0" : "") + n; };
-  return p(d.getHours()) + ":" + p(d.getMinutes());
+// Conflict modal
+function openConf(){ $('#confBackdrop').hidden = false; $('#confNote').hidden = true; }
+function closeConf(){ $('#confBackdrop').hidden = true; }
+function pickConf(ver){
+  $('#confNote').hidden = false;
+  setTimeout(()=>{ syncPending = Math.max(0, syncPending-1); refreshBadges(); }, 600);
 }
-function refreshNetTexts(){
-  var badge = document.getElementById("netBadge");
-  var bt = document.getElementById("netBadgeText");
-  var nt = document.getElementById("netToggleTxt");
-  if (syncing){ bt.textContent = t("syncing"); }
-  else if (online){ bt.textContent = t("online_sim"); }
-  else { bt.textContent = t("offline_badge"); }
-  badge.classList.toggle("online-sim", online && !syncing);
-  badge.classList.toggle("offline", !online);
-  nt.textContent = online ? t("demo_on") : t("demo_off");
-  document.getElementById("netToggle").setAttribute("aria-pressed", online ? "true" : "false");
-  document.getElementById("syncBtn").disabled = (!online || syncing);
-  document.getElementById("pendCount").textContent = String(pending);
-}
-function setChipState(chip, st){
-  chip.setAttribute("data-state", st);
-  chip.className = stateChipClass[st];
-  var txt = chip.querySelector(".state-txt");
-  if (txt) txt.textContent = t(stateChipKeys[st]);
-}
-document.getElementById("netToggle").addEventListener("click", function(){
-  online = !online;
-  refreshNetTexts();
-});
-document.getElementById("resetBtn").addEventListener("click", function(){ location.reload(); });
 
-document.getElementById("syncBtn").addEventListener("click", function(){
-  if (!online || syncing) return;
-  syncing = true; refreshNetTexts();
-  var chips = Array.prototype.slice.call(document.querySelectorAll(".state-chip"))
-    .filter(function(c){ return c.getAttribute("data-state") === "queued" || c.getAttribute("data-state") === "local"; });
-  var i = 0;
-  function step(){
-    if (i < chips.length){
-      setChipState(chips[i], "synced"); i++;
-      pending = chips.length - i + failedLeft;
-      refreshNetTexts();
-      setTimeout(step, 380);
-    } else {
-      syncing = false;
-      pending = failedLeft;
-      document.getElementById("lastSync").textContent = nowHM();
-      refreshNetTexts();
-      toast(failedLeft > 0 ? t("toast_still_failed") : t("toast_sync_done"));
-    }
-  }
-  step();
-});
-
-document.addEventListener("click", function(ev){
-  if (!ev.target.closest(".retry-btn")) return;
-  if (!online){ toast(t("toast_retry_offline")); return; }
-  var failed = document.querySelector('.state-chip[data-state="failed"]');
-  if (failed){
-    setChipState(failed, "synced");
-    failedLeft = 0; pending = Math.max(0, pending - 1);
-    document.getElementById("lastSync").textContent = nowHM();
-    refreshNetTexts();
-  }
-  var q = document.getElementById("qFailed");
-  if (q) q.style.display = "none";
-  toast(t("toast_retry_ok"));
-});
-
-/* ============== Ledger filters ============== */
-var fType = document.getElementById("fType"), fSearch = document.getElementById("fSearch");
-function updateRowCount(){
-  var rows = document.querySelectorAll("#ledgerBody tr");
-  var vis = 0;
-  rows.forEach(function(r){ if (r.style.display !== "none") vis++; });
-  document.getElementById("rowCount").textContent = vis + " " + t("rows_of") + " " + rows.length;
-}
-function applyFilters(){
-  var type = fType.value, q = (fSearch.value || "").trim().toLowerCase();
-  document.querySelectorAll("#ledgerBody tr").forEach(function(r){
-    var okType = (type === "all") || (r.getAttribute("data-type") === type);
-    var okQ = !q || r.textContent.toLowerCase().indexOf(q) !== -1;
-    r.style.display = (okType && okQ) ? "" : "none";
-    r.classList.toggle("row-hidden", !(okType && okQ));
-  });
-  updateRowCount();
-}
-fType.addEventListener("change", applyFilters);
-fSearch.addEventListener("input", applyFilters);
-
-/* ============== Replay / audit ============== */
-document.getElementById("replayBtn").addEventListener("click", function(){
-  var sums = {}, counts = {};
-  document.querySelectorAll("#ledgerBody tr").forEach(function(r){
-    var sku = r.getAttribute("data-sku");
-    var qtyEl = r.querySelector("td.qty");
-    var qty = parseInt(qtyEl.textContent.replace(/[^\d-]/g, ""), 10);
-    sums[sku] = (sums[sku] || 0) + qty;
-    counts[sku] = (counts[sku] || 0) + 1;
-  });
-  document.querySelectorAll("#replayBody tr").forEach(function(r){
-    var sku = r.getAttribute("data-sku");
-    r.querySelector(".replay-v").textContent = String(sums[sku]);
-    r.querySelector(".replay-n").textContent = String(counts[sku]);
-    var cell = r.querySelector(".replay-c");
-    cell.innerHTML = '<span class="chip ok"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg><span>' + t("replay_identical") + "</span></span>";
-  });
-  var done = document.getElementById("replayDone");
-  document.getElementById("replayDoneTxt").textContent = t("replay_done").replace("{t}", nowHM());
-  done.style.display = "inline-flex";
-});
-
-/* ============== Conflict card ============== */
-var chosen = null;
-function pickVersion(v){
-  chosen = v;
-  document.getElementById("vcA").setAttribute("aria-pressed", v === "A" ? "true" : "false");
-  document.getElementById("vcB").setAttribute("aria-pressed", v === "B" ? "true" : "false");
-  document.getElementById("confirmResBtn").disabled = false;
-  document.getElementById("confHint").style.display = "none";
-}
-document.getElementById("vcA").addEventListener("click", function(){ pickVersion("A"); });
-document.getElementById("vcB").addEventListener("click", function(){ pickVersion("B"); });
-document.getElementById("confirmResBtn").addEventListener("click", function(){
-  if (!chosen){ toast(t("toast_pick_first")); return; }
-  var note = document.getElementById("resolvedNote");
-  document.getElementById("resolvedTxt").textContent =
-    t("res_done").replace("{v}", chosen).replace("{t}", nowHM());
-  note.classList.add("show");
-  document.getElementById("confirmResBtn").disabled = true;
-  var badge = document.getElementById("confBadge");
-  if (badge) badge.style.display = "none";
-  var q = document.getElementById("qConflict");
-  if (q) q.style.display = "none";
-  toast(t("res_done").replace("{v}", chosen).replace("{t}", nowHM()));
-});
-
-/* ============== Voucher print + scan-back ============== */
-document.getElementById("printBtn").addEventListener("click", function(){
-  var scr = document.getElementById("scr-voucher");
-  scr.classList.add("pr-workaround");
-  document.querySelectorAll(".screen").forEach(function(s){ s.hidden = (s.id !== "scr-voucher"); });
-  scr.setAttribute("id", "scr-voucher");
-  /* print CSS targets #printme; simpler: temporarily mark */
-  scr.id = "printme";
-  setTimeout(function(){ window.print(); }, 60);
-  setTimeout(function(){
-    scr.id = "scr-voucher";
-    scr.classList.remove("pr-workaround");
-    showScreen("scr-voucher");
-  }, 400);
-});
-document.getElementById("scanBtn").addEventListener("click", function(){
-  document.getElementById("scanState").classList.add("show");
-  toast(t("toast_scan"));
-});
-
-/* ============== Init ============== */
-applyLang("fr");
-refreshNetTexts();
-applyFilters();
-var h0 = location.hash.replace("#", "");
-if (h0){
-  var map = {dashboard:"scr-dashboard", ledger:"scr-ledger", planner:"scr-planner", conflict:"scr-conflict", voucher:"scr-voucher"};
-  if (map[h0]) showScreen(map[h0]);
-}
+// ================= init =================
+function refreshAll(){ renderDashboard(); renderLedger(); renderRequests(); renderVoucher(); refreshBadges(); }
+$('#btnLangFR').addEventListener('click',()=>setLang('fr'));
+$('#btnLangAR').addEventListener('click',()=>setLang('ar'));
+$('#badgePending').addEventListener('click',simSync);
+show('dashboard');
+refreshAll();
 </script>
 </body>
 </html>

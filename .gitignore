@@ -1,6 +1,8 @@
 # dependencies / build output
 node_modules/
 .next/
+*.tsbuildinfo
+next-env.d.ts
 dist/
 build/
 __pycache__/

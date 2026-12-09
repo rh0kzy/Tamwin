@@ -1,0 +1,74 @@
+[
+  {
+    "id": "REQ-004",
+    "unit": {
+      "fr": "Unité de maintenance Laghouat",
+      "ar": "وحدة صيانة الأغواط"
+    },
+    "drop": {
+      "fr": "Laghouat — point 4",
+      "ar": "الأغواط — نقطة 4"
+    },
+    "priority": "high",
+    "neededBy": {
+      "fr": "12 déc.",
+      "ar": "12 ديسمبر"
+    },
+    "state": "planned",
+    "truck": "T-01"
+  },
+  {
+    "id": "REQ-005",
+    "unit": {
+      "fr": "Chantier Médéa",
+      "ar": "ورشة المدية"
+    },
+    "drop": {
+      "fr": "Médéa — point 2",
+      "ar": "المدية — نقطة 2"
+    },
+    "priority": "normal",
+    "neededBy": {
+      "fr": "11 déc.",
+      "ar": "11 ديسمبر"
+    },
+    "state": "planned",
+    "truck": "T-02"
+  },
+  {
+    "id": "REQ-006",
+    "unit": {
+      "fr": "Unité de maintenance Djelfa",
+      "ar": "وحدة صيانة الجلفة"
+    },
+    "drop": {
+      "fr": "Djelfa — point 3",
+      "ar": "الجلفة — نقطة 3"
+    },
+    "priority": "urgent",
+    "neededBy": {
+      "fr": "10 déc.",
+      "ar": "10 ديسمبر"
+    },
+    "state": "waiting",
+    "truck": "—"
+  },
+  {
+    "id": "REQ-007",
+    "unit": {
+      "fr": "Chantier Ghardaïa",
+      "ar": "ورشة غرداية"
+    },
+    "drop": {
+      "fr": "Ghardaïa — point 5",
+      "ar": "غرداية — نقطة 5"
+    },
+    "priority": "normal",
+    "neededBy": {
+      "fr": "14 déc.",
+      "ar": "14 ديسمبر"
+    },
+    "state": "waiting",
+    "truck": "—"
+  }
+]

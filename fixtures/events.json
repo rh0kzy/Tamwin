@@ -1,0 +1,132 @@
+[
+  {
+    "id": "EVT-001",
+    "time": "09:14",
+    "type": "receipt",
+    "item": "Ciment CPJ-42,5",
+    "qtySigned": 120,
+    "actor": "S. Belkadi",
+    "ref": "BON-101",
+    "state": "synced"
+  },
+  {
+    "id": "EVT-002",
+    "time": "09:22",
+    "type": "issue",
+    "item": "Acier fer à béton",
+    "qtySigned": -45,
+    "actor": "S. Belkadi",
+    "ref": "REQ-004",
+    "state": "synced"
+  },
+  {
+    "id": "EVT-003",
+    "time": "09:31",
+    "type": "receipt",
+    "item": "Câble électrique 3×2,5",
+    "qtySigned": 80,
+    "actor": "K. Mansouri",
+    "ref": "BON-102",
+    "state": "queued"
+  },
+  {
+    "id": "EVT-004",
+    "time": "09:38",
+    "type": "adjust",
+    "item": "Câble électrique 3×2,5",
+    "qtySigned": -8,
+    "actor": "K. Mansouri",
+    "ref": "ADJ-032",
+    "state": "failed"
+  },
+  {
+    "id": "EVT-005",
+    "time": "09:45",
+    "type": "issue",
+    "item": "Boulons M12×40",
+    "qtySigned": -200,
+    "actor": "S. Belkadi",
+    "ref": "REQ-005",
+    "state": "synced"
+  },
+  {
+    "id": "EVT-006",
+    "time": "10:02",
+    "type": "transfer",
+    "item": "Ciment CPJ-42,5",
+    "qtySigned": -60,
+    "actor": "K. Mansouri",
+    "ref": "TRF-019",
+    "state": "local"
+  },
+  {
+    "id": "EVT-007",
+    "time": "10:11",
+    "type": "receipt",
+    "item": "Acier fer à béton",
+    "qtySigned": 200,
+    "actor": "S. Belkadi",
+    "ref": "BON-103",
+    "state": "queued"
+  },
+  {
+    "id": "EVT-008",
+    "time": "10:20",
+    "type": "issue",
+    "item": "Câble électrique 3×2,5",
+    "qtySigned": -12,
+    "actor": "K. Mansouri",
+    "ref": "REQ-006",
+    "state": "synced"
+  },
+  {
+    "id": "EVT-009",
+    "time": "10:33",
+    "type": "issue",
+    "item": "Boulons M12×40",
+    "qtySigned": -90,
+    "actor": "S. Belkadi",
+    "ref": "REQ-007",
+    "state": "synced"
+  },
+  {
+    "id": "EVT-010",
+    "time": "10:41",
+    "type": "receipt",
+    "item": "Câble électrique 3×2,5",
+    "qtySigned": 150,
+    "actor": "K. Mansouri",
+    "ref": "BON-104",
+    "state": "synced"
+  },
+  {
+    "id": "EVT-011",
+    "time": "10:50",
+    "type": "adjust",
+    "item": "Ciment CPJ-42,5",
+    "qtySigned": 15,
+    "actor": "S. Belkadi",
+    "ref": "ADJ-033",
+    "state": "local"
+  },
+  {
+    "id": "EVT-012",
+    "time": "10:58",
+    "type": "issue",
+    "item": "Acier fer à béton",
+    "qtySigned": -110,
+    "actor": "K. Mansouri",
+    "ref": "REQ-008",
+    "state": "queued"
+  },
+  {
+    "id": "EVT-013",
+    "time": "11:05",
+    "type": "transfer",
+    "item": "Boulons M12×40",
+    "qtySigned": -40,
+    "actor": "S. Belkadi",
+    "ref": "TRF-020",
+    "state": "synced"
+  }
+]

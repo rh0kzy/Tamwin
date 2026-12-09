@@ -1,0 +1,31 @@
+[
+  {
+    "id": "T-01",
+    "capacityKg": 1200,
+    "usedKg": 780,
+    "stops": [
+      "Blida",
+      "Médéa",
+      "Laghouat"
+    ],
+    "eta": "09:45 → 11:10",
+    "why": {
+      "fr": "Pourquoi ce camion : capacité suffisante, créneau respecté, distance minimale sur la N1.",
+      "ar": "لماذا هذه الشاحنة: سعة كافية، الإطار الزمني محترم، أدنى مسافة على طريق ن1."
+    }
+  },
+  {
+    "id": "T-02",
+    "capacityKg": 900,
+    "usedKg": 540,
+    "stops": [
+      "Blida",
+      "Djelfa"
+    ],
+    "eta": "10:00 → 11:35",
+    "why": {
+      "fr": "Pourquoi ce camion : capacité suffisante, créneau respecté, distance minimale sur la N1.",
+      "ar": "لماذا هذه الشاحنة: سعة كافية، الإطار الزمني محترم، أدنى مسافة على طريق ن1."
+    }
+  }
+]
