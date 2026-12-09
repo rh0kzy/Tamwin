@@ -50,6 +50,38 @@ test('browser-store labels are present', () => {
   }
 });
 
+test('P0 store-rollout labels are present in fr and ar', () => {
+  for (const key of [
+    'type.expire',
+    'form.note',
+    'form.qtySigned',
+    'store.insufficient',
+    'store.reasonRequired',
+    'dash.stripState',
+    'dash.stripOpen',
+    'dash.stripPending',
+    'dash.stripLow',
+    'kpi.events',
+    'kpi.eventsLabel',
+    'dash.kpiEventsDelta',
+    'dash.kpiLowNone',
+    'dash.actionOrder',
+    'dash.actionSeeRequests',
+    'dash.actionSyncPending',
+    'dash.queueEmpty',
+    'req.empty',
+    'vou.selectRef',
+    'vou.empty',
+    'vou.from',
+    'conf.error',
+    'conf.saving',
+  ]) {
+    assert.ok(key in messages, `${key} missing from messages.json`);
+    assert.ok(messages[key].fr.trim().length > 0, `${key}.fr empty`);
+    assert.ok(messages[key].ar.trim().length > 0, `${key}.ar empty`);
+  }
+});
+
 test('labels that bypassed the dictionary before are present', () => {
   for (const key of ['map.corridorLabel', 'common.languageGroup', 'common.navigation', 'meta.description']) {
     assert.ok(key in messages, `${key} missing from messages.json`);

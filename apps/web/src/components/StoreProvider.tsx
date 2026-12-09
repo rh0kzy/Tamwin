@@ -9,7 +9,7 @@ import {
   useState,
   type ReactNode,
 } from 'react';
-import { EVENTS } from '@/lib/fixtures';
+import { EVENTS, REQUESTS } from '@/lib/fixtures';
 import { createSqlJsLedgerStore, type LedgerStore } from '@/lib/store/ledgerStore';
 import {
   appendWithLatestBytes,
@@ -19,12 +19,14 @@ import {
   saveDeviceId,
   withLedgerWriteLock,
 } from '@/lib/store/persist';
-import { seedFromEvents } from '@/lib/store/seed';
+import { seedFromEvents, seedRequestsFromFixture } from '@/lib/store/seed';
 import { createUlidGenerator } from '@/lib/store/ulid';
 import type {
   AppendEventInput,
   DepotRecord,
+  DropPointRecord,
   ItemRecord,
+  RequestRecord,
   StockEventRecord,
   StoreReplayResult,
 } from '@/lib/types';
@@ -35,7 +37,10 @@ export interface StoreContextValue {
   events: StockEventRecord[];
   items: ItemRecord[];
   depots: DepotRecord[];
+  requests: RequestRecord[];
+  dropPoints: DropPointRecord[];
   replayResult: StoreReplayResult | null;
+  /** Derived from the outbox flag on each event (synced=true only); kept for existing consumers. */
   syncedIds: ReadonlySet<string>;
   appendEvent(input: AppendEventInput): Promise<void>;
   refresh(): Promise<void>;
@@ -46,7 +51,6 @@ const StoreContext = createContext<StoreContextValue | null>(null);
 interface InitializedStore {
   store: LedgerStore;
   deviceId: string;
-  syncedIds: Set<string>;
 }
 
 // Module-level promise: StrictMode double-mounts must init (and seed) once.
@@ -71,13 +75,12 @@ async function initStoreOnce(): Promise<InitializedStore> {
         await store.init();
         const bytes = await loadDbBytes();
         if (bytes) await store.importBytes(bytes);
-        const before = await store.listEvents();
-        await seedFromEvents(store, EVENTS, deviceId);
-        const after = await store.listEvents();
-        const syncedIds = new Set(
-          (before.length > 0 ? before : after).map((e) => e.id),
-        );
-        return { store, deviceId, syncedIds };
+        // Fixtures seed a fresh DB once (tagged sample); afterwards every
+        // view reads the store. Synced state now comes from the outbox
+        // flag (all false until the hub slice marks events synced).
+        const seed = await seedFromEvents(store, EVENTS, deviceId);
+        await seedRequestsFromFixture(store, REQUESTS, deviceId, seed.depotId);
+        return { store, deviceId };
       } catch (err) {
         initPromise = null;
         throw err;
@@ -93,6 +96,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [events, setEvents] = useState<StockEventRecord[]>([]);
   const [items, setItems] = useState<ItemRecord[]>([]);
   const [depots, setDepots] = useState<DepotRecord[]>([]);
+  const [requests, setRequests] = useState<RequestRecord[]>([]);
+  const [dropPoints, setDropPoints] = useState<DropPointRecord[]>([]);
   const [replayResult, setReplayResult] = useState<StoreReplayResult | null>(null);
   const [syncedIds, setSyncedIds] = useState<ReadonlySet<string>>(new Set());
   const storeRef = useRef<LedgerStore | null>(null);
@@ -101,15 +106,21 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const refresh = useCallback(async (): Promise<void> => {
     const store = storeRef.current;
     if (!store) return;
-    const [nextEvents, nextItems, nextDepots, nextReplay] = await Promise.all([
-      store.listEvents(),
-      store.listItems(),
-      store.listDepots(),
-      store.replay(),
-    ]);
+    const [nextEvents, nextItems, nextDepots, nextRequests, nextDropPoints, nextReplay] =
+      await Promise.all([
+        store.listEvents(),
+        store.listItems(),
+        store.listDepots(),
+        store.listRequests(),
+        store.listDropPoints(),
+        store.replay(),
+      ]);
     setEvents(nextEvents);
     setItems(nextItems);
     setDepots(nextDepots);
+    setRequests(nextRequests);
+    setDropPoints(nextDropPoints);
+    setSyncedIds(new Set(nextEvents.filter((e) => e.synced).map((e) => e.id)));
     setReplayResult(nextReplay);
   }, []);
 
@@ -120,7 +131,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (cancelled) return;
         storeRef.current = initialized.store;
         deviceIdRef.current = initialized.deviceId;
-        setSyncedIds(initialized.syncedIds);
         await refresh();
         if (!cancelled) setReady(true);
       })
@@ -160,6 +170,8 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     events,
     items,
     depots,
+    requests,
+    dropPoints,
     replayResult,
     syncedIds,
     appendEvent,

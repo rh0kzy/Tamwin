@@ -288,8 +288,8 @@
     "ar": "احتفظ بالنسخة ب"
   },
   "conf.done": {
-    "fr": "Résolution enregistrée · REF-2026-021 · ajoutée au livret",
-    "ar": "تم تسجيل الحل · المرجع ٢٠٢٦-٠٢١ · أُضيف إلى الدفتر"
+    "fr": "Résolution enregistrée au livret",
+    "ar": "سُجّل الحل في الدفتر"
   },
   "conf.close": {
     "fr": "Fermer",
@@ -388,8 +388,8 @@
     "ar": "وحدات في المخزون"
   },
   "kpi.stockDelta": {
-    "fr": "+12 % vs minimum",
-    "ar": "+12 % مقابل الحد الأدنى"
+    "fr": "unités positives rejouées",
+    "ar": "وحدات موجبة أُعيد تشغيلها"
   },
   "kpi.low": {
     "fr": "Stock bas",
@@ -504,8 +504,8 @@
     "ar": "في الانتظار"
   },
   "vou.scanDone": {
-    "fr": "Bon BS-2026-0814 lu · retour enregistré au livret",
-    "ar": "تمت قراءة الإيصال BS-2026-0814 · سُجّل الإرجاع في الدفتر"
+    "fr": "Scan simulé : aucun retour enregistré (prototype)",
+    "ar": "مسح محاكى: لم يُسجّل أي إرجاع (نموذج أولي)"
   },
   "common.vs": {
     "fr": "VS",
@@ -626,5 +626,97 @@
   "notes.voucher.3.body": {
     "fr": "Le même bon rend identiquement en arabe et en français (bascule en un clic en haut de page).",
     "ar": "الإيصال نفسه يظهر بشكل متطابق بالعربية والفرنسية (تبديل بنقرة واحدة في الأعلى)."
+  },
+  "type.expire": {
+    "fr": "Péremption",
+    "ar": "انتهاء الصلاحية"
+  },
+  "form.note": {
+    "fr": "Motif / remarque",
+    "ar": "السبب / ملاحظة"
+  },
+  "form.qtySigned": {
+    "fr": "Variation signée",
+    "ar": "التغير الموقّع"
+  },
+  "store.insufficient": {
+    "fr": "Stock insuffisant : la quantité dépasse le stock en main pour cet article.",
+    "ar": "مخزون غير كافٍ: الكمية تتجاوز المخزون المتوفر لهذا العنصر."
+  },
+  "store.reasonRequired": {
+    "fr": "Un motif est requis pour un ajustement ou une péremption.",
+    "ar": "السبب مطلوب للتسوية أو انتهاء الصلاحية."
+  },
+  "dash.stripState": {
+    "fr": "Dépôt ouvert",
+    "ar": "المستودع مفتوح"
+  },
+  "dash.stripOpen": {
+    "fr": "demande(s) ouverte(s)",
+    "ar": "طلب(ات) مفتوح(ة)"
+  },
+  "dash.stripPending": {
+    "fr": "événement(s) local(aux) en attente du hub",
+    "ar": "حدث(أحداث) محلية بانتظار المزامنة"
+  },
+  "dash.stripLow": {
+    "fr": "référence(s) basse(s)",
+    "ar": "مرجع(مراجع) منخفضة"
+  },
+  "kpi.events": {
+    "fr": "Événements au journal",
+    "ar": "أحداث في الدفتر"
+  },
+  "kpi.eventsLabel": {
+    "fr": "Événements rejoués depuis le store local",
+    "ar": "أحداث أُعيد تشغيلها من المخزن المحلي"
+  },
+  "dash.kpiEventsDelta": {
+    "fr": "en attente locale (hub absent)",
+    "ar": "محلية بانتظار المزامنة"
+  },
+  "dash.kpiLowNone": {
+    "fr": "Aucune référence basse",
+    "ar": "لا مرجع منخفض"
+  },
+  "dash.actionOrder": {
+    "fr": "Passer commande",
+    "ar": "تقديم طلب"
+  },
+  "dash.actionSeeRequests": {
+    "fr": "Voir les demandes",
+    "ar": "عرض الطلبات"
+  },
+  "dash.actionSyncPending": {
+    "fr": "Reste local — hub non connecté",
+    "ar": "يبقى محلياً — المزامنة غير متصلة"
+  },
+  "dash.queueEmpty": {
+    "fr": "Aucune exception : dépôt à jour.",
+    "ar": "لا استثناءات: المستودع محدّث."
+  },
+  "req.empty": {
+    "fr": "Aucune demande dans le store local.",
+    "ar": "لا توجد طلبات في المخزن المحلي."
+  },
+  "vou.selectRef": {
+    "fr": "Bon (référence d'événement)",
+    "ar": "الإيصال (مرجع الحدث)"
+  },
+  "vou.empty": {
+    "fr": "Aucun événement de sortie dans le store local.",
+    "ar": "لا أحداث صرف في المخزن المحلي."
+  },
+  "vou.from": {
+    "fr": "Dépôt :",
+    "ar": "المستودع:"
+  },
+  "conf.error": {
+    "fr": "La résolution n'a pas pu être enregistrée dans le registre local.",
+    "ar": "تعذّر تسجيل الحل في السجل المحلي."
+  },
+  "conf.saving": {
+    "fr": "Enregistrement…",
+    "ar": "جارٍ التسجيل…"
   }
 }

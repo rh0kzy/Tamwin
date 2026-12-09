@@ -120,6 +120,14 @@ export interface StockEventRecord {
   recordedAt: string;
   note: string;
   updatedAt: string;
+  /**
+   * Outbox flag (P0): false = local-only, waiting for the hub slice to
+   * mark it synced. Lives in the separate event_sync table so marking an
+   * event synced never rewrites the immutable stock_events row (M-2).
+   * Optional because the sync/csv libs construct StockEventRecord
+   * literals without it (undefined = unsynced); LedgerStore always sets it.
+   */
+  synced?: boolean;
 }
 
 export interface ItemRecord {
@@ -128,6 +136,47 @@ export interface ItemRecord {
   nameFr: string;
   nameAr: string;
   unit: string;
+  category?: string;
+  shelfLifeDays?: number | null;
+  /** Sample threshold seeded per item; null/absent = no threshold (UI falls back to on-hand <= 0). */
+  minStock?: number | null;
+}
+
+export type RequestPriority = 'urgent' | 'high' | 'normal';
+export type RequestStatus = 'planned' | 'waiting' | string;
+
+export interface DropPointRecord {
+  id: string;
+  labelFr: string;
+  labelAr: string;
+  lat?: number | null;
+  lng?: number | null;
+  windowStart?: string | null;
+  windowEnd?: string | null;
+}
+
+export interface RequestRecord {
+  id: string;
+  unitFr: string;
+  unitAr: string;
+  depotId: string;
+  dropPointId: string;
+  priority: RequestPriority;
+  neededByFr: string;
+  neededByAr: string;
+  status: RequestStatus;
+  createdBy: string;
+  originDeviceId: string;
+  updatedAt: string;
+}
+
+export interface RequestLineRecord {
+  id: string;
+  requestId: string;
+  itemId: string;
+  qty: number;
+  originDeviceId: string;
+  updatedAt: string;
 }
 
 export interface DepotRecord {

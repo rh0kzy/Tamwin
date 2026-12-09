@@ -1,6 +1,14 @@
-import type { StockEvent } from '../types.ts';
+import type { ResupplyRequest, StockEvent } from '../types.ts';
 import type { LedgerStore } from './ledgerStore.ts';
 import { createUlidGenerator } from './ulid.ts';
+
+/** Sample min-stock thresholds per seeded item (fixture data, labelled sample). */
+const SAMPLE_MIN_STOCK: Record<string, number> = {
+  'Ciment CPJ-42,5': 100,
+  'Acier fer à béton': 100,
+  'Câble électrique 3×2,5': 50,
+  'Boulons M12×40': 0,
+};
 
 export interface SeedResult {
   depotId: string;
@@ -61,6 +69,7 @@ export async function seedFromEvents(
         nameFr: event.item,
         nameAr: event.item,
         unit: '',
+        minStock: SAMPLE_MIN_STOCK[event.item] ?? 0,
       });
     }
   }
@@ -82,10 +91,71 @@ export async function seedFromEvents(
         actor: event.actor,
         occurredAt,
         recordedAt: occurredAt,
-        note: '',
+        // Tagged sample: these rows exist only to seed a fresh DB once.
+        note: 'fixture-sample',
       };
     }),
   );
 
   return { depotId, itemIdByName };
+}
+
+export interface SeedRequestsResult {
+  dropPointIdByLabel: Record<string, string>;
+}
+
+/**
+ * Seed resupply requests + their drop points once from the fixture
+ * (sample data). Idempotent: a no-op when requests already exist.
+ * The fixture carries no request lines, so request_lines stay empty
+ * until the planner slice writes real lines — nothing is invented here.
+ * The fixture `truck` field is planner output, not request data, and is
+ * deliberately not stored on the request.
+ */
+export async function seedRequestsFromFixture(
+  store: LedgerStore,
+  requests: ResupplyRequest[],
+  deviceId: string,
+  depotId: string,
+): Promise<SeedRequestsResult> {
+  const existing = await store.listRequests();
+  if (existing.length > 0) {
+    const drops = await store.listDropPoints();
+    const dropPointIdByLabel: Record<string, string> = {};
+    for (const drop of drops) dropPointIdByLabel[drop.labelFr] = drop.id;
+    return { dropPointIdByLabel };
+  }
+
+  let currentMs = Date.parse('2026-12-09T00:00:00Z');
+  const nextId = createUlidGenerator(() => currentMs, lcgRand(20261210));
+  const dropPointIdByLabel: Record<string, string> = {};
+
+  for (const request of requests) {
+    if (!dropPointIdByLabel[request.drop.fr]) {
+      const dropId = nextId();
+      dropPointIdByLabel[request.drop.fr] = dropId;
+      await store.upsertDropPoint({
+        id: dropId,
+        labelFr: request.drop.fr,
+        labelAr: request.drop.ar,
+      });
+    }
+    await store.upsertRequest({
+      id: request.id,
+      unitFr: request.unit.fr,
+      unitAr: request.unit.ar,
+      depotId,
+      dropPointId: dropPointIdByLabel[request.drop.fr],
+      priority: request.priority,
+      neededByFr: request.neededBy.fr,
+      neededByAr: request.neededBy.ar,
+      status: request.state,
+      createdBy: '',
+      originDeviceId: deviceId,
+      updatedAt: '2026-12-09T00:00:00Z',
+    });
+    currentMs += 1000;
+  }
+
+  return { dropPointIdByLabel };
 }

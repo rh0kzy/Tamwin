@@ -1,62 +1,97 @@
 'use client';
 
+import { useMemo } from 'react';
 import { useConflict } from '@/components/ConflictModal';
+import { useStore } from '@/components/StoreProvider';
 import { Code, DesignNotes, ScreenHead, Strip } from '@/components/ui';
-import { CORRIDOR, REQUESTS, TRUCKS } from '@/lib/fixtures';
+import { CORRIDOR, TRUCKS } from '@/lib/fixtures';
 import { useLang } from '@/lib/i18n';
 
+/**
+ * Requests table is store-backed (P0): rows come from the requests /
+ * drop_points tables seeded once from fixtures. The corridor schematic
+ * and truck load sheets remain fixture sample data — real routing is
+ * the parallel planner slice's job, and the strip below says so.
+ */
 export default function RequestsPage() {
   const { lang, t } = useLang();
   const { openConflict } = useConflict();
+  const { ready, error, requests, dropPoints } = useStore();
+
+  const dropLabelById = useMemo(
+    () =>
+      new Map(
+        dropPoints.map((d) => [d.id, lang === 'ar' ? d.labelAr : d.labelFr]),
+      ),
+    [dropPoints, lang],
+  );
 
   return (
     <section className="screen" id="screen-requests">
       <ScreenHead title={t('req.title')} sub={t('req.sub')} />
       <Strip tone="warn">{t('req.strip')}</Strip>
 
-      <div className="tablewrap">
-        <table>
-          <thead>
-            <tr>
-              <th>{t('col.req')}</th>
-              <th>{t('col.unit')}</th>
-              <th>{t('col.drop')}</th>
-              <th>{t('col.prio')}</th>
-              <th>{t('col.need')}</th>
-              <th>{t('col.state')}</th>
-              <th>{t('col.action')}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {REQUESTS.map((r) => {
-              const prioCls = r.priority === 'urgent' ? 'bad' : r.priority === 'high' ? 'warn' : 'neutral';
-              return (
-                <tr key={r.id}>
-                  <td>
-                    <Code>{r.id}</Code>
-                  </td>
-                  <td>{r.unit[lang]}</td>
-                  <td>{r.drop[lang]}</td>
-                  <td>
-                    <span className={`chip ${prioCls}`}>{t(`prio.${r.priority}`)}</span>
-                  </td>
-                  <td>{r.neededBy[lang]}</td>
-                  <td>
-                    <span className={`chip ${r.state === 'planned' ? 'ok' : 'neutral'}`}>
-                      {t(`reqState.${r.state}`)}
-                    </span>
-                  </td>
-                  <td>
-                    <button type="button" className="btn sm" onClick={openConflict}>
-                      {t('req.plan')}
-                    </button>
-                  </td>
+      {error ? (
+        <div className="section" role="alert">
+          <p>{t('store.error')}</p>
+          <p>
+            <Code>{error}</Code>
+          </p>
+        </div>
+      ) : null}
+      {!ready && !error ? <p role="status">{t('store.loading')}</p> : null}
+
+      {ready && !error ? (
+        <div className="tablewrap">
+          <table>
+            <thead>
+              <tr>
+                <th>{t('col.req')}</th>
+                <th>{t('col.unit')}</th>
+                <th>{t('col.drop')}</th>
+                <th>{t('col.prio')}</th>
+                <th>{t('col.need')}</th>
+                <th>{t('col.state')}</th>
+                <th>{t('col.action')}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {requests.map((r) => {
+                const prioCls =
+                  r.priority === 'urgent' ? 'bad' : r.priority === 'high' ? 'warn' : 'neutral';
+                return (
+                  <tr key={r.id}>
+                    <td>
+                      <Code>{r.id}</Code>
+                    </td>
+                    <td>{lang === 'ar' ? r.unitAr : r.unitFr}</td>
+                    <td>{dropLabelById.get(r.dropPointId) ?? r.dropPointId}</td>
+                    <td>
+                      <span className={`chip ${prioCls}`}>{t(`prio.${r.priority}`)}</span>
+                    </td>
+                    <td>{lang === 'ar' ? r.neededByAr : r.neededByFr}</td>
+                    <td>
+                      <span className={`chip ${r.status === 'planned' ? 'ok' : 'neutral'}`}>
+                        {t(`reqState.${r.status}`)}
+                      </span>
+                    </td>
+                    <td>
+                      <button type="button" className="btn sm" onClick={openConflict}>
+                        {t('req.plan')}
+                      </button>
+                    </td>
+                  </tr>
+                );
+              })}
+              {requests.length === 0 ? (
+                <tr>
+                  <td colSpan={7}>{t('req.empty')}</td>
                 </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
+              ) : null}
+            </tbody>
+          </table>
+        </div>
+      ) : null}
 
       {/* Corridor schematic: never mirrored (dir=ltr), numbers/codes stay LTR. */}
       <div className="mapwrap" dir="ltr">

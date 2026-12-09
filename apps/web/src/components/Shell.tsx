@@ -3,8 +3,8 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import type { ReactNode } from 'react';
-import { EVENTS, REQUESTS } from '@/lib/fixtures';
 import { useLang } from '@/lib/i18n';
+import { useStore } from './StoreProvider';
 import { Icon } from './Icon';
 import { RegisterSW } from './RegisterSW';
 
@@ -19,12 +19,29 @@ interface NavItem {
 export function Shell({ children }: { children: ReactNode }) {
   const { lang, setLang, t } = useLang();
   const pathname = usePathname();
-  const pending = EVENTS.filter((e) => e.state === 'queued' || e.state === 'failed').length;
+  // Store-backed counts (P0): ledger/requests totals and the pending
+  // badge come from the local store + outbox flag, never fixtures.
+  const { ready, events, requests, depots } = useStore();
+  const pending = events.filter((e) => !e.synced).length;
+  const depot = depots[0];
+  const depotName = depot ? (lang === 'ar' ? depot.nameAr : depot.nameFr) : t('side.depot');
 
   const nav: NavItem[] = [
     { href: '/', screen: 'dashboard', labelKey: 'nav.dashboard', icon: 'icon-layout-dashboard' },
-    { href: '/ledger', screen: 'ledger', labelKey: 'nav.ledger', icon: 'icon-package', count: EVENTS.length },
-    { href: '/requests', screen: 'requests', labelKey: 'nav.requests', icon: 'icon-truck', count: REQUESTS.length },
+    {
+      href: '/ledger',
+      screen: 'ledger',
+      labelKey: 'nav.ledger',
+      icon: 'icon-package',
+      count: ready ? events.length : undefined,
+    },
+    {
+      href: '/requests',
+      screen: 'requests',
+      labelKey: 'nav.requests',
+      icon: 'icon-truck',
+      count: ready ? requests.length : undefined,
+    },
     { href: '/voucher', screen: 'voucher', labelKey: 'nav.voucher', icon: 'icon-printer' },
   ];
 
@@ -60,7 +77,7 @@ export function Shell({ children }: { children: ReactNode }) {
             <Icon id="icon-sync" variant="stroke" />
             <span className="lbl">{t('sync.pending')}</span>
             <span className="val num" dir="ltr">
-              {pending}
+              {ready ? pending : '—'}
             </span>
           </span>
           <div className="langtoggle" role="group" aria-label={t('common.languageGroup')}>
@@ -93,7 +110,7 @@ export function Shell({ children }: { children: ReactNode }) {
             );
           })}
           <div className="sidebox">
-            <h3>{t('side.depot')}</h3>
+            <h3>{depotName}</h3>
             <div className="switchrow">
               <span className="grow">{t('side.status')}</span>
               <span className="chip ok">{t('side.open')}</span>

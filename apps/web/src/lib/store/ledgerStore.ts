@@ -1,8 +1,11 @@
 import type {
   AppendEventInput,
   DepotRecord,
+  DropPointRecord,
   EventType,
   ItemRecord,
+  RequestLineRecord,
+  RequestRecord,
   StockEventRecord,
   StoreReplayResult,
 } from '../types.ts';
@@ -16,9 +19,17 @@ export interface LedgerStore {
   upsertItem(item: ItemRecord): Promise<ItemRecord>;
   appendEvent(input: AppendEventInput): Promise<StockEventRecord>;
   appendEventsBatch(inputs: AppendEventInput[]): Promise<StockEventRecord[]>;
+  /** Hub-slice hook: flag events synced in the outbox table (never rewrites stock_events). */
+  markEventsSynced(ids: string[]): Promise<void>;
   listEvents(): Promise<StockEventRecord[]>;
   listItems(): Promise<ItemRecord[]>;
   listDepots(): Promise<DepotRecord[]>;
+  upsertDropPoint(drop: DropPointRecord): Promise<DropPointRecord>;
+  listDropPoints(): Promise<DropPointRecord[]>;
+  upsertRequest(request: RequestRecord): Promise<RequestRecord>;
+  listRequests(): Promise<RequestRecord[]>;
+  upsertRequestLine(line: RequestLineRecord): Promise<RequestLineRecord>;
+  listRequestLines(requestId?: string): Promise<RequestLineRecord[]>;
   replay(): Promise<StoreReplayResult>;
   exportBytes(): Uint8Array;
   importBytes(bytes: Uint8Array): Promise<void>;
@@ -151,11 +162,158 @@ class SqlJsLedgerStore implements LedgerStore {
   async upsertItem(item: ItemRecord): Promise<ItemRecord> {
     this.requireDb();
     this.runOne(
-      `INSERT INTO items (id, sku, name_fr, name_ar, unit) VALUES (?, ?, ?, ?, ?)
-       ON CONFLICT(id) DO UPDATE SET sku = excluded.sku, name_fr = excluded.name_fr, name_ar = excluded.name_ar, unit = excluded.unit`,
-      [item.id, item.sku, item.nameFr, item.nameAr, item.unit],
+      `INSERT INTO items (id, sku, name_fr, name_ar, unit, category, shelf_life_days, min_stock)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET sku = excluded.sku, name_fr = excluded.name_fr, name_ar = excluded.name_ar, unit = excluded.unit,
+         category = excluded.category, shelf_life_days = excluded.shelf_life_days, min_stock = excluded.min_stock`,
+      [
+        item.id,
+        item.sku,
+        item.nameFr,
+        item.nameAr,
+        item.unit,
+        item.category ?? null,
+        item.shelfLifeDays ?? null,
+        item.minStock ?? null,
+      ],
     );
     return item;
+  }
+
+  async upsertDropPoint(drop: DropPointRecord): Promise<DropPointRecord> {
+    this.requireDb();
+    this.runOne(
+      `INSERT INTO drop_points (id, label_fr, label_ar, lat, lng, window_start, window_end, origin_device_id, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, NULL, NULL)
+       ON CONFLICT(id) DO UPDATE SET label_fr = excluded.label_fr, label_ar = excluded.label_ar,
+         lat = excluded.lat, lng = excluded.lng, window_start = excluded.window_start, window_end = excluded.window_end`,
+      [
+        drop.id,
+        drop.labelFr,
+        drop.labelAr,
+        drop.lat ?? null,
+        drop.lng ?? null,
+        drop.windowStart ?? null,
+        drop.windowEnd ?? null,
+      ],
+    );
+    return drop;
+  }
+
+  async listDropPoints(): Promise<DropPointRecord[]> {
+    this.requireDb();
+    return this.queryAll(
+      'SELECT id, label_fr, label_ar, lat, lng, window_start, window_end FROM drop_points ORDER BY label_fr',
+    ).map((r) => ({
+      id: String(r.id),
+      labelFr: String(r.label_fr),
+      labelAr: String(r.label_ar),
+      lat: r.lat == null ? null : Number(r.lat),
+      lng: r.lng == null ? null : Number(r.lng),
+      windowStart: r.window_start == null ? null : String(r.window_start),
+      windowEnd: r.window_end == null ? null : String(r.window_end),
+    }));
+  }
+
+  async upsertRequest(request: RequestRecord): Promise<RequestRecord> {
+    this.requireDb();
+    this.runOne(
+      `INSERT INTO requests (id, unit_label_fr, unit_label_ar, depot_id, drop_point_id, priority, needed_by_fr, needed_by_ar, status, created_by, origin_device_id, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET unit_label_fr = excluded.unit_label_fr, unit_label_ar = excluded.unit_label_ar,
+         depot_id = excluded.depot_id, drop_point_id = excluded.drop_point_id, priority = excluded.priority,
+         needed_by_fr = excluded.needed_by_fr, needed_by_ar = excluded.needed_by_ar, status = excluded.status,
+         created_by = excluded.created_by, origin_device_id = excluded.origin_device_id, updated_at = excluded.updated_at`,
+      [
+        request.id,
+        request.unitFr,
+        request.unitAr,
+        request.depotId,
+        request.dropPointId,
+        request.priority,
+        request.neededByFr,
+        request.neededByAr,
+        request.status,
+        request.createdBy,
+        request.originDeviceId,
+        request.updatedAt,
+      ],
+    );
+    return request;
+  }
+
+  async listRequests(): Promise<RequestRecord[]> {
+    this.requireDb();
+    return this.queryAll(
+      `SELECT id, unit_label_fr, unit_label_ar, depot_id, drop_point_id, priority, needed_by_fr, needed_by_ar, status, created_by, origin_device_id, updated_at
+       FROM requests ORDER BY id`,
+    ).map((r) => ({
+      id: String(r.id),
+      unitFr: String(r.unit_label_fr),
+      unitAr: String(r.unit_label_ar),
+      depotId: String(r.depot_id),
+      dropPointId: String(r.drop_point_id),
+      priority: r.priority as RequestRecord['priority'],
+      neededByFr: String(r.needed_by_fr ?? ''),
+      neededByAr: String(r.needed_by_ar ?? ''),
+      status: String(r.status),
+      createdBy: String(r.created_by ?? ''),
+      originDeviceId: String(r.origin_device_id ?? ''),
+      updatedAt: String(r.updated_at ?? ''),
+    }));
+  }
+
+  async upsertRequestLine(line: RequestLineRecord): Promise<RequestLineRecord> {
+    this.requireDb();
+    this.runOne(
+      `INSERT INTO request_lines (id, request_id, item_id, qty, origin_device_id, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?)
+       ON CONFLICT(id) DO UPDATE SET request_id = excluded.request_id, item_id = excluded.item_id,
+         qty = excluded.qty, origin_device_id = excluded.origin_device_id, updated_at = excluded.updated_at`,
+      [line.id, line.requestId, line.itemId, line.qty, line.originDeviceId, line.updatedAt],
+    );
+    return line;
+  }
+
+  async listRequestLines(requestId?: string): Promise<RequestLineRecord[]> {
+    this.requireDb();
+    const rows = requestId
+      ? this.queryAll(
+          'SELECT id, request_id, item_id, qty, origin_device_id, updated_at FROM request_lines WHERE request_id = ? ORDER BY id',
+          [requestId],
+        )
+      : this.queryAll(
+          'SELECT id, request_id, item_id, qty, origin_device_id, updated_at FROM request_lines ORDER BY id',
+        );
+    return rows.map((r) => ({
+      id: String(r.id),
+      requestId: String(r.request_id),
+      itemId: String(r.item_id),
+      qty: Number(r.qty),
+      originDeviceId: String(r.origin_device_id ?? ''),
+      updatedAt: String(r.updated_at ?? ''),
+    }));
+  }
+
+  async markEventsSynced(ids: string[]): Promise<void> {
+    const db = this.requireDb();
+    if (ids.length === 0) return;
+    const nowIso = new Date().toISOString();
+    db.run('BEGIN');
+    try {
+      for (const id of ids) {
+        this.runOne(
+          `INSERT INTO event_sync (event_id, synced, updated_at) VALUES (?, 1, ?)
+           ON CONFLICT(event_id) DO UPDATE SET synced = 1, updated_at = excluded.updated_at`,
+          [id, nowIso],
+        );
+      }
+      db.run('COMMIT');
+    } catch (err) {
+      db.run('ROLLBACK');
+      throw err;
+    }
+    await this.commitAndPersist(undefined);
   }
 
   private buildRecord(input: AppendEventInput): StockEventRecord {
@@ -173,6 +331,7 @@ class SqlJsLedgerStore implements LedgerStore {
       recordedAt: input.recordedAt ?? input.occurredAt ?? nowIso,
       note: input.note ?? '',
       updatedAt: nowIso,
+      synced: false,
     };
   }
 
@@ -201,6 +360,11 @@ class SqlJsLedgerStore implements LedgerStore {
         record.updatedAt,
       ],
     );
+    // Outbox row in the same transaction: every event starts unsynced.
+    this.runOne('INSERT OR IGNORE INTO event_sync (event_id, synced, updated_at) VALUES (?, 0, ?)', [
+      record.id,
+      record.updatedAt,
+    ]);
     const totals = this.queryAll(
       'SELECT COALESCE(SUM(qty_signed), 0) AS on_hand FROM stock_events WHERE depot_id = ? AND item_id = ?',
       [record.depotId, record.itemId],
@@ -256,8 +420,10 @@ class SqlJsLedgerStore implements LedgerStore {
   async listEvents(): Promise<StockEventRecord[]> {
     this.requireDb();
     const rows = this.queryAll(
-      `SELECT id, origin_device_id, depot_id, item_id, type, qty_signed, ref_doc, actor, occurred_at, recorded_at, note, updated_at
-       FROM stock_events ORDER BY occurred_at, id`,
+      `SELECT e.id, e.origin_device_id, e.depot_id, e.item_id, e.type, e.qty_signed, e.ref_doc, e.actor, e.occurred_at, e.recorded_at, e.note, e.updated_at,
+              COALESCE(s.synced, 0) AS synced
+       FROM stock_events e LEFT JOIN event_sync s ON s.event_id = e.id
+       ORDER BY e.occurred_at, e.id`,
     );
     return rows.map((r) => ({
       id: String(r.id),
@@ -272,20 +438,24 @@ class SqlJsLedgerStore implements LedgerStore {
       recordedAt: String(r.recorded_at),
       note: String(r.note),
       updatedAt: String(r.updated_at),
+      synced: Number(r.synced) === 1,
     }));
   }
 
   async listItems(): Promise<ItemRecord[]> {
     this.requireDb();
-    return this.queryAll('SELECT id, sku, name_fr, name_ar, unit FROM items ORDER BY sku').map(
-      (r) => ({
-        id: String(r.id),
-        sku: String(r.sku),
-        nameFr: String(r.name_fr),
-        nameAr: String(r.name_ar),
-        unit: String(r.unit ?? ''),
-      }),
-    );
+    return this.queryAll(
+      'SELECT id, sku, name_fr, name_ar, unit, category, shelf_life_days, min_stock FROM items ORDER BY sku',
+    ).map((r) => ({
+      id: String(r.id),
+      sku: String(r.sku),
+      nameFr: String(r.name_fr),
+      nameAr: String(r.name_ar),
+      unit: String(r.unit ?? ''),
+      category: r.category == null ? undefined : String(r.category),
+      shelfLifeDays: r.shelf_life_days == null ? null : Number(r.shelf_life_days),
+      minStock: r.min_stock == null ? null : Number(r.min_stock),
+    }));
   }
 
   async listDepots(): Promise<DepotRecord[]> {

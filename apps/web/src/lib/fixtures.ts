@@ -11,6 +11,11 @@ import type {
 // Canonical sample data lives at the repo root in fixtures/*.json
 // (generated from the design mockup; labelled sample/prototype everywhere
 // it is shown). Components import from here — never hardcode sample rows.
+// P0 rollout: EVENTS/REQUESTS now only SEED a fresh store once (tagged
+// sample, see lib/store/seed.ts); DASHBOARD/VOUCHER exports are retained
+// as historical sample files but no view reads them any more — dashboard
+// KPIs/recent/queue and the voucher all derive from the LedgerStore.
+// TRUCKS/CORRIDOR remain the planner slice's schematic fixture data.
 import conflictJson from '../../../../fixtures/conflict.json';
 import corridorJson from '../../../../fixtures/corridor.json';
 import dashboardJson from '../../../../fixtures/dashboard.json';

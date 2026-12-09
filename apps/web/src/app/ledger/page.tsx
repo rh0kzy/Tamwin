@@ -5,11 +5,14 @@ import { Icon } from '@/components/Icon';
 import { useStore } from '@/components/StoreProvider';
 import { Code, DesignNotes, ScreenHead, Strip, SyncChip } from '@/components/ui';
 import { useLang } from '@/lib/i18n';
-import { EVENT_TYPES, formatLedgerTime, formatSigned } from '@/lib/replay';
+import { formatLedgerTime, formatSigned } from '@/lib/replay';
+import { validateAppendInput, type AppendValidationCode } from '@/lib/store/validate';
 import type { EventType, SyncState } from '@/lib/types';
 
 type Filter = 'all' | EventType;
-type FormType = 'receipt' | 'issue';
+
+/** All five spec §5 event types (replay.ts keeps its original 4-type UI constant). */
+const ALL_EVENT_TYPES: EventType[] = ['receipt', 'issue', 'transfer', 'adjust', 'expire'];
 
 interface LedgerRow {
   id: string;
@@ -43,15 +46,16 @@ const labelStyle = {
 
 export default function LedgerPage() {
   const { t } = useLang();
-  const { ready, error, events, items, depots, replayResult, syncedIds, appendEvent, refresh } =
+  const { ready, error, events, items, depots, replayResult, appendEvent, refresh } =
     useStore();
   const [filter, setFilter] = useState<Filter>('all');
   const [search, setSearch] = useState('');
-  const [formType, setFormType] = useState<FormType>('receipt');
+  const [formType, setFormType] = useState<EventType>('receipt');
   const [itemId, setItemId] = useState('');
   const [qty, setQty] = useState('');
   const [actor, setActor] = useState('S. Belkadi');
   const [refDoc, setRefDoc] = useState('');
+  const [note, setNote] = useState('');
   const [formError, setFormError] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
@@ -68,9 +72,10 @@ export default function LedgerPage() {
       qtySigned: e.qtySigned,
       actor: e.actor,
       ref: e.refDoc,
-      state: syncedIds.has(e.id) ? 'synced' : 'local',
+      // Outbox flag from the store: synced only once the hub marks it.
+      state: (e.synced ? 'synced' : 'local') as SyncState,
     }));
-  }, [events, items, syncedIds]);
+  }, [events, items]);
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -86,21 +91,36 @@ export default function LedgerPage() {
     });
   }, [filter, rows, search]);
 
-  const filters: Filter[] = ['all', ...EVENT_TYPES];
+  const filters: Filter[] = ['all', ...ALL_EVENT_TYPES];
+
+  const errorFor = (code: AppendValidationCode): string =>
+    code === 'insufficient'
+      ? t('store.insufficient')
+      : code === 'reason'
+        ? t('store.reasonRequired')
+        : t('store.formError');
 
   async function onSubmit(event: FormEvent<HTMLFormElement>): Promise<void> {
     event.preventDefault();
     const qtyValue = Number(qty);
     const depotId = depots[0]?.id;
-    if (
-      !depotId ||
-      !effectiveItemId ||
-      !Number.isInteger(qtyValue) ||
-      qtyValue <= 0 ||
-      actor.trim() === '' ||
-      refDoc.trim() === ''
-    ) {
-      setFormError(t('store.formError'));
+    const onHand =
+      replayResult?.byItem.find((r) => r.itemId === effectiveItemId)?.onHand ?? 0;
+    // Form-path guard (see lib/store/validate.ts): signs the quantity per
+    // type, requires ref everywhere and a motif for adjust/expire, and
+    // BLOCKS issue/transfer/expire above current on-hand.
+    const validation = validateAppendInput({
+      type: formType,
+      qty: qtyValue,
+      onHand,
+      actor,
+      refDoc,
+      note,
+      itemExists: items.some((item) => item.id === effectiveItemId),
+      depotExists: Boolean(depotId),
+    });
+    if (!validation.ok || !depotId) {
+      setFormError(validation.ok ? t('store.formError') : errorFor(validation.code));
       return;
     }
     setSubmitting(true);
@@ -110,12 +130,14 @@ export default function LedgerPage() {
         depotId,
         itemId: effectiveItemId,
         type: formType,
-        qtySigned: formType === 'receipt' ? qtyValue : -qtyValue,
+        qtySigned: validation.qtySigned,
         refDoc: refDoc.trim(),
         actor: actor.trim(),
+        note: note.trim(),
       });
       setQty('');
       setRefDoc('');
+      setNote('');
     } catch {
       setFormError(t('store.formError'));
     } finally {
@@ -150,10 +172,13 @@ export default function LedgerPage() {
                 <select
                   style={controlStyle}
                   value={formType}
-                  onChange={(e) => setFormType(e.target.value as FormType)}
+                  onChange={(e) => setFormType(e.target.value as EventType)}
                 >
-                  <option value="receipt">{t('type.receipt')}</option>
-                  <option value="issue">{t('type.issue')}</option>
+                  {ALL_EVENT_TYPES.map((type) => (
+                    <option key={type} value={type}>
+                      {t(`type.${type}`)}
+                    </option>
+                  ))}
                 </select>
               </label>
               <label style={labelStyle}>
@@ -167,11 +192,11 @@ export default function LedgerPage() {
                 </select>
               </label>
               <label style={labelStyle}>
-                {t('form.qty')}
+                {formType === 'adjust' ? t('form.qtySigned') : t('form.qty')}
                 <input
                   style={controlStyle}
                   type="number"
-                  min="1"
+                  min={formType === 'adjust' ? undefined : '1'}
                   step="1"
                   inputMode="numeric"
                   value={qty}
@@ -185,6 +210,10 @@ export default function LedgerPage() {
               <label style={labelStyle}>
                 {t('form.ref')}
                 <input style={controlStyle} type="text" value={refDoc} onChange={(e) => setRefDoc(e.target.value)} />
+              </label>
+              <label style={labelStyle}>
+                {t('form.note')}
+                <input style={controlStyle} type="text" value={note} onChange={(e) => setNote(e.target.value)} />
               </label>
               <button type="submit" className="btn primary" disabled={submitting}>
                 {t('form.submit')}
@@ -293,7 +322,7 @@ export default function LedgerPage() {
                   marginTop: 10,
                 }}
               >
-                {EVENT_TYPES.map((type) => (
+                {ALL_EVENT_TYPES.map((type) => (
                   <div className="kpi" key={type}>
                     <div className="label">{t(`type.${type}`)}</div>
                     <div className="numbig num" dir="ltr" style={{ fontSize: 20 }}>

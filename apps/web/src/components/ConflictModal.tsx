@@ -10,7 +10,9 @@ import {
 } from 'react';
 import { CONFLICT } from '@/lib/fixtures';
 import { useLang } from '@/lib/i18n';
+import { buildConflictResolution } from '@/lib/store/validate';
 import { Icon } from './Icon';
+import { useStore } from './StoreProvider';
 
 interface ConflictContextValue {
   open: boolean;
@@ -39,15 +41,52 @@ export function useConflict(): ConflictContextValue {
 
 /**
  * Conflict card as a modal (spec D-1 / mockup screen D).
- * Picking A or B only records the resolution note in this prototype —
- * no ledger write happens in the scaffold (no store yet, see README).
+ * Picking A or B appends the resolution to the ledger (P0): an
+ * `adjust` marker event with qtySigned 0, ref = conflict reference,
+ * note naming the kept side — see buildConflictResolution in
+ * lib/store/validate.ts for why no stock delta is invented. The card
+ * itself (sides/rows) is still the labelled sample fixture until the
+ * hub slice produces real conflicts from sync partition data.
  */
 export function ConflictModal() {
   const { open, closeConflict } = useConflict();
   const { lang, t } = useLang();
+  const { ready, items, depots, appendEvent } = useStore();
   const [picked, setPicked] = useState<'A' | 'B' | null>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const [saveError, setSaveError] = useState(false);
 
   if (!open) return null;
+
+  const resolve = async (choice: 'A' | 'B'): Promise<void> => {
+    if (picked !== null || submitting) return;
+    const depot = depots[0];
+    const conflictItemName = CONFLICT.rows.find((r) => r.fieldKey === 'conf.item')?.a.fr;
+    const item =
+      items.find((i) => i.nameFr === conflictItemName) ?? items[0];
+    if (!ready || !depot || !item) {
+      setSaveError(true);
+      return;
+    }
+    setSubmitting(true);
+    setSaveError(false);
+    try {
+      await appendEvent(
+        buildConflictResolution({
+          picked: choice,
+          reference: CONFLICT.reference,
+          depotId: depot.id,
+          itemId: item.id,
+          actor: CONFLICT.sides[choice].device.fr,
+        }),
+      );
+      setPicked(choice);
+    } catch {
+      setSaveError(true);
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const side = (which: 'A' | 'B') => {
     const s = CONFLICT.sides[which];
@@ -114,13 +153,33 @@ export function ConflictModal() {
               </tbody>
             </table>
             <div className="actions">
-              <button type="button" className="btn sm" onClick={() => setPicked('A')} disabled={picked !== null}>
+              <button
+                type="button"
+                className="btn sm"
+                onClick={() => void resolve('A')}
+                disabled={picked !== null || submitting}
+              >
                 {t('conf.pickA')}
               </button>
-              <button type="button" className="btn primary sm" onClick={() => setPicked('B')} disabled={picked !== null}>
+              <button
+                type="button"
+                className="btn primary sm"
+                onClick={() => void resolve('B')}
+                disabled={picked !== null || submitting}
+              >
                 {t('conf.pickB')}
               </button>
             </div>
+            {submitting ? (
+              <div className="note" role="status">
+                {t('conf.saving')}
+              </div>
+            ) : null}
+            {saveError ? (
+              <div className="note" role="alert">
+                {t('conf.error')}
+              </div>
+            ) : null}
             {picked !== null ? (
               <div className="note">
                 {t('conf.done')} · <span dir="ltr">{CONFLICT.reference}</span>
