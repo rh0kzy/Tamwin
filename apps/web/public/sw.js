@@ -2,7 +2,7 @@
  * Tamwin offline shell (scaffold).
  *
  * What IS cached:
- *  - on install: '/', '/manifest.webmanifest', '/icon.svg', the PNG PWA
+ *  - on install: '/', '/manifest.webmanifest', '/logo.png', the PNG PWA
  *    icons (app shell)
  *  - runtime: GET responses for same-origin /_next/static/*, images and
  *    /sql-wasm.wasm and /sql-wasm-browser.wasm (the sql.js engines the
@@ -19,11 +19,11 @@
  *    responses are never cached here),
  *  - no background sync, no installability audit.
  */
-const CACHE = 'tamwin-shell-v4';
+const CACHE = 'tamwin-shell-v5';
 const CORE = [
   '/',
   '/manifest.webmanifest',
-  '/icon.svg',
+  '/logo.png',
   '/icon-192.png',
   '/icon-512.png',
   '/icon-maskable-512.png',
@@ -70,7 +70,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  if (url.pathname.startsWith('/_next/static/') || url.pathname === '/manifest.webmanifest' || url.pathname === '/icon.svg' || url.pathname === '/icon-192.png' || url.pathname === '/icon-512.png' || url.pathname === '/icon-maskable-512.png' || url.pathname === '/apple-touch-icon.png' || url.pathname === '/sql-wasm.wasm' || url.pathname === '/sql-wasm-browser.wasm') {
+  if (url.pathname.startsWith('/_next/static/') || url.pathname === '/manifest.webmanifest' || url.pathname === '/logo.png' || url.pathname === '/icon-192.png' || url.pathname === '/icon-512.png' || url.pathname === '/icon-maskable-512.png' || url.pathname === '/apple-touch-icon.png' || url.pathname === '/sql-wasm.wasm' || url.pathname === '/sql-wasm-browser.wasm') {
     event.respondWith(
       caches.match(request).then(
         (hit) =>

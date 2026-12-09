@@ -56,9 +56,9 @@ export function Shell({ children }: { children: ReactNode }) {
       <RegisterSW />
       <div className="topbar">
         <div className="brand">
-          <div className="mark icon-lg" aria-hidden="true" style={{ color: '#fff' }}>
-            <Icon id="icon-home" size="lg" />
-          </div>
+          {/* Plain <img>: /logo.png is precached by sw.js for offline use; next/image optimization is not. */}
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img className="mark" src="/logo.png" alt="" width={40} height={40} aria-hidden="true" />
           <div>
             <div className="name">{t('app.name')}</div>
             <div className="sub">{t('app.sub')}</div>

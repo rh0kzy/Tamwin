@@ -17,7 +17,7 @@ export const metadata: Metadata = {
   title: `${fr('app.name')} — ${fr('app.sub')}`,
   description: fr('meta.description'),
   manifest: '/manifest.webmanifest',
-  icons: { icon: '/icon.svg', apple: '/apple-touch-icon.png' },
+  icons: { icon: '/icon-192.png', apple: '/apple-touch-icon.png' },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {
