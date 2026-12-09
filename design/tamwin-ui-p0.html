@@ -1,0 +1,1903 @@
+<!doctype html>
+<html lang="fr" dir="ltr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tamwin — Gestion de stock de dépôt / نموذج واجهة المخزون</title>
+<style>
+/* ============================================================
+   Tamwin — professional offline-first depot console
+   Palette: white + depot green (no CDN, no external assets,
+   inline SVG icon sprite only). Opens by double-click.
+   ============================================================ */
+:root{
+  --ink:#101823;
+  --muted:#5B6770;
+  --faint:#8A97A0;
+  --paper:#FFFFFF;
+  --surface:#FFFFFF;
+  --line:#E3E9EC;
+  --line-hover:#CFD8DC;
+  --green:#167A4A;
+  --green-dark:#0E5A36;
+  --green-soft:#EAF5EF;
+  --green-ink:#0E5A36;
+  --ok:#167A4A;
+  --warn:#B45309;
+  --bad:#B91C1C;
+  --radius:10px;
+  --shadow:0 1px 3px rgba(16,24,35,.06), 0 4px 12px rgba(16,24,35,.04);
+  --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans Arabic", "Segoe UI Arabic", Tahoma, sans-serif;
+  --font-ar: "Segoe UI Arabic", "Noto Sans Arabic", "Arial", "Tahoma", system-ui, sans-serif;
+}
+* { box-sizing:border-box }
+html { scrollbar-gutter:stable }
+body{
+  margin:0; font-family:var(--font); color:var(--ink);
+  background:var(--paper); font-size:14px; line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+}
+[dir="rtl"] body{ font-family:var(--font-ar); font-size:15px; line-height:1.75; letter-spacing:normal; }
+[dir="rtl"]{ letter-spacing:normal !important; }
+button,.btn{ font:inherit; cursor:pointer; display:inline-flex; align-items:center; gap:8px; }
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible{
+  outline:3px solid var(--green); outline-offset:2px; border-radius:6px;
+}
+.num{ font-variant-numeric:tabular-nums; unicode-bidi:isolate; }
+bdi.code{ font-variant-numeric:tabular-nums; direction:ltr; unicode-bidi:isolate; }
+h1,h2,h3{ margin:0 0 10px; font-weight:700; letter-spacing:-0.01em; }
+p{ margin:0 0 10px; color:var(--muted); }
+a{ color:var(--green); text-decoration:none; }
+a:hover{ text-decoration:underline; }
+
+/* ---------- icon sprite ---------- */
+.icon{ width:18px; height:18px; flex:0 0 18px; display:block; }
+.icon-sm{ width:16px; height:16px; flex:0 0 16px; }
+.icon-lg{ width:22px; height:22px; flex:0 0 22px; }
+.icon-fill{ fill:currentColor; }
+.icon-stroke{ fill:none; stroke:currentColor; stroke-width:1.6; stroke-linecap:round; stroke-linejoin:round; }
+
+/* ---------- top bar ---------- */
+.topbar{
+  position:sticky; top:0; z-index:40; background:var(--paper);
+  border-bottom:1px solid var(--line);
+  display:flex; flex-wrap:wrap; align-items:center; gap:10px 14px;
+  padding:10px 16px;
+}
+.brand{ display:flex; align-items:center; gap:10px; min-height:48px; }
+.brand .mark{
+  width:40px;height:40px;flex:0 0 40px;border-radius:8px;
+  background:var(--green); color:#fff; display:grid; place-items:center; font-weight:800;
+}
+.brand .name{ font-size:18px; font-weight:800; line-height:1.1; letter-spacing:-0.02em; }
+[dir="rtl"] .brand .name{ font-size:19px; letter-spacing:0; }
+.brand .sub{ font-size:12px; color:var(--muted); line-height:1.25; }
+[dir="rtl"] .brand .sub{ font-size:13px; }
+.synccluster{ display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-inline-start:auto; }
+.badge{
+  display:inline-flex; align-items:center; gap:7px; min-height:36px;
+  padding:5px 12px; border-radius:999px; border:1px solid var(--line);
+  background:var(--surface); font-size:13px; font-weight:700; color:var(--ink);
+}
+[dir="rtl"] .badge{ font-size:14px; }
+.badge svg{ flex:0 0 auto; }
+.badge.offline{ background:#FDF3F2; border-color:#F3C7C2; color:#8A1F14; }
+.badge.online{ background:var(--green-soft); border-color:#B8DCC9; color:var(--green-ink); }
+.badge.warn{ background:#FDF6E7; border-color:#EAD7B5; color:#7A4A00; }
+.badge .sep{ opacity:.45; font-weight:400; }
+.badge .lbl{ font-weight:500; color:inherit; opacity:.85; }
+.langtoggle{
+  display:inline-flex; border:1px solid var(--line); border-radius:999px; overflow:hidden; background:var(--surface);
+}
+.langtoggle button{
+  min-height:44px; min-width:52px; padding:8px 12px; border:0; background:transparent;
+  font-weight:800; color:var(--muted); font-size:14px;
+}
+[dir="rtl"] .langtoggle button{ font-size:15px; }
+.langtoggle button[aria-pressed="true"]{ background:var(--green); color:#fff; }
+.protochip{
+  display:inline-flex; align-items:center; gap:6px; font-size:12px; font-weight:700;
+  color:var(--muted); border:1px dashed var(--faint); border-radius:999px; padding:5px 10px;
+}
+[dir="rtl"] .protochip{ font-size:13px; }
+
+/* ---------- shell ---------- */
+.shell{ display:flex; align-items:flex-start; max-width:1260px; margin:0 auto; }
+.sidebar{
+  position:sticky; top:74px; flex:0 0 240px; width:240px;
+  padding:14px 10px; display:flex; flex-direction:column; gap:4px;
+}
+.navbtn{
+  display:flex; align-items:center; gap:10px; width:100%; min-height:52px;
+  padding:9px 12px; border:1px solid transparent; border-radius:var(--radius);
+  background:transparent; color:var(--ink); text-align:start; font-weight:700; font-size:14px;
+}
+[dir="rtl"] .navbtn{ font-size:15px; }
+.navbtn svg{ flex:0 0 auto; color:var(--muted); }
+.navbtn:hover{ background:var(--green-soft); border-color:transparent; color:var(--green-dark); }
+.navbtn:hover svg{ color:var(--green-dark); }
+.navbtn[aria-current="page"]{ background:var(--green); color:#fff; border-color:transparent; box-shadow:0 2px 8px rgba(22,122,74,.18); }
+.navbtn[aria-current="page"] svg{ color:#fff; }
+.navbtn .count{
+  margin-inline-start:auto; min-width:26px; height:26px; padding:0 8px; border-radius:999px;
+  background:var(--bad); color:#fff; font-size:12px; font-weight:800;
+  display:inline-grid; place-items:center; font-variant-numeric:tabular-nums;
+}
+.sidebox{
+  margin-top:16px; background:var(--surface); border:1px solid var(--line);
+  border-radius:var(--radius); padding:12px; font-size:13px; color:var(--muted); box-shadow:var(--shadow);
+}
+[dir="rtl"] .sidebox{ font-size:14px; line-height:1.7; }
+.sidebox h3{ margin:0 0 8px; font-size:13px; color:var(--ink); }
+[dir="rtl"] .sidebox h3{ font-size:14px; }
+.switchrow{ display:flex; align-items:center; gap:8px; min-height:44px; }
+.switchrow .grow{ flex:1; }
+main{ flex:1 1 auto; min-width:0; padding:24px 20px 56px; }
+
+/* ---------- screens ---------- */
+.screen[hidden]{ display:none !important; }
+.scr-head{ margin-bottom:16px; }
+.scr-head h1{ font-size:24px; margin-bottom:4px; }
+[dir="rtl"] .scr-head h1{ font-size:26px; }
+.scr-head p{ max-width:72ch; color:var(--muted); }
+.strip{
+  display:flex; gap:8px; align-items:flex-start; margin-bottom:16px;
+  background:var(--green-soft); border:1px solid var(--line); color:var(--green-ink);
+  border-radius:var(--radius); padding:9px 12px; font-size:13px; font-weight:700;
+}
+[dir="rtl"] .strip{ font-size:14px; line-height:1.7; }
+.strip svg{ flex:0 0 auto; margin-top:2px; }
+.strip.warn{ background:#FDF6E7; border-color:#EAD7B5; color:#7A4A00; }
+.strip.bad{ background:#FDF3F2; border-color:#F3C7C2; color:#8A1F14; }
+.designnotes{
+  margin-top:14px; padding:10px 12px; border-left:3px solid var(--green); background:#F4F7F5;
+  border-radius:0 var(--radius) var(--radius) 0; font-size:12.5px; color:var(--muted);
+}
+[dir="rtl"] .designnotes{ border-left:none; border-right:3px solid var(--green); border-radius:var(--radius) 0 0 var(--radius); }
+.designnotes b{ color:var(--green-dark); }
+.designnotes li{ margin:3px 0; padding-left:14px; }
+[dir="rtl"] .designnotes li{ padding-left:0; padding-right:14px; }
+
+/* ---------- kpi tiles ---------- */
+.kpis{ display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:12px; margin-bottom:18px; }
+.kpi{
+  background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+  padding:14px 16px; box-shadow:var(--shadow);
+}
+.kpi .top{ display:flex; justify-content:space-between; align-items:flex-start; gap:10px; }
+.kpi .numbig{ font-size:28px; font-weight:800; line-height:1.1; letter-spacing:-0.03em; margin-top:4px; }
+[dir="rtl"] .kpi .numbig{ font-size:30px; }
+.kpi .label{ font-size:12.5px; color:var(--muted); font-weight:700; text-transform:uppercase; letter-spacing:0.06em; }
+[dir="rtl"] .kpi .label{ font-size:13px; }
+.kpi .delta{ font-size:12.5px; font-weight:700; margin-top:6px; }
+.kpi .delta.up{ color:var(--green); }
+.kpi .delta.down{ color:var(--bad); }
+.kpi svg{ color:var(--faint); flex:0 0 auto; }
+
+/* ---------- queue / list ---------- */
+.section{ margin-bottom:26px; }
+.section .sec-head{ display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; }
+.section .sec-head h2{ font-size:17px; margin:0; }
+.section .sec-head .cta{ min-height:40px; padding:7px 14px; border:1px solid var(--line); background:var(--surface); border-radius:8px; font-weight:700; font-size:13px; color:var(--ink); }
+.section .sec-head .cta.primary{ background:var(--green); color:#fff; border-color:transparent; }
+.section .sec-head .cta:hover{ border-color:var(--green-dark); }
+.section .sec-head .cta.primary:hover{ background:var(--green-dark); }
+
+.tablewrap{ overflow:auto; border:1px solid var(--line); border-radius:var(--radius); }
+table{ width:100%; border-collapse:collapse; background:var(--surface); font-size:13px; }
+[dir="rtl"] table{ font-size:14px; }
+th{ text-align:start; padding:10px 12px; border-bottom:1px solid var(--line); color:var(--muted); font-weight:800; font-size:11.5px; text-transform:uppercase; letter-spacing:0.08em; }
+[dir="rtl"] th{ font-size:12.5px; text-align:right; }
+td{ padding:10px 12px; border-bottom:1px solid var(--line); vertical-align:middle; }
+td:last-child, th:last-child{ border-right:0; }
+tr:last-child td{ border-bottom:0; }
+tr:hover{ background:#F7F9FA; }
+.chip{ display:inline-flex; align-items:center; gap:6px; min-height:26px; padding:3px 9px; border-radius:999px; font-size:11.5px; font-weight:800; border:1px solid transparent; }
+[dir="rtl"] .chip{ font-size:12px; }
+.chip svg{ flex:0 0 auto; }
+.chip.ok{ background:var(--green-soft); color:var(--green-dark); border-color:#B8DCC9; }
+.chip.warn{ background:#FDF6E7; color:#7A4A00; border-color:#EAD7B5; }
+.chip.bad{ background:#FDF3F2; color:#8A1F14; border-color:#F3C7C2; }
+.chip.neutral{ background:#F2F4F5; color:var(--muted); border-color:#D7DEE2; }
+.statusdot{ width:8px; height:8px; border-radius:50%; display:inline-block; margin-inline-end:6px; }
+[dir="rtl"] .statusdot{ margin-inline-end:0; margin-inline-start:6px; }
+.statusdot.ok{ background:var(--green); }
+.statusdot.warn{ background:var(--warn); }
+.statusdot.bad{ background:var(--bad); }
+
+/* ---------- buttons & inputs ---------- */
+.btn{
+  min-height:44px; padding:0 16px; border:1px solid var(--line); border-radius:8px;
+  background:var(--surface); color:var(--ink); font-weight:800; font-size:14px;
+}
+[dir="rtl"] .btn{ font-size:15px; }
+.btn.primary{ background:var(--green); color:#fff; border-color:transparent; }
+.btn.primary:hover{ background:var(--green-dark); }
+.btn.ghost{ background:transparent; }
+.btn.danger{ background:#FDF3F2; color:var(--bad); border-color:#F3C7C2; }
+.btn.danger:hover{ background:#FBE9E7; }
+.btn.sm{ min-height:36px; padding:0 12px; font-size:13px; }
+.btn.icon{ padding:0 10px; justify-content:center; }
+.btn:disabled{ opacity:.55; cursor:not-allowed; }
+.inputwrap{ position:relative; display:flex; align-items:center; gap:8px; }
+.inputwrap svg{ position:absolute; left:10px; color:var(--faint); flex:0 0 18px; }
+[dir="rtl"] .inputwrap svg{ left:auto; right:10px; }
+.inputwrap input{
+  width:260px; min-height:44px; padding:9px 10px 9px 40px; border:1px solid var(--line);
+  border-radius:8px; background:var(--surface); color:var(--ink); font:inherit; font-size:14px;
+}
+[dir="rtl"] .inputwrap input{ padding:9px 40px 9px 10px; text-align:right; }
+.inputwrap input:focus{ border-color:var(--green); outline:none; }
+.tagsel{ display:flex; gap:6px; flex-wrap:wrap; margin-bottom:10px; }
+.tag{ min-height:32px; padding:0 11px; border:1px solid var(--line); border-radius:999px; background:var(--surface); font-size:13px; font-weight:700; color:var(--ink); cursor:pointer; }
+.tag.active{ background:var(--green); color:#fff; border-color:transparent; }
+.tag:hover{ border-color:var(--green); }
+
+/* ---------- map ---------- */
+.mapwrap{ border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; background:#F4F7F5; }
+.mapwrap svg{ display:block; width:100%; height:300px; }
+.stoplbl{ font-size:11.5px; font-weight:800; fill:var(--ink); }
+[dir="rtl"] .stoplbl{ font-size:12.5px; }
+.routeleg{ font-size:12px; color:var(--muted); margin-top:4px; }
+[dir="rtl"] .routeleg{ font-size:13px; }
+
+/* ---------- conflict card ---------- */
+.conflict{ border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); background:var(--surface); }
+.conflict .conf-head{ display:flex; gap:10px; padding:12px 16px; border-bottom:1px solid var(--line); background:#F4F7F5; }
+.conflict .conf-head .side{ flex:1; display:flex; flex-direction:column; gap:4px; }
+.conflict .conf-head .side h3{ font-size:15px; margin-bottom:2px; }
+.conflict .conf-head .side .meta{ font-size:12px; color:var(--muted); display:flex; gap:10px; align-items:center; }
+.conflict .conf-head .vs{ display:flex; flex-direction:column; align-items:center; gap:6px; color:var(--faint); font-weight:800; }
+.conflict table.conf{ margin:0; }
+.conflict table.conf td{ padding:10px 16px; border-bottom:1px solid var(--line); vertical-align:top; width:50%; }
+.conflict table.conf td:first-child{ border-right:1px solid var(--line); }
+.conflict .diff{ background:#FDF6E7; }
+.conflict .diff .val{ color:#7A4A00; font-weight:800; }
+.conflict .actions{ display:flex; gap:10px; padding:14px 16px; border-top:1px solid var(--line); justify-content:flex-end; }
+.conflict .note{ padding:10px 16px; background:#F4F7F5; font-size:13px; color:var(--muted); border-top:1px solid var(--line); }
+
+/* ---------- voucher ---------- */
+.voucher{ max-width:720px; margin:0 auto; border:1px solid var(--line); border-radius:var(--radius); overflow:hidden; box-shadow:var(--shadow); background:var(--surface); page-break-inside:avoid; }
+.vhead{ background:var(--green); color:#fff; padding:18px 22px; display:flex; justify-content:space-between; align-items:flex-start; }
+.vhead .vtitle h2{ color:#fff; font-size:20px; margin-bottom:2px; }
+[dir="rtl"] .vhead .vtitle h2{ font-size:22px; }
+.vhead .vtitle p{ color:rgba(255,255,255,.85); font-size:13px; margin:0; }
+[dir="rtl"] .vhead .vtitle p{ font-size:14px; }
+.vhead .vcode{ font-size:15px; font-weight:800; background:rgba(255,255,255,.15); border:1px solid rgba(255,255,255,.35); padding:8px 12px; border-radius:8px; }
+.vbody{ padding:18px 22px; }
+.vbody table{ width:100%; border-collapse:collapse; margin-bottom:14px; font-size:13px; }
+[dir="rtl"] .vbody table{ font-size:14px; }
+.vbody th{ text-align:start; padding:8px 6px; border-bottom:2px solid var(--line); color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:0.1em; }
+[dir="rtl"] .vbody th{ font-size:12px; text-align:right; }
+.vbody td{ padding:8px 6px; border-bottom:1px solid var(--line); }
+.vbody .totals{ border-top:2px solid var(--green); }
+.vbody .totals td{ font-weight:800; border-bottom:none; padding-top:10px; }
+.qrblock{ border:2px dashed var(--line); border-radius:8px; height:120px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:8px; color:var(--muted); font-size:12.5px; margin:16px 0; page-break-inside:avoid; }
+[dir="rtl"] .qrblock{ font-size:13.5px; }
+.qrblock svg{ width:70px; height:70px; color:var(--green); }
+.vfoot{ padding:14px 22px; border-top:1px solid var(--line); font-size:12px; color:var(--muted); display:flex; justify-content:space-between; gap:10px; }
+[dir="rtl"] .vfoot{ font-size:13px; }
+@media print{
+  body{ background:#fff; }
+  .topbar,.sidebar,.navbtn,.btn,.protochip,.strip,.section .sec-head,.designnotes{ display:none !important; }
+  .voucher{ border:none; box-shadow:none; max-width:none; }
+  .vhead,.vbody,.vfoot{ display:block; }
+  .no-print{ display:none !important; }
+}
+
+/* ---------- modal ---------- */
+.backdrop{ position:fixed; inset:0; background:rgba(16,24,35,.35); display:flex; align-items:center; justify-content:center; z-index:100; padding:24px; }
+.modal{ background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); width:min(720px,92vw); max-height:90vh; overflow:auto; box-shadow:0 20px 40px rgba(16,24,35,.18); }
+.modal .modal-head{ padding:14px 18px; border-bottom:1px solid var(--line); display:flex; justify-content:space-between; align-items:center; }
+.modal .modal-head h3{ font-size:17px; margin:0; }
+.modal .modal-body{ padding:16px 18px; }
+.modal .modal-foot{ padding:12px 18px; border-top:1px solid var(--line); display:flex; justify-content:flex-end; gap:8px; }
+
+/* responsive */
+@media (max-width:900px){
+  .shell{ flex-direction:column; }
+  .sidebar{ position:static; top:auto; width:100%; flex:0 0 auto; padding:10px; }
+  .navbtn{ min-height:46px; font-size:13px; }
+  main{ padding:16px 14px 40px; }
+  .kpis{ grid-template-columns:repeat(2,1fr); }
+  .kpi .numbig{ font-size:22px; }
+}
+
+/* ---------- P0 additions ---------- */
+[hidden]{ display:none !important; }
+.kpi-src{ font-size:12.5px; color:var(--muted); margin:-6px 0 14px; display:flex; gap:8px; align-items:center; flex-wrap:wrap; }
+[dir="rtl"] .kpi-src{ font-size:13.5px; }
+.hint{ font-size:12px; color:var(--muted); }
+[dir="rtl"] .hint{ font-size:13px; }
+code.payload{ font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12px; direction:ltr; unicode-bidi:isolate; background:#F4F7F5; border:1px solid var(--line); border-radius:6px; padding:6px 10px; color:var(--ink); word-break:break-all; text-align:left; }
+[dir="rtl"] code.payload{ text-align:left; }
+/* forms */
+.formcard{ border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); box-shadow:var(--shadow); padding:16px 18px; margin-bottom:18px; }
+.form-head{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-bottom:6px; }
+.form-head h2{ font-size:17px; margin:0; }
+.formcard p{ max-width:78ch; }
+.fieldgrid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin:12px 0; }
+.fld{ display:flex; flex-direction:column; gap:5px; font-weight:700; font-size:13px; color:var(--ink); }
+[dir="rtl"] .fld{ font-size:14px; }
+.fld .hint{ font-weight:400; }
+.fld-in{ width:100%; min-height:44px; padding:9px 11px; border:1px solid var(--line); border-radius:8px; background:var(--surface); color:var(--ink); font:inherit; font-size:14px; }
+[dir="rtl"] .fld-in{ font-size:15px; }
+textarea.fld-in{ min-height:44px; resize:vertical; }
+.fld-in:focus{ border-color:var(--green); outline:none; }
+.fld-in.invalid{ border-color:var(--bad); background:#FDF3F2; }
+button.tag{ font:inherit; }
+.rbox{ border-radius:var(--radius); padding:11px 14px; font-size:13px; margin:12px 0; border:1px solid var(--line); }
+[dir="rtl"] .rbox{ font-size:14px; line-height:1.7; }
+.rbox.ok{ background:var(--green-soft); border-color:#B8DCC9; color:var(--green-dark); }
+.rbox.bad{ background:#FDF3F2; border-color:#F3C7C2; color:#8A1F14; }
+.rbox.warn{ background:#FDF6E7; border-color:#EAD7B5; color:#7A4A00; }
+.rbox b{ color:inherit; }
+.errlist{ margin:6px 0 0; padding-inline-start:18px; }
+.errlist li{ margin:3px 0; }
+.form-actions{ display:flex; align-items:center; gap:12px; flex-wrap:wrap; margin-top:4px; }
+.ackrow{ display:flex; gap:10px; align-items:flex-start; min-height:44px; padding:10px 12px; border:1px solid #EAD7B5; background:#FDF6E7; border-radius:8px; font-weight:700; color:#7A4A00; margin:10px 0; }
+.ackrow input{ width:20px; height:20px; margin-top:2px; flex:0 0 20px; accent-color:var(--green); }
+/* planner */
+.planhead{ border:1px solid var(--line); border-radius:var(--radius); background:var(--surface); box-shadow:var(--shadow); padding:12px 16px; margin-bottom:12px; display:flex; flex-wrap:wrap; gap:10px 14px; align-items:center; }
+.planhead .ptitle{ font-weight:800; font-size:15px; }
+[dir="rtl"] .planhead .ptitle{ font-size:16px; }
+.planhead .pmeta{ font-size:12px; color:var(--muted); }
+[dir="rtl"] .planhead .pmeta{ font-size:13px; }
+.planhead .pactions{ margin-inline-start:auto; display:flex; gap:8px; flex-wrap:wrap; }
+.vtabrow{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:10px; }
+.vtab{ min-height:44px; padding:8px 16px; border:1px solid var(--line); border-radius:999px; background:var(--surface); font-weight:800; font-size:13px; color:var(--ink); }
+[dir="rtl"] .vtab{ font-size:14px; }
+.vtab[aria-pressed="true"]{ background:var(--green); color:#fff; border-color:transparent; }
+.stopg{ cursor:pointer; }
+.stopg:focus{ outline:none; }
+.stopdetail{ border:1px solid var(--line); border-inline-start:4px solid var(--green); border-radius:8px; padding:12px 16px; background:#F9FBFA; margin:12px 0 18px; font-size:13px; }
+[dir="rtl"] .stopdetail{ font-size:14px; }
+.stopdetail .sd-head{ font-weight:800; margin-bottom:4px; }
+.vehcard{ flex:1; min-width:250px; border:1px solid var(--line); border-radius:var(--radius); padding:14px 16px; background:var(--surface); box-shadow:var(--shadow); }
+.vehcard h3{ font-size:15px; margin-bottom:2px; display:flex; justify-content:space-between; align-items:center; }
+.bar{ margin:8px 0 2px; }
+.bar .bar-lbl{ display:flex; justify-content:space-between; font-size:12px; color:var(--muted); margin-bottom:4px; }
+[dir="rtl"] .bar .bar-lbl{ font-size:13px; }
+.bar .track{ background:#EEF2F1; height:9px; border-radius:5px; overflow:hidden; }
+.bar .fill{ background:var(--green); height:100%; }
+.bar .fill.warnfill{ background:var(--warn); }
+.whyline{ margin-top:10px; border-top:1px solid var(--line); padding-top:9px; color:var(--green-dark); font-weight:700; font-size:12.5px; }
+[dir="rtl"] .whyline{ font-size:13.5px; line-height:1.7; }
+.stoplist{ margin:8px 0 0; padding-inline-start:20px; font-size:13px; color:var(--muted); }
+[dir="rtl"] .stoplist{ font-size:14px; }
+/* CSV */
+.dropzone{ border:2px dashed var(--line-hover); border-radius:var(--radius); padding:22px 18px; text-align:center; background:#F9FBFA; margin-bottom:14px; }
+.dropzone.drag{ border-color:var(--green); background:var(--green-soft); }
+.dropzone p{ margin:4px auto; max-width:60ch; }
+textarea.csvta{ width:100%; min-height:130px; padding:11px 12px; border:1px solid var(--line); border-radius:8px; font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace; font-size:12px; direction:ltr; text-align:left; background:var(--surface); color:var(--ink); }
+.exportrow{ display:flex; gap:10px; flex-wrap:wrap; align-items:center; }
+/* scan-back */
+.scanwrap{ display:grid; grid-template-columns:minmax(260px,340px) 1fr; gap:16px; align-items:start; }
+@media (max-width:760px){ .scanwrap{ grid-template-columns:1fr; } }
+.viewfinder{ position:relative; aspect-ratio:4/3; background:#101823; border-radius:var(--radius); overflow:hidden; border:1px solid var(--line); }
+.viewfinder .corner{ position:absolute; width:34px; height:34px; border:4px solid #fff; opacity:.9; }
+.viewfinder .corner.tl{ top:14px; left:14px; border-right:0; border-bottom:0; border-radius:8px 0 0 0; }
+.viewfinder .corner.tr{ top:14px; right:14px; border-left:0; border-bottom:0; border-radius:0 8px 0 0; }
+.viewfinder .corner.bl{ bottom:14px; left:14px; border-right:0; border-top:0; border-radius:0 0 0 8px; }
+.viewfinder .corner.br{ bottom:14px; right:14px; border-left:0; border-top:0; border-radius:0 0 8px 0; }
+.viewfinder .scanline{ position:absolute; left:12%; right:12%; height:3px; background:#3ECF8E; border-radius:2px; top:12%; opacity:0; }
+.viewfinder.scanning .scanline{ opacity:1; animation:scanmove 1.1s ease-in-out infinite alternate; }
+@keyframes scanmove{ from{ top:12%; } to{ top:86%; } }
+.vf-label{ position:absolute; left:0; right:0; bottom:44px; text-align:center; color:#fff; font-size:12.5px; margin:0; padding:0 12px; }
+[dir="rtl"] .vf-label{ font-size:13.5px; }
+.scanctl{ display:flex; flex-direction:column; gap:10px; }
+.scanctl .fld{ max-width:340px; }
+/* QR v2 */
+.qrblock{ height:auto; padding:18px 14px; gap:10px; }
+#qrPattern svg{ width:112px; height:112px; shape-rendering:crispEdges; }
+/* flash row (newly written event) */
+tr.flash td{ animation:flashrow 2.4s ease-out; }
+@keyframes flashrow{ 0%{ background:#CFE9D9; } 100%{ background:transparent; } }
+/* outbox header badge needs ltr numbers inside */
+.badge .val bdi{ unicode-bidi:isolate; }
+@media (max-width:900px){
+  .fieldgrid{ grid-template-columns:1fr; }
+}
+
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="brand">
+    <div class="mark icon-lg icon-fill" aria-hidden="true"><svg><use href="#icon-home"/></svg></div>
+    <div>
+      <div class="name" data-i18n="app.name">Tamwin</div>
+      <div class="sub" data-i18n="app.sub">Gestion de stock de dépôt — hors ligne d'abord</div>
+    </div>
+  </div>
+  <div class="synccluster">
+    <span class="badge offline" id="badgeSync" title="Hors ligne"><svg class="icon icon-fill" aria-hidden="true"><use href="#icon-wifi-off"/></svg><span class="lbl"><b>Hors ligne</b></span><span class="sep">·</span><span class="val" data-i18n="sync.unsaved">Aucune modification en attente</span></span>
+    <span class="badge online" id="badgeLast" title="Dernière synchronisation"><svg class="icon icon-stroke" aria-hidden="true"><use href="#icon-sync"/></svg><span class="lbl">Dernière synchro</span><span class="sep">·</span><span class="val" id="valLast">—</span></span>
+    <span class="badge" id="badgeOutbox" title="Boîte d'envoi locale (outbox)"><svg class="icon icon-stroke" aria-hidden="true"><use href="#icon-sync"/></svg><span class="lbl" data-i18n="sync.outbox">Boîte d'envoi</span><span class="sep">·</span><span class="val"><bdi dir="ltr"><span data-i18n="sync.local">Local</span> <span id="outLocal">0</span> · <span data-i18n="sync.queued">File</span> <span id="outQueued">0</span> · <span data-i18n="sync.failed">Échec</span> <span id="outFailed">0</span></bdi></span></span>
+    <button class="btn sm js-retry" id="btnRetryH" onclick="retryFailed()" hidden><svg class="icon icon-stroke" aria-hidden="true"><use href="#icon-sync"/></svg><span data-i18n="sync.retry">Réessayer les échecs</span></button>
+    <div class="langtoggle" role="group" aria-label="Langue">
+      <button id="btnLangFR" aria-pressed="true" data-i18n="lang.fr">FR</button>
+      <button id="btnLangAR" aria-pressed="false" data-i18n="lang.ar">العربية</button>
+    </div>
+    <span class="protochip" data-i18n="proto.label">Données d'exemple (fixture) · Prototype de recherche</span>
+  </div>
+</div>
+
+<div class="shell">
+  <aside class="sidebar" aria-label="Navigation">
+    <button class="navbtn" aria-current="page" data-screen="dashboard" onclick="show('dashboard')"><svg class="icon icon-fill" aria-hidden="true"><use href="#icon-layout-dashboard"/></svg><span data-i18n="nav.dashboard">Tableau de bord</span></button>
+    <button class="navbtn" data-screen="ledger" onclick="show('ledger')"><svg class="icon icon-fill" aria-hidden="true"><use href="#icon-package"/></svg><span data-i18n="nav.ledger">Journal des mouvements</span><span class="count" id="cntLedger">13</span></button>
+    <button class="navbtn" data-screen="requests" onclick="show('requests')"><svg class="icon icon-fill" aria-hidden="true"><use href="#icon-truck"/></svg><span data-i18n="nav.requests">Demandes et tournées</span><span class="count" id="cntRequests">4</span></button>
+    <button class="navbtn" data-screen="voucher" onclick="show('voucher')"><svg class="icon icon-fill" aria-hidden="true"><use href="#icon-printer"/></svg><span data-i18n="nav.voucher">Bons et impressions</span></button>
+    <button class="navbtn" data-screen="csv" onclick="show('csv')"><svg class="icon icon-fill" aria-hidden="true"><use href="#icon-upload"/></svg><span data-i18n="nav.csv">Import / export CSV</span></button>
+    <div class="sidebox">
+      <h3 data-i18n="side.depot">Dépôt — Blida</h3>
+      <div class="switchrow"><span class="grow" data-i18n="side.status">Statut du dépôt</span><span class="chip ok" data-i18n="side.open">Ouvert</span></div>
+      <div class="switchrow" style="margin-top:8px"><span class="grow" data-i18n="side.mode">Mode</span><span class="chip neutral" data-i18n="side.local">Local uniquement</span></div>
+      <div class="switchrow" style="margin-top:8px"><span class="grow" data-i18n="side.conn">Connexion (simulation démo)</span><button class="btn sm" id="btnConn" onclick="toggleOnline()" aria-pressed="false">Hors ligne</button></div>
+      <p class="hint" data-i18n="side.connHint" style="margin-top:4px">Hors ligne : les écritures restent dans la boîte d'envoi locale. En ligne, l'outbox se vide.</p>
+    </div>
+  </aside>
+
+  <main>
+    <!-- A. Dashboard -->
+    <section class="screen" id="screen-dashboard">
+      <div class="scr-head">
+        <h1 data-i18n="dash.title">Tableau de bord</h1>
+        <p data-i18n="dash.sub">Ce qui nécessite votre attention maintenant, avant les analyses.</p>
+      </div>
+      <div class="strip"><span id="dashStripText"></span></div>
+      <p class="kpi-src"><svg class="icon-sm icon-stroke" aria-hidden="true"><use href="#icon-sync"/></svg><span data-i18n="kpi.src"></span></p>
+      <div class="kpis">
+        <div class="kpi"><div class="top"><svg class="icon icon-fill" aria-hidden="true"><use href="#icon-package"/></svg><span class="chip ok" style="margin-left:auto"><span class="statusdot ok"></span><span data-i18n="kpi.stock">En stock</span></span></div><div class="numbig" id="kpiStock">3 124</div><div class="label" data-i18n="kpi.stockLabel">Unités en stock</div><div class="delta" id="kpiStockDelta">+12 % vs minimum</div></div>
+        <div class="kpi"><div class="top"><svg class="icon icon-fill" aria-hidden="true"><use href="#icon-alert-triangle"/></svg><span class="chip bad" style="margin-left:auto"><span class="statusdot bad"></span><span data-i18n="kpi.low">Stock bas</span></span></div><div class="numbig" id="kpiLow">6</div><div class="label" data-i18n="kpi.lowLabel">Références sous le seuil</div><div class="delta" id="kpiLowDelta">Ciment, acier, câble</div></div>
+        <div class="kpi"><div class="top"><svg class="icon icon-fill" aria-hidden="true"><use href="#icon-truck"/></svg><span class="chip ok" style="margin-left:auto"><span class="statusdot ok"></span><span data-i18n="kpi.open">Demandes ouvertes</span></span></div><div class="numbig" id="kpiOpen">4</div><div class="label" data-i18n="kpi.openLabel">Bons à préparer</div><div class="delta" id="kpiOpenDelta">2 sur la route N1</div></div>
+        <div class="kpi"><div class="top"><svg class="icon icon-fill" aria-hidden="true"><use href="#icon-user-check"/></svg><span class="chip ok" style="margin-left:auto"><span class="statusdot ok"></span><span data-i18n="kpi.fleet">Camions disponibles</span></span></div><div class="numbig" id="kpiFleet">3</div><div class="label" data-i18n="kpi.fleetLabel">Prêts à charger</div><div class="delta" id="kpiFleetDelta">T-01, T-02, T-03</div></div>
+      </div>
+
+      <div class="section">
+        <div class="sec-head"><h2 data-i18n="dash.queue">File d'action</h2><button class="btn primary sm" data-i18n="dash.clear">Tout voir</button></div>
+        <div class="tablewrap"><table>
+          <thead><tr><th data-i18n="col.item">Article</th><th data-i18n="col.type">Type</th><th data-i18n="col.owner">Responsable</th><th data-i18n="col.action">Action suivante</th><th data-i18n="col.state">État</th></tr></thead>
+          <tbody id="dashQueue"></tbody>
+        </table></div>
+      </div>
+
+      <div class="section">
+        <div class="sec-head"><h2 data-i18n="dash.recent">Événements récents (livret)</h2><button class="btn sm" data-i18n="dash.all">Voir le journal</button></div>
+        <div class="tablewrap"><table>
+          <thead><tr><th data-i18n="col.time">Heure</th><th data-i18n="col.event">Événement</th><th data-i18n="col.item">Article</th><th data-i18n="col.qty">Qté</th><th data-i18n="col.ref">Référence</th><th data-i18n="col.state">État</th></tr></thead>
+          <tbody id="dashRecent"></tbody>
+        </table></div>
+      </div>
+
+      <div class="section">
+        <div class="sec-head"><h2 data-i18n="out.title">Boîte d'envoi (outbox)</h2><button class="btn sm js-retry" id="btnRetryD" onclick="retryFailed()" hidden><svg class="icon icon-stroke" aria-hidden="true"><use href="#icon-sync"/></svg><span data-i18n="sync.retry">Réessayer les échecs</span></button></div>
+        <p class="hint" id="outboxMsg"></p>
+        <div class="tablewrap"><table>
+          <thead><tr><th data-i18n="col.time">Heure</th><th data-i18n="col.event">Événement</th><th data-i18n="col.item">Article</th><th data-i18n="col.ref">Référence</th><th data-i18n="col.state">État</th><th data-i18n="col.action">Action</th></tr></thead>
+          <tbody id="outboxBody"></tbody>
+        </table></div>
+      </div>
+      <div class="designnotes"><ul>
+        <li><b data-i18n="notes.dash1l"></b> <span data-i18n="notes.dash1b"></span></li>
+        <li><b data-i18n="notes.dash2l"></b> <span data-i18n="notes.dash2b"></span></li>
+        <li><b data-i18n="notes.dash3l"></b> <span data-i18n="notes.dash3b"></span></li>
+      </ul></div>
+
+    </section>
+
+    <!-- B. Stock ledger -->
+    <section class="screen" id="screen-ledger">
+      <div class="scr-head">
+        <h1 data-i18n="led.title">Journal des mouvements</h1>
+        <p data-i18n="led.sub">Livret immuable : rien n'est édité ni supprimé. Le stock se reconstitue en rejouant les événements.</p>
+      </div>
+      <div class="strip" data-i18n="led.strip">Aucun événement n'est modifié : chaque entrée, sortie ou ajustement reste tracé avec acteur, heure et référence.</div>
+      <div class="formcard" id="ledFormCard">
+        <div class="form-head">
+          <h2 data-i18n="form.title">Nouveau mouvement — écriture guidée</h2>
+          <span class="chip neutral"><svg class="icon-sm icon-stroke" aria-hidden="true"><use href="#icon-lock"/></svg><span data-i18n="form.appendOnly">Ajout uniquement · aucune édition</span></span>
+        </div>
+        <p data-i18n="form.sub">Chaque validation ajoute UN événement au livret (acteur, heure, référence, quantité signée). Vérifiez le stock et le motif avant de confirmer : un événement écrit ne se modifie ni ne se supprime.</p>
+        <div class="tagsel" id="fTypes" role="group"></div>
+        <div class="fieldgrid">
+          <label class="fld"><span data-i18n="form.item">Article</span><select id="fItem" class="fld-in" onchange="onFormItemChange()"></select><span class="hint" id="fItemStock"></span></label>
+          <label class="fld"><span id="fQtyLbl" data-i18n="form.qty">Quantité</span><input id="fQty" class="fld-in num" dir="ltr" inputmode="numeric" placeholder="0" oninput="onFormInput()"><span class="hint" id="fQtyHint"></span></label>
+          <label class="fld"><span data-i18n="form.ref">Référence document</span><input id="fRef" class="fld-in" dir="ltr" placeholder="BON-105" oninput="onFormInput()"><span class="hint" id="fRefHint"></span></label>
+          <label class="fld"><span data-i18n="form.actor">Acteur</span><input id="fActor" class="fld-in" value="S. Belkadi" oninput="onFormInput()"></label>
+          <span id="fExtra" style="display:contents"></span>
+          <label class="fld"><span id="fReasonLbl">Motif / remarque</span><textarea id="fReason" class="fld-in" rows="2" oninput="onFormInput()"></textarea><span class="hint" id="fReasonHint"></span></label>
+        </div>
+        <div id="fWarn" hidden></div>
+        <div id="fErr" hidden></div>
+        <div class="form-actions">
+          <button class="btn primary" id="fVerifyBtn" onclick="verifyForm()"><svg class="icon icon-stroke" aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="form.verify">Vérifier avant écriture</span></button>
+          <span class="hint" data-i18n="form.verifyHint">Le contrôle vérifie stock, quantité, référence et motif obligatoire selon le type.</span>
+        </div>
+        <div id="fConfirm" hidden>
+          <div class="rbox ok" id="fSummary"></div>
+          <div class="form-actions">
+            <button class="btn primary" onclick="confirmForm()"><span data-i18n="form.confirmBtn">Écrire au livret (append-only)</span></button>
+            <button class="btn ghost" onclick="cancelForm()"><span data-i18n="form.cancel">Annuler</span></button>
+          </div>
+        </div>
+        <div id="fDone" hidden></div>
+      </div>
+      <div class="inputwrap" style="max-width:340px"><svg class="icon icon-stroke" aria-hidden="true"><use href="#icon-search"/></svg><input id="ledSearch" data-i18n-placeholder="led.search" placeholder>Rechercher un article, une référence ou un acteur…</input></div>
+      <div class="tagsel" id="ledFilter"></div>
+      <div class="tablewrap"><table>
+        <thead><tr><th data-i18n="col.time">Heure</th><th data-i18n="col.type">Type</th><th data-i18n="col.item">Article</th><th data-i18n="col.qty">Qté signée</th><th data-i18n="col.actor">Acteur</th><th data-i18n="col.ref">Référence</th><th data-i18n="col.note">Motif / note</th><th data-i18n="col.state">État</th></tr></thead>
+        <tbody id="ledBody"></tbody>
+      </table></div>
+
+      <div class="section">
+        <div class="sec-head"><h2 data-i18n="led.replay">Replay / audit du stock</h2><button class="btn primary sm" onclick="replayLedger()" data-i18n="led.recalc">Recalculer le stock à partir des événements</button></div>
+        <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-top:10px;" id="replayOut"></div>
+      </div>
+
+            <div class="designnotes"><ul>
+        <li><b data-i18n="notes.led1l"></b> <span data-i18n="notes.led1b"></span></li>
+        <li><b data-i18n="notes.led2l"></b> <span data-i18n="notes.led2b"></span></li>
+        <li><b data-i18n="notes.led3l"></b> <span data-i18n="notes.led3b"></span></li>
+      </ul></div>
+
+    </section>
+
+    <!-- C. Requests + Planner -->
+    <section class="screen" id="screen-requests">
+      <div class="scr-head">
+        <h1 data-i18n="req.title">Demandes et tournées</h1>
+        <p data-i18n="req.sub">Demandes ouvertes, plan de chargement par camion et corridor Blida → Laghouat (route N1).</p>
+      </div>
+      <div class="strip warn" data-i18n="req.strip">La carte est un schéma stylisé, non mesuré : aucun kilomètre ni ETA n'est présenté comme issu d'un calcul routier réel.</div>
+      <div class="tablewrap"><table>
+        <thead><tr><th data-i18n="col.req">Demande</th><th data-i18n="col.unit">Unité</th><th data-i18n="col.drop">Point de dépôt</th><th data-i18n="col.prio">Priorité</th><th data-i18n="col.need">Nécessité</th><th data-i18n="col.state">État</th><th data-i18n="col.action">Action</th></tr></thead>
+        <tbody id="reqBody"></tbody>
+      </table></div>
+
+      <div id="planHead"></div>
+      <div class="vtabrow" id="vehTabs" role="group"></div>
+      <div class="mapwrap" dir="ltr">
+        <div id="planMap"></div>
+        <div class="routeleg" id="planLeg" style="padding:8px 14px 10px"></div>
+      </div>
+      <div id="stopDetail"></div>
+      <div class="section" style="margin-top:6px">
+        <div class="sec-head"><h2 data-i18n="req.loads">Fiches de chargement (plan du spike)</h2></div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap" id="loadSheets"></div>
+      </div>
+
+            <div class="designnotes"><ul>
+        <li><b data-i18n="notes.req1l"></b> <span data-i18n="notes.req1b"></span></li>
+        <li><b data-i18n="notes.req2l"></b> <span data-i18n="notes.req2b"></span></li>
+        <li><b data-i18n="notes.req3l"></b> <span data-i18n="notes.req3b"></span></li>
+      </ul></div>
+
+    </section>
+
+    <!-- E. Voucher -->
+    <section class="screen" id="screen-voucher">
+      <div class="scr-head">
+        <h1 data-i18n="vou.title">Bon de sortie</h1>
+        <p data-i18n="vou.sub">Aperçu imprimable du bon avec code QR et bloc de retour à scanner. Imprimez uniquement le bon (masque d'impression appliqué).</p>
+      </div>
+      <div class="strip" data-i18n="vou.strip">Le QR est un emplacement de démonstration (« zone à valider ») — à remplacer par un vrai générateur QR lors de l'implémentation.</div>
+      <div class="voucher no-print">
+        <div class="vhead">
+          <div class="vtitle">
+            <h2 data-i18n="vou.bon">Bon de sortie — Échantillon</h2>
+            <p data-i18n="vou.depot">Dépôt de Blida · موفر بلدة</p>
+          </div>
+          <div class="vcode" id="vouCode">BS-2026-0814</div>
+        </div>
+        <div class="vbody">
+          <div style="display:flex; gap:20px; flex-wrap:wrap; margin-bottom:14px;">
+            <div style="min-width:170px"><p style="font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:#5B6770; margin:0 0 4px" data-i18n="vou.date">Date</p><p style="font-weight:800; margin:0" id="vouDate">09 déc. 2026</p></div>
+            <div style="min-width:170px"><p style="font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:#5B6770; margin:0 0 4px" data-i18n="vou.clerk">Préparé par</p><p style="font-weight:800; margin:0" id="vouClerk">S. Belkadi</p></div>
+            <div style="min-width:170px"><p style="font-size:11px; text-transform:uppercase; letter-spacing:.1em; color:#5B6770; margin:0 0 4px" data-i18n="vou.drop">Destination</p><p style="font-weight:800; margin:0" id="vouDrop">Laghouat — point 4</p></div>
+          </div>
+          <table>
+            <thead><tr><th data-i18n="col.sku">SKU</th><th data-i18n="col.designation">Désignation</th><th data-i18n="col.unit">Unité</th><th data-i18n="col.qty">Qté</th></tr></thead>
+            <tbody id="vouItems"></tbody>
+            <tr class="totals"><td colspan="3" data-i18n="vou.total">Total des articles</td><td class="num" id="vouTotal">—</td></tr>
+          </table>
+          <div class="qrblock">
+            <div id="qrPattern" dir="ltr" aria-hidden="true"></div>
+            <span class="chip warn"><svg class="icon-sm icon-stroke" aria-hidden="true"><use href="#icon-qr"/></svg><span data-i18n="vou.payloadChip">QR payload v1</span></span>
+            <code class="payload" dir="ltr" id="qrPayload">TW1|BS-2026-0814|…</code>
+            <span data-i18n="vou.qrCaption">Motif généré pour la maquette — non scannable. Le QR réel (payload v1) est encodé à l'impression par le moteur QR.</span>
+          </div>
+        </div>
+        <div class="vfoot">
+          <span data-i18n="vou.note">Données d'exemple (fixture) — prototype de recherche</span>
+          <span class="chip ok" style="font-size:11px"><span data-i18n="vou.lang">AR + FR — rendu identique</span></span>
+        </div>
+      </div>
+      <div class="section" style="margin-top:14px">
+        <div class="sec-head"><h2 data-i18n="vou.print">Impression</h2></div>
+        <button class="btn" onclick="window.print()" data-i18n="vou.btnPrint">Imprimer le bon</button>
+        <button class="btn ghost" onclick="scanSim()" data-i18n="vou.btnScan">Simuler le scan-retour</button>
+        <span id="scanMsg" style="font-size:13px; color:var(--green-dark); font-weight:800; margin-left:10px"></span>
+      </div>
+      <div class="section">
+        <div class="sec-head"><h2 data-i18n="scan.title">Scan-retour — le papier redevient donnée</h2><span class="chip neutral" data-i18n="scan.mock">Caméra simulée dans cette maquette</span></div>
+        <p data-i18n="scan.sub">Le bon imprimé revient du terrain : scannez son QR (ou saisissez le code) pour écrire les sorties au livret. Un code inconnu ne crée aucun événement.</p>
+        <div class="scanwrap">
+          <div class="viewfinder" id="viewfinder" aria-hidden="true">
+            <span class="corner tl"></span><span class="corner tr"></span><span class="corner bl"></span><span class="corner br"></span>
+            <div class="scanline"></div>
+            <p class="vf-label" data-i18n="scan.vf">Aperçu caméra — visez le QR du bon retourné</p>
+          </div>
+          <div class="scanctl">
+            <label class="fld"><span data-i18n="scan.code">Code du bon (saisie manuelle)</span><input id="scanCode" class="fld-in" dir="ltr" placeholder="BS-2026-0814" oninput="onScanInput()"></label>
+            <div class="form-actions">
+              <button class="btn" id="btnSimCam" onclick="simulateCamera()"><svg class="icon icon-stroke" aria-hidden="true"><use href="#icon-camera"/></svg><span data-i18n="scan.sim">Simuler le scan caméra</span></button>
+              <button class="btn primary" onclick="validateScan(false)"><svg class="icon icon-stroke" aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="scan.validate">Valider le code</span></button>
+            </div>
+            <p class="hint" data-i18n="scan.hint">Fixture de démonstration : le bon BS-2026-0814 ci-dessus est le seul code valide. Toute autre saisie affiche l'état d'erreur.</p>
+            <div id="scanResult" hidden></div>
+          </div>
+        </div>
+      </div>
+            <div class="designnotes"><ul>
+        <li><b data-i18n="notes.vou1l"></b> <span data-i18n="notes.vou1b"></span></li>
+        <li><b data-i18n="notes.vou2l"></b> <span data-i18n="notes.vou2b"></span></li>
+        <li><b data-i18n="notes.vou3l"></b> <span data-i18n="notes.vou3b"></span></li>
+      </ul></div>
+
+    </section>
+    <!-- F. CSV import / export -->
+    <section class="screen" id="screen-csv" hidden>
+      <div class="scr-head">
+        <h1 data-i18n="csv.title">Import / export CSV</h1>
+        <p data-i18n="csv.sub">Entrer et sortir les données sans intégrateur : import validé ligne par ligne, export du livret complet en un clic (M-6).</p>
+      </div>
+      <div class="strip warn" data-i18n="csv.strip">Données d'exemple (fixture) · Prototype de recherche — l'exemple chargé contient volontairement des lignes en erreur pour montrer le rapport de validation.</div>
+
+      <div class="section">
+        <div class="sec-head"><h2 data-i18n="csv.importTitle">Importer des mouvements</h2></div>
+        <div class="dropzone" id="dropzone">
+          <svg class="icon-lg icon-stroke" style="margin:0 auto" aria-hidden="true"><use href="#icon-upload"/></svg>
+          <p><b data-i18n="csv.dropTitle">Déposez un fichier .csv ici</b></p>
+          <p class="hint" data-i18n="csv.dropHint">Colonnes attendues : type, sku, qty_signed, ref, actor, occurred_at, note. Ou collez le contenu ci-dessous.</p>
+          <label class="btn" style="min-height:44px"><span data-i18n="csv.pickFile">Choisir un fichier…</span><input type="file" id="csvFile" accept=".csv,text/csv" hidden></label>
+        </div>
+        <textarea class="csvta" id="csvText" dir="ltr" spellcheck="false" placeholder="type,sku,qty_signed,ref,actor,occurred_at,note"></textarea>
+        <div class="form-actions" style="margin-top:10px">
+          <button class="btn" onclick="loadSampleCsv()"><svg class="icon icon-stroke" aria-hidden="true"><use href="#icon-file"/></svg><span data-i18n="csv.sampleBtn">Charger l'exemple (avec erreurs volontaires)</span></button>
+          <button class="btn primary" onclick="validateCsv()"><svg class="icon icon-stroke" aria-hidden="true"><use href="#icon-check"/></svg><span data-i18n="csv.validateBtn">Valider le contenu</span></button>
+          <span class="hint" id="csvFileName"></span>
+        </div>
+        <div id="csvReport" hidden>
+          <div class="rbox" id="csvSummary"></div>
+          <div class="tablewrap"><table>
+            <thead><tr><th data-i18n="csv.colLine">Ligne</th><th data-i18n="col.state">État</th><th data-i18n="csv.colDetail">Détail</th></tr></thead>
+            <tbody id="csvErrBody"></tbody>
+          </table></div>
+          <div class="form-actions" style="margin-top:12px">
+            <button class="btn primary" id="csvImportBtn" onclick="importCsv()"><span data-i18n="csv.importBtn">Importer les lignes valides au livret</span></button>
+            <span class="hint" data-i18n="csv.importHint">Seules les lignes valides sont écrites ; le rapport ci-dessus reste conservé.</span>
+          </div>
+        </div>
+        <div id="csvResult" hidden></div>
+      </div>
+
+      <div class="section">
+        <div class="sec-head"><h2 data-i18n="csv.exportTitle">Exporter le livret</h2></div>
+        <p data-i18n="csv.exportSub">Un clic exporte tout le store : CSV du journal (rejeuable) et sauvegarde JSON complète. Réimportez le CSV exporté pour vérifier l'aller-retour.</p>
+        <div class="exportrow">
+          <button class="btn" onclick="exportCsv()"><svg class="icon icon-stroke" aria-hidden="true"><use href="#icon-download"/></svg><span data-i18n="csv.exportCsv">Exporter le journal (CSV)</span></button>
+          <button class="btn" onclick="exportJson()"><svg class="icon icon-stroke" aria-hidden="true"><use href="#icon-download"/></svg><span data-i18n="csv.exportJson">Sauvegarde complète (JSON)</span></button>
+        </div>
+        <div id="expResult" hidden></div>
+      </div>
+
+      <div class="designnotes"><ul>
+        <li><b data-i18n="csv.n1l"></b> <span data-i18n="csv.n1b"></span></li>
+        <li><b data-i18n="csv.n2l"></b> <span data-i18n="csv.n2b"></span></li>
+        <li><b data-i18n="csv.n3l"></b> <span data-i18n="csv.n3b"></span></li>
+      </ul></div>
+
+    </section>
+  </main>
+</div>
+
+<!-- D. Conflict card (modal) -->
+<div class="backdrop" id="confBackdrop" hidden>
+  <div class="modal">
+    <div class="modal-head">
+      <h3 data-i18n="conf.title">Conflit de synchronisation</h3>
+      <button class="btn icon ghost" onclick="closeConf()" aria-label="Fermer"><svg class="icon icon-stroke" aria-hidden="true"><use href="#icon-x"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <p style="font-size:12px; color:var(--muted); margin-bottom:10px" data-i18n="conf.sub">Même champ modifié sur deux appareils hors ligne. Choisissez la version à conserver.</p>
+      <div class="conflict">
+        <div class="conf-head">
+          <div class="side">
+            <h3>Appareil A · Blida</h3>
+            <div class="meta"><span class="statusdot ok"></span><span>Synchronisé</span> · <span>09:14</span></div>
+          </div>
+          <div class="vs" style="font-size:20px">VS</div>
+          <div class="side">
+            <h3>Appareil B · Djelfa</h3>
+            <div class="meta"><span class="statusdot warn"></span><span>Local uniquement</span> · <span>09:31</span></div>
+          </div>
+        </div>
+        <table class="conf">
+          <thead><tr><th style="width:50%; padding:10px 16px; border-bottom:1px solid var(--line); color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.08em" data-i18n="conf.champ">Champ</th><th style="padding:10px 16px; border-bottom:1px solid var(--line); color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.08em" data-i18n="conf.appA">Appareil A</th><th style="padding:10px 16px; border-bottom:1px solid var(--line); color:var(--muted); font-size:11px; text-transform:uppercase; letter-spacing:.08em" data-i18n="conf.appB">Appareil B</th></tr></thead>
+          <tbody>
+            <tr><td style="font-weight:700; color:var(--ink)" data-i18n="conf.item">Article</td><td>Ciment CPJ-42,5</td><td>Ciment CPJ-42,5</td></tr>
+            <tr class="diff"><td style="font-weight:700; color:var(--ink)" data-i18n="conf.qty">Quantité</td><td class="val">20 sacs</td><td class="val">35 sacs</td></tr>
+            <tr><td style="font-weight:700; color:var(--ink)" data-i18n="conf.ref">Référence</td><td>BON-101</td><td>BON-101</td></tr>
+            <tr class="diff"><td style="font-weight:700; color:var(--ink)" data-i18n="conf.time">Heure de l'événement</td><td class="val">09:14</td><td class="val">09:31</td></tr>
+          </tbody>
+        </table>
+        <div class="actions">
+          <button class="btn sm" onclick="pickConf('A')" data-i18n="conf.pickA">Conserver la version A</button>
+          <button class="btn primary sm" onclick="pickConf('B')" data-i18n="conf.pickB">Conserver la version B</button>
+        </div>
+        <div class="note" id="confResult" hidden></div>
+      </div>
+    </div>
+    <div class="modal-foot"><button class="btn" onclick="closeConf()" data-i18n="conf.close">Fermer</button></div>
+  </div>
+</div>
+
+<!-- Inline SVG icon sprite (self-contained, no external assets) -->
+<svg style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="icon-home" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3z" fill="currentColor"/></symbol>
+  <symbol id="icon-layout-dashboard" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" fill="currentColor"/><rect x="14" y="3" width="7" height="7" fill="currentColor"/><rect x="14" y="14" width="7" height="7" fill="currentColor"/><rect x="3" y="14" width="7" height="7" fill="currentColor"/></symbol>
+  <symbol id="icon-package" viewBox="0 0 24 24"><polyline points="20 6 9 17 4 6" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><line x1="5" y1="12" x2="19" y2="12" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="icon-truck" viewBox="0 0 24 24"><path d="M1 19h3l1.5-10h9.5l1.5 10H23m-10-8h6m-6 8H4m15 3h2m-4-2h-6m11-11h-3l-2-3H5l-2 3H2m14-2h-3l1-3 1-3" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="icon-printer" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 15h20a2 2 0 0 0 2-2v-5a2 2 0 0 0-2-2H2a2 2 0 0 0-2 2v5a2 2 0 0 0 2 2z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="icon-user-check" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8.5" cy="7" r="4" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><polyline points="17 21 17 14 15 11 10 16 11 10 15 16" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="icon-alert-triangle" viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><line x1="12" y1="9" x2="12" y2="13" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><line x1="12" y1="17" x2="12.01" y2="17" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></symbol>
+  <symbol id="icon-sync" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M27 12a15 15 0 0 0-1-3M12 1a15 15 0 0 0-1 3M12 15a3 3 0 1 1 0-6M5 12a3 3 0 1 1 0-6" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="icon-wifi-off" viewBox="0 0 24 24"><line x1="1" y1="1" x2="23" y2="23" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M21 14a8.91 8.91 0 0 0-3.07 1.23M13.17 3a10.21 10.21 0 0 1 5.66 5.66M1.73 18.27a10.21 10.21 0 0 1 5.66-5.66M22.27 11a10.21 10.21 0 0 1-5.66-5.66" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="icon-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><line x1="21" y1="21" x2="16.65" y2="16.65" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="icon-x" viewBox="0 0 24 24"><line x1="18" y1="6" x2="6" y2="18" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><line x1="6" y1="6" x2="18" y2="18" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="icon-upload" viewBox="0 0 24 24"><path d="M12 3v12m0-12L7 8m5-5 5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="icon-download" viewBox="0 0 24 24"><path d="M12 15V3m0 12 5-5m-5 5-5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="icon-check" viewBox="0 0 24 24"><path d="M4 12.5 9.5 18 20 6.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="icon-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M8 11V8a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+  <symbol id="icon-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-2.5h6L17 8h3a1 1 0 0 1 1 1v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="14" r="3.2" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="icon-qr" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM19 19h1.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+  <symbol id="icon-file" viewBox="0 0 24 24"><path d="M7 3h7l4 4v13a1 1 0 0 1-1 1H7a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 3v4h4" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="icon-save" viewBox="0 0 24 24"><path d="M5 3h11l3 3v14a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M8 3v5h7V3M8 21v-7h8v7" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></symbol>
+  <symbol id="icon-map-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-5.6-6.5-10.4A6.5 6.5 0 0 1 12 4a6.5 6.5 0 0 1 6.5 6.6C18.5 15.4 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle cx="12" cy="10.5" r="2.3" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+</svg>
+
+<script>
+// ================= i18n dictionary (FR / MSA Arabic) =================
+const I18N = {
+  'app.name': { fr:'Tamwin', ar:'تموين' },
+  'app.sub': { fr:'Gestion de stock de dépôt — hors ligne d\'abord', ar:'إدارة مخزون المستودع — العمل دون إنترنت أولاً' },
+  'sync.offline': { fr:'Hors ligne', ar:'غير متصل' },
+  'sync.online': { fr:'En ligne', ar:'متصل' },
+  'sync.unsaved': { fr:'Boîte d\'envoi ci-dessous', ar:'صندوق الإرسال أدناه' },
+  'sync.last': { fr:'Dernière synchro', ar:'آخر مزامنة' },
+  'sync.pending': { fr:'En attente', ar:'قيد الانتظار' },
+  'sync.outbox': { fr:'Boîte d\'envoi', ar:'صندوق الإرسال' },
+  'sync.local': { fr:'Local', ar:'محلي' },
+  'sync.queued': { fr:'File', ar:'في الانتظار' },
+  'sync.failed': { fr:'Échec', ar:'فشل' },
+  'sync.retry': { fr:'Réessayer les échecs', ar:'إعادة محاولة الإخفاقات' },
+  'sync.retryOffline': { fr:'Hors ligne : les échecs passent en file d\'attente et partiront à la reconnexion.', ar:'غير متصل: تنتقل الإخفاقات إلى قائمة الانتظار وستُرسل عند إعادة الاتصال.' },
+  'sync.retryOnline': { fr:'En ligne : la boîte d\'envoi se vide…', ar:'متصل: جارٍ إفراغ صندوق الإرسال…' },
+  'lang.fr': { fr:'FR', ar:'فرنسي' },
+  'lang.ar': { fr:'العربية', ar:'العربية' },
+  'proto.label': { fr:'Données d\'exemple (fixture) · Prototype de recherche', ar:'بيانات تجريبية (نماذج) · نموذج بحث' },
+  'nav.dashboard': { fr:'Tableau de bord', ar:'لوحة القيادة' },
+  'nav.ledger': { fr:'Journal des mouvements', ar:'دفتر الحركات' },
+  'nav.requests': { fr:'Demandes et tournées', ar:'الطلبات والجولات' },
+  'nav.voucher': { fr:'Bons et impressions', ar:'القسائم والطباعة' },
+  'nav.csv': { fr:'Import / export CSV', ar:'استيراد / تصدير CSV' },
+  'side.depot': { fr:'Dépôt — Blida', ar:'المستودع — البليدة' },
+  'side.status': { fr:'Statut du dépôt', ar:'حالة المستودع' },
+  'side.open': { fr:'Ouvert', ar:'مفتوح' },
+  'side.mode': { fr:'Mode', ar:'الوضع' },
+  'side.local': { fr:'Local uniquement', ar:'محلي فقط' },
+  'side.conn': { fr:'Connexion (simulation démo)', ar:'الاتصال (محاكاة تجريبية)' },
+  'side.connHint': { fr:'Hors ligne : les écritures restent dans la boîte d\'envoi locale. En ligne, l\'outbox se vide.', ar:'غير متصل: تبقى الكتابات في صندوق الإرسال المحلي. عند الاتصال يُفرغ الصندوق.' },
+  'side.offlineBtn': { fr:'Hors ligne', ar:'غير متصل' },
+  'side.onlineBtn': { fr:'En ligne', ar:'متصل' },
+  'dash.title': { fr:'Tableau de bord', ar:'لوحة القيادة' },
+  'dash.sub': { fr:'Ce qui nécessite votre attention maintenant, avant les analyses.', ar:'ما يحتاج إلى اهتمامك الآن، قبل التحليلات.' },
+  'dash.queue': { fr:'File d\'action', ar:'قائمة الإجراءات' },
+  'dash.clear': { fr:'Tout voir', ar:'عرض الكل' },
+  'dash.recent': { fr:'Événements récents (livret)', ar:'الأحداث الأخيرة (الدفتر)' },
+  'dash.all': { fr:'Voir le journal', ar:'عرض الدفتر' },
+  'dash.sOpen': { fr:'Dépôt ouvert', ar:'المستودع مفتوح' },
+  'dash.sReq': { fr:'demande(s) ouverte(s)', ar:'طلب(ات) مفتوح(ة)' },
+  'dash.sConf': { fr:'conflit(s) à traiter', ar:'تصادم(ات) للمعالجة' },
+  'dash.sConfDone': { fr:'conflit résolu — événement écrit au livret', ar:'تم حل التصادم — كُتب حدث في الدفتر' },
+  'dash.sFail': { fr:'échec(s) de synchro en attente de réessai', ar:'إخفاق(ات) مزامنة بانتظار إعادة المحاولة' },
+  'kpi.src': { fr:'Calculé depuis le store local : soldes d\'ouverture + rejeu du livret (aucun chiffre saisi à la main).', ar:'محسوب من المخزن المحلي: الأرصدة الافتتاحية + إعادة تشغيل الدفتر (لا أرقام تُدخل يدوياً).' },
+  'kpi.stock': { fr:'En stock', ar:'في المخزون' },
+  'kpi.stockLabel': { fr:'Unités en stock (rejeu)', ar:'وحدات في المخزون (إعادة تشغيل)' },
+  'kpi.low': { fr:'Stock bas', ar:'مخزون منخفض' },
+  'kpi.lowLabel': { fr:'Références sous le seuil', ar:'مراجع أقل من الحد الأدنى' },
+  'kpi.open': { fr:'Demandes ouvertes', ar:'طلبات مفتوحة' },
+  'kpi.openLabel': { fr:'Bons à préparer', ar:'قسائم للتحضير' },
+  'kpi.fleet': { fr:'Camions disponibles', ar:'شاحنات متاحة' },
+  'kpi.fleetLabel': { fr:'Libres dans le plan courant', ar:'حرة في الخطة الحالية' },
+  'led.title': { fr:'Journal des mouvements', ar:'دفتر الحركات' },
+  'led.sub': { fr:'Livret immuable : rien n\'est édité ni supprimé. Le stock se reconstitue en rejouant les événements.', ar:'دفتر غير قابل للتعديل: لا شيء يُعدّل أو يُحذف. يُعاد بناء المخزون بإعادة تشغيل الأحداث.' },
+  'led.strip': { fr:'Aucun événement n\'est modifié : chaque entrée, sortie ou ajustement reste tracé avec acteur, heure et référence.', ar:'لا يتم تعديل أي حدث: كل دخول أو خروج أو تعديل يظل مسجلًا مع العامل والوقت والمرجع.' },
+  'led.search': { fr:'Rechercher un article, une référence ou un acteur…', ar:'ابحث عن صنف أو مرجع أو عامل…' },
+  'led.all': { fr:'Tous', ar:'الكل' },
+  'led.replay': { fr:'Replay / audit du stock', ar:'إعادة تشغيل / تدقيق المخزون' },
+  'led.recalc': { fr:'Recalculer le stock à partir des événements', ar:'إعادة حساب المخزون من الأحداث' },
+  'led.total': { fr:'Total net (rejeu)', ar:'الصافي (إعادة تشغيل)' },
+  'led.replayItem': { fr:'Stock dérivé par article (ouverture + événements)', ar:'المخزون المشتق لكل صنف (افتتاحي + أحداث)' },
+  'led.opening': { fr:'Ouverture', ar:'افتتاحي' },
+  'type.receipt': { fr:'Réception', ar:'وارد' },
+  'type.issue': { fr:'Sortie', ar:'صرف' },
+  'type.transfer': { fr:'Transfert', ar:'نقل' },
+  'type.adjust': { fr:'Ajustement', ar:'تعديل' },
+  'type.expire': { fr:'Expiration', ar:'انتهاء صلاحية' },
+  'form.title': { fr:'Nouveau mouvement — écriture guidée', ar:'حركة جديدة — كتابة موجّهة' },
+  'form.sub': { fr:'Chaque validation ajoute UN événement au livret (acteur, heure, référence, quantité signée). Vérifiez le stock et le motif avant de confirmer : un événement écrit ne se modifie ni ne se supprime.', ar:'كل تأكيد يضيف حدثاً واحداً إلى الدفتر (عامل، وقت، مرجع، كمية موقعة). تحقق من المخزون والسبب قبل التأكيد: الحدث المكتوب لا يُعدّل ولا يُحذف.' },
+  'form.appendOnly': { fr:'Ajout uniquement · aucune édition', ar:'إضافة فقط · بلا تعديل' },
+  'form.item': { fr:'Article', ar:'الصنف' },
+  'form.qty': { fr:'Quantité', ar:'الكمية' },
+  'form.qtySigned': { fr:'Quantité signée (+ / −)', ar:'الكمية الموقعة (+ / −)' },
+  'form.qtyHintPos': { fr:'Nombre entier positif ; le signe est appliqué selon le type.', ar:'عدد صحيح موجب؛ تُطبق الإشارة حسب النوع.' },
+  'form.qtyHintSigned': { fr:'Signez la quantité : + pour un ajout, − pour un retrait.', ar:'وقّع الكمية: + للإضافة، − للسحب.' },
+  'form.ref': { fr:'Référence document', ar:'مرجع المستند' },
+  'form.refHint': { fr:'BON-…, REQ-…, TRF-… — obligatoire pour tracer.', ar:'BON-…، REQ-…، TRF-… — إلزامي للتتبع.' },
+  'form.actor': { fr:'Acteur', ar:'العامل' },
+  'form.reason': { fr:'Motif (obligatoire pour ce type)', ar:'السبب (إلزامي لهذا النوع)' },
+  'form.reasonOpt': { fr:'Motif / remarque (optionnel)', ar:'السبب / ملاحظة (اختياري)' },
+  'form.reasonHintReq': { fr:'Ce motif part dans le livret et dans la synchro.', ar:'يذهب هذا السبب إلى الدفتر وإلى المزامنة.' },
+  'form.toDepot': { fr:'Depot de destination', ar:'مستودع الوجهة' },
+  'form.expiry': { fr:'Date d\'expiration du lot', ar:'تاريخ انتهاء الدفعة' },
+  'form.verify': { fr:'Vérifier avant écriture', ar:'تحقق قبل الكتابة' },
+  'form.verifyHint': { fr:'Le contrôle vérifie stock, quantité, référence et motif obligatoire selon le type.', ar:'يفحص التحقق المخزون والكمية والمرجع والسبب الإلزامي حسب النوع.' },
+  'form.confirmBtn': { fr:'Écrire au livret (append-only)', ar:'اكتب في الدفتر (إضافة فقط)' },
+  'form.cancel': { fr:'Annuler', ar:'إلغاء' },
+  'form.stockNow': { fr:'en stock', ar:'في المخزون' },
+  'form.minStock': { fr:'seuil', ar:'الحد' },
+  'form.warnInsufficient': { fr:'Stock insuffisant', ar:'مخزون غير كافٍ' },
+  'form.warnBody': { fr:'La quantité demandée dépasse le stock disponible. L\'écriture reste possible uniquement avec un motif explicite et la confirmation ci-dessous — l\'événement conservera l\'avertissement.', ar:'الكمية المطلوبة تتجاوز المخزون المتاح. لا تتم الكتابة إلا بسبب صريح والتأكيد أدناه — وسيحتفظ الحدث بالتنبيه.' },
+  'form.ack': { fr:'Je confirme écrire ce mouvement malgré le stock insuffisant, avec le motif ci-dessus.', ar:'أؤكد كتابة هذه الحركة رغم عدم كفاية المخزون، مع السبب أعلاه.' },
+  'form.expiredDate': { fr:'Date d\'expiration déjà passée — vérifiez le lot.', ar:'تاريخ الانتهاء قد مضى — تحقق من الدفعة.' },
+  'form.summary': { fr:'Événement prêt à être ajouté au livret', ar:'حدث جاهز للإضافة إلى الدفتر' },
+  'form.done': { fr:'Événement écrit au livret', ar:'كُتب الحدث في الدفتر' },
+  'form.doneState': { fr:'état local — il partira dans la boîte d\'envoi à la synchro', ar:'الحالة محلية — سيذهب إلى صندوق الإرسال عند المزامنة' },
+  'err.qtyRequired': { fr:'Quantité requise.', ar:'الكمية مطلوبة.' },
+  'err.qtyInteger': { fr:'Quantité entière requise (ex. 25).', ar:'يلزم عدد صحيح (مثال 25).' },
+  'err.qtyPositive': { fr:'Quantité positive requise pour ce type.', ar:'يلزم كمية موجبة لهذا النوع.' },
+  'err.qtyZero': { fr:'Quantité nulle rejetée — un ajustement de 0 n\'écrit rien.', ar:'الكمية الصفرية مرفوضة — التعديل الصفري لا يكتب شيئاً.' },
+  'err.itemRequired': { fr:'Choisissez un article.', ar:'اختر صنفاً.' },
+  'err.refRequired': { fr:'Référence document requise.', ar:'مرجع المستند مطلوب.' },
+  'err.actorRequired': { fr:'Acteur requis.', ar:'العامل مطلوب.' },
+  'err.reasonRequired': { fr:'Motif obligatoire pour ce type d\'événement.', ar:'السبب إلزامي لهذا النوع من الأحداث.' },
+  'err.dateRequired': { fr:'Date d\'expiration requise pour une expiration.', ar:'تاريخ الانتهاء مطلوب لعملية الانتهاء.' },
+  'err.ackRequired': { fr:'Cochez la confirmation de stock insuffisant.', ar:'ضع علامة تأكيد عدم كفاية المخزون.' },
+  'out.title': { fr:'Boîte d\'envoi (outbox)', ar:'صندوق الإرسال' },
+  'out.empty': { fr:'Boîte d\'envoi vide — tous les événements sont synchronisés.', ar:'صندوق الإرسال فارغ — كل الأحداث متزامنة.' },
+  'out.retryRow': { fr:'Réessayer', ar:'إعادة المحاولة' },
+  'state.synced': { fr:'Synchronisé', ar:'متزامن' },
+  'state.queued': { fr:'En file', ar:'في الانتظار' },
+  'state.local': { fr:'Local uniquement', ar:'محلي فقط' },
+  'state.failed': { fr:'Échec', ar:'فشل' },
+  'req.title': { fr:'Demandes et tournées', ar:'الطلبات والجولات' },
+  'req.sub': { fr:'Demandes ouvertes, plan de chargement par camion et corridor Blida → Laghouat (route N1).', ar:'الطلبات المفتوحة، خطة التحميل حسب الشاحنة وممر البليدة → الأغواط (الطريق الوطني 1).' },
+  'req.strip': { fr:'Planneur sur données réelles du spike (2026-12-09) : distances et heures issues du graphe routier OSM mesuré — modèle de vitesse, pas du trafic réel. Le fond reste un schéma projeté, honnêtement labellé.', ar:'المخطط على بيانات حقيقية من التجربة (2026-12-09): المسافات والأوقات من شبكة طرق OSM المقاسة — نموذج سرعة لا حركة مرور حقيقية. الخلفية رسم مُسقَط موسوم بصراحة.' },
+  'req.map': { fr:'Cliquez un arrêt pour son détail (demande, fenêtre, distance depuis Blida). La carte n\'est jamais mirroirée, même en arabe.', ar:'انقر توقفاً لعرض تفاصيله (طلب، نافذة، مسافة من البليدة). الخريطة لا تُعكَس أبداً حتى في العربية.' },
+  'req.loads': { fr:'Fiches de chargement (plan du spike)', ar:'بطاقات التحميل (خطة التجربة)' },
+  'req.plan': { fr:'Planifier', ar:'جدولة' },
+  'prio.high': { fr:'Haute', ar:'عالية' },
+  'prio.normal': { fr:'Normale', ar:'عادية' },
+  'prio.urgent': { fr:'Urgente', ar:'عاجلة' },
+  'req.statePlanned': { fr:'planifié', ar:'مُجدول' },
+  'req.stateWaiting': { fr:'en attente', ar:'في الانتظار' },
+  'plan.title': { fr:'Plan de réapprovisionnement', ar:'خطة التموين' },
+  'plan.seed': { fr:'Scénario publié 8 dépôts · seed 42 · OR-Tools sur graphe OSM (spike mesuré : 32,7 s)', ar:'سيناريو منشور 8 نقاط · بذرة 42 · OR-Tools على شبكة OSM (تجربة مقاسة: 32,7 ث)' },
+  'plan.draft': { fr:'Brouillon — non enregistré', ar:'مسودة — غير محفوظة' },
+  'plan.saved': { fr:'Enregistré dans le store local', ar:'حُفظ في المخزن المحلي' },
+  'plan.save': { fr:'Enregistrer le plan', ar:'احفظ الخطة' },
+  'plan.recalc': { fr:'Recalculer (seed 42)', ar:'أعد الحساب (بذرة 42)' },
+  'plan.recalced': { fr:'Recalculé — plan identique (seed reproductible, vérifié au spike).', ar:'أُعيد الحساب — خطة مطابقة (بذرة قابلة لإعادة الإنتاج، تم التحقق في التجربة).' },
+  'plan.persistNote': { fr:'État persisté (démo : stockage local du navigateur ; en production : store SQLite).', ar:'حالة محفوظة (تجريبي: تخزين محلي للمتصفح؛ في الإنتاج: مخزن SQLite).' },
+  'plan.detailTitle': { fr:'Détail de l\'arrêt', ar:'تفاصيل التوقف' },
+  'plan.demand': { fr:'Demande', ar:'الطلب' },
+  'plan.window': { fr:'Fenêtre de service', ar:'نافذة الخدمة' },
+  'plan.etaSpike': { fr:'Arrivée (plan mesuré du spike)', ar:'الوصول (خطة التجربة المقاسة)' },
+  'plan.fromDepot': { fr:'depuis Blida (graphe routier)', ar:'من البليدة (شبكة الطرق)' },
+  'plan.loadKg': { fr:'Charge (kg)', ar:'الحمولة (كغ)' },
+  'plan.loadM3': { fr:'Volume (m³)', ar:'الحجم (م³)' },
+  'plan.distTotal': { fr:'Distance totale', ar:'المسافة الكلية' },
+  'plan.returnAt': { fr:'Retour dépôt', ar:'العودة للمستودع' },
+  'plan.depart': { fr:'Départ', ar:'الانطلاق' },
+  'plan.unused': { fr:'Non utilisé dans ce plan', ar:'غير مستخدم في هذه الخطة' },
+  'plan.whyT01': { fr:'Pourquoi T-01 : 8300/9000 kg et 28/32 m³, 732,4 km < autonomie 850 km, fenêtres respectées (heures mesurées du spike, vérifiées).', ar:'لماذا T-01: ‏8300/9000 كغ و28/32 م³، ‏732,4 كم < مدى 850 كم، النوافذ محترمة (أوقات مقاسة من التجربة ومُتحقق منها).' },
+  'plan.whyT02': { fr:'Pourquoi T-02 : 8000/9000 kg et 27/32 m³, 316,0 km < autonomie 850 km, Médéa atteint dès l\'ouverture de sa fenêtre (07:00).', ar:'لماذا T-02: ‏8000/9000 كغ و27/32 م³، ‏316,0 كم < مدى 850 كم، المدية تصل عند فتح نافذتها (07:00).' },
+  'plan.whyT03': { fr:'Pourquoi T-03 inutilisé : la demande publiée (16 300 kg / 55 m³) tient sur deux camions ; T-03 (6000 kg / 450 km) reste libre — c\'est lui le compteur « camions disponibles » du tableau de bord.', ar:'لماذا T-03 غير مستخدم: الطلب المنشور (16300 كغ / 55 م³) يسعه شاحنتان؛ وT-03 (6000 كغ / 450 كم) يبقى حراً — وهو عدّاد «الشاحنات المتاحة» في لوحة القيادة.' },
+  'vou.title': { fr:'Bon de sortie', ar:'قسيمة صرف' },
+  'vou.sub': { fr:'Aperçu imprimable du bon avec code QR et bloc de retour à scanner. Imprimez uniquement le bon (masque d\'impression appliqué).', ar:'معاينة قابلة للطباعة للقسيمة مع رمز QR وكتلة الإرجاع للمسح. اطبع القسيمة فقط.' },
+  'vou.strip': { fr:'QR payload v1 : le motif ci-dessous est généré pour la maquette (non scannable) ; le payload encodé à l\'impression est affiché en clair pour la revue.', ar:'QR payload v1: النقش أدناه مُولّد للنماذج (غير قابل للمسح)؛ الحمولة المشفرة عند الطباعة معروضة بوضوح للمراجعة.' },
+  'vou.bon': { fr:'Bon de sortie — Échantillon', ar:'قسيمة صرف — نموذج' },
+  'vou.depot': { fr:'Dépôt de Blida', ar:'مستودع البليدة' },
+  'vou.date': { fr:'Date', ar:'التاريخ' },
+  'vou.clerk': { fr:'Préparé par', ar:'أعده' },
+  'vou.drop': { fr:'Destination', ar:'الوجهة' },
+  'vou.qr': { fr:'Code QR de retour à scanner', ar:'رمز QR للمسح عند الإرجاع' },
+  'vou.payloadChip': { fr:'QR payload v1', ar:'QR payload v1' },
+  'vou.qrCaption': { fr:'Motif généré pour la maquette — non scannable. Le QR réel (payload v1) est encodé à l\'impression par le moteur QR.', ar:'نقش مُولّد للنماذج — غير قابل للمسح الضوئي. يُشفَّر QR الحقيقي (payload v1) عند الطباعة بمحرك QR.' },
+  'vou.note': { fr:'Données d\'exemple (fixture) — prototype de recherche', ar:'بيانات تجريبية (نماذج) — نموذج بحث' },
+  'vou.lang': { fr:'AR + FR — rendu identique', ar:'عربي + فرنسي — نفس العرض' },
+  'vou.print': { fr:'Impression', ar:'الطباعة' },
+  'vou.btnPrint': { fr:'Imprimer le bon', ar:'اطبع القسيمة' },
+  'vou.btnScan': { fr:'Simuler le scan-retour', ar:'محاكاة المسح العكسي' },
+  'vou.total': { fr:'Total des articles', ar:'إجمالي الأصناف' },
+  'scan.title': { fr:'Scan-retour — le papier redevient donnée', ar:'المسح العكسي — الورق يعود بيانات' },
+  'scan.mock': { fr:'Caméra simulée dans cette maquette', ar:'كاميرا محاكاة في هذا النموذج' },
+  'scan.sub': { fr:'Le bon imprimé revient du terrain : scannez son QR (ou saisissez le code) pour écrire les sorties au livret. Un code inconnu ne crée aucun événement.', ar:'تعود القسيمة المطبوعة من الميدان: امسح رمز QR (أو أدخل الرمز) لكتابة الصرف في الدفتر. الرمز غير المعروف لا يُنشئ أي حدث.' },
+  'scan.vf': { fr:'Aperçu caméra — visez le QR du bon retourné', ar:'معاينة الكاميرا — صوّب على QR القسيمة العائدة' },
+  'scan.code': { fr:'Code du bon (saisie manuelle)', ar:'رمز القسيمة (إدخال يدوي)' },
+  'scan.sim': { fr:'Simuler le scan caméra', ar:'محاكاة مسح الكاميرا' },
+  'scan.validate': { fr:'Valider le code', ar:'تحقق من الرمز' },
+  'scan.hint': { fr:'Fixture de démonstration : le bon BS-2026-0814 ci-dessus est le seul code valide. Toute autre saisie affiche l\'état d\'erreur.', ar:'نموذج تجريبي: القسيمة BS-2026-0814 أعلاه هي الرمز الصالح الوحيد. أي إدخال آخر يعرض حالة الخطأ.' },
+  'scan.scanning': { fr:'Scan en cours…', ar:'جارٍ المسح…' },
+  'scan.okTitle': { fr:'Bon reconnu — retour enregistré', ar:'تم التعرف على القسيمة — سُجّل الإرجاع' },
+  'scan.okBody': { fr:'événement(s) de sortie écrit(s) au livret (état local, boîte d\'envoi).', ar:'حدث (أحداث) صرف كُتبت في الدفتر (محلي، صندوق الإرسال).' },
+  'scan.errTitle': { fr:'Code non reconnu', ar:'رمز غير معروف' },
+  'scan.errBody': { fr:'Aucun événement créé. Vérifiez le code imprimé sur le bon retourné (fixture valide : BS-2026-0814).', ar:'لم يُنشأ أي حدث. تحقق من الرمز المطبوع على القسيمة العائدة (النموذج الصالح: BS-2026-0814).' },
+  'scan.emptyErr': { fr:'Saisissez ou scannez un code avant de valider.', ar:'أدخل رمزاً أو امسحه قبل التحقق.' },
+  'scan.already': { fr:'Ce bon a déjà été enregistré par un scan-retour — aucun doublon écrit.', ar:'سُجّلت هذه القسيمة بمسح عكسي سابق — لن يُكتب تكرار.' },
+  'csv.title': { fr:'Import / export CSV', ar:'استيراد / تصدير CSV' },
+  'csv.sub': { fr:'Entrer et sortir les données sans intégrateur : import validé ligne par ligne, export du livret complet en un clic (M-6).', ar:'إدخال البيانات وإخراجها دون مُدمِج: استيراد مُتحقق منه سطراً بسطر، وتصدير الدفتر كاملاً بنقرة واحدة (M-6).' },
+  'csv.strip': { fr:'Données d\'exemple (fixture) · Prototype de recherche — l\'exemple chargé contient volontairement des lignes en erreur pour montrer le rapport de validation.', ar:'بيانات تجريبية (نموذج) · نموذج بحث — المثال المحمّل يحتوي عمداً على أسطر خاطئة لإظهار تقرير التحقق.' },
+  'csv.importTitle': { fr:'Importer des mouvements', ar:'استيراد الحركات' },
+  'csv.dropTitle': { fr:'Déposez un fichier .csv ici', ar:'أسقط ملف .csv هنا' },
+  'csv.dropHint': { fr:'Colonnes attendues : type, sku, qty_signed, ref, actor, occurred_at, note. Ou collez le contenu ci-dessous.', ar:'الأعمدة المنتظرة: type, sku, qty_signed, ref, actor, occurred_at, note. أو الصق المحتوى أدناه.' },
+  'csv.pickFile': { fr:'Choisir un fichier…', ar:'اختر ملفاً…' },
+  'csv.sampleBtn': { fr:'Charger l\'exemple (avec erreurs volontaires)', ar:'حمّل المثال (بأخطاء مقصودة)' },
+  'csv.validateBtn': { fr:'Valider le contenu', ar:'تحقق من المحتوى' },
+  'csv.colLine': { fr:'Ligne', ar:'السطر' },
+  'csv.colDetail': { fr:'Détail', ar:'التفاصيل' },
+  'csv.importBtn': { fr:'Importer les lignes valides au livret', ar:'استورد الأسطر الصالحة إلى الدفتر' },
+  'csv.importHint': { fr:'Seules les lignes valides sont écrites ; le rapport ci-dessus reste conservé.', ar:'تُكتب الأسطر الصالحة فقط؛ ويبقى التقرير أعلاه محفوظاً.' },
+  'csv.exportTitle': { fr:'Exporter le livret', ar:'تصدير الدفتر' },
+  'csv.exportSub': { fr:'Un clic exporte tout le store : CSV du journal (rejeuable) et sauvegarde JSON complète. Réimportez le CSV exporté pour vérifier l\'aller-retour.', ar:'نقرة واحدة تصدّر المخزن كاملاً: CSV الدفتر (قابل لإعادة التشغيل) ونسخة JSON كاملة. أعد استيراد CSV المُصدَّر للتحقق من رحلة الذهاب والعودة.' },
+  'csv.exportCsv': { fr:'Exporter le journal (CSV)', ar:'صدّر الدفتر (CSV)' },
+  'csv.exportJson': { fr:'Sauvegarde complète (JSON)', ar:'نسخة كاملة (JSON)' },
+  'csv.valid': { fr:'Valide', ar:'صالح' },
+  'csv.invalid': { fr:'Erreur', ar:'خطأ' },
+  'csv.errSku': { fr:'SKU inconnu (catalogue)', ar:'SKU غير معروف (الكتالوج)' },
+  'csv.errQty': { fr:'qty_signed non numérique', ar:'qty_signed غير رقمي' },
+  'csv.errQtyZero': { fr:'qty_signed nul.le — ligne rejetée', ar:'qty_signed صفر — رُفض السطر' },
+  'csv.errType': { fr:'type inconnu (receipt|issue|transfer|adjust|expire)', ar:'نوع غير معروف (receipt|issue|transfer|adjust|expire)' },
+  'csv.errRef': { fr:'référence manquante', ar:'المرجع مفقود' },
+  'csv.errActor': { fr:'acteur manquant', ar:'العامل مفقود' },
+  'csv.errDate': { fr:'occurred_at illisible', ar:'occurred_at غير مقروء' },
+  'csv.errCols': { fr:'en-tête inattendu — colonnes requises : type,sku,qty_signed,ref,actor,occurred_at,note', ar:'رأس غير متوقع — الأعمدة المطلوبة: type,sku,qty_signed,ref,actor,occurred_at,note' },
+  'csv.noRows': { fr:'Aucune ligne de données après l\'en-tête.', ar:'لا أسطر بيانات بعد الرأس.' },
+  'csv.summary': { fr:'lignes valides · erreurs — aucune écriture avant validation.', ar:'أسطر صالحة · أخطاء — لا كتابة قبل التحقق.' },
+  'csv.imported': { fr:'Import terminé', ar:'اكتمل الاستيراد' },
+  'csv.roundtrip': { fr:'Aller-retour vérifié par rejeu : stock total avant', ar:'تم التحقق من الرحلة بإعادة التشغيل: المخزون الكلي قبل' },
+  'csv.after': { fr:'après import', ar:'بعد الاستيراد' },
+  'csv.exportDone': { fr:'Export généré', ar:'تم إنشاء التصدير' },
+  'csv.eventsCount': { fr:'événements', ar:'أحداث' },
+  'csv.reimportHint': { fr:'Réimportez ce fichier dans le champ ci-dessus : les mêmes lignes doivent valider sans erreur de structure (les doublons restent traçables par référence).', ar:'أعد استيراد هذا الملف في الحقل أعلاه: يجب أن تتحقق الأسطر نفسها دون خطأ بنيوي (وتبقى التكرارات قابلة للتتبع بالمرجع).' },
+  'csv.n1l': { fr:'Valider avant d\'écrire.', ar:'تحقق قبل الكتابة.' },
+  'csv.n1b': { fr:'L\'import ne touche jamais au livret tant que le rapport n\'est pas affiché : lignes valides et lignes rejetées restent visibles séparément.', ar:'الاستيراد لا يمس الدفتر أبداً ما لم يظهر التقرير: الأسطر الصالحة والمرفوضة تبقى ظاهرة منفصلة.' },
+  'csv.n2l': { fr:'Le CSV exporté se rejoue.', ar:'CSV المُصدَّر يُعاد تشغيله.' },
+  'csv.n2b': { fr:'L\'export contient les événements signés, pas le stock figé : réimporté dans un store vide, le rejeu reproduit les mêmes soldes (AC-6).', ar:'التصدير يحتوي الأحداث الموقعة لا المخزون الجامد: عند إعادة استيراده في مخزن فارغ يعيد التشغيل نفس الأرصدة (AC-6).' },
+  'csv.n3l': { fr:'Aucun intégrateur requis.', ar:'لا حاجة لمُدمِج.' },
+  'csv.n3b': { fr:'Fichier déposé, collé ou exemple chargé : même validation. Le format reste celui des feuilles de stock existantes, corrigées ligne par ligne.', ar:'ملف مُسقَط أو ملصق أو مثال محمّل: نفس التحقق. يبقى التنسيق تنسيق جداول المخزون الحالية، مصححاً سطراً بسطر.' },
+  'conf.title': { fr:'Conflit de synchronisation', ar:'تصادم المزامنة' },
+  'conf.sub': { fr:'Même champ modifié sur deux appareils hors ligne. Choisissez la version à conserver : votre choix écrit un événement de résolution au livret.', ar:'نفس الحقل عُدّل على جهازين غير متصلين. اختر النسخة المحفوظة: اختيارك يكتب حدث حلّ في الدفتر.' },
+  'conf.champ': { fr:'Champ', ar:'الحقل' },
+  'conf.appA': { fr:'Appareil A', ar:'الجهاز أ' },
+  'conf.appB': { fr:'Appareil B', ar:'الجهاز ب' },
+  'conf.item': { fr:'Article', ar:'الصنف' },
+  'conf.qty': { fr:'Quantité', ar:'الكمية' },
+  'conf.ref': { fr:'Référence', ar:'المرجع' },
+  'conf.time': { fr:'Heure de l\'événement', ar:'وقت الحدث' },
+  'conf.pickA': { fr:'Conserver la version A', ar:'احتفظ بالنسخة أ' },
+  'conf.pickB': { fr:'Conserver la version B', ar:'احتفظ بالنسخة ب' },
+  'conf.close': { fr:'Fermer', ar:'إغلاق' },
+  'conf.resultTitle': { fr:'Résolution écrite au livret', ar:'كُتب الحل في الدفتر' },
+  'conf.deltaLine': { fr:'Ajustement de convergence appliqué (base synchronisée = version A). Les deux valeurs d\'origine restent dans la note de l\'événement.', ar:'طُبّق تعديل التقارب (القاعدة المتزامنة = النسخة أ). وتبقى القيمتان الأصليتان في ملاحظة الحدث.' },
+  'conf.viewLedger': { fr:'Voir l\'événement dans le journal', ar:'اعرض الحدث في الدفتر' },
+  'col.item': { fr:'Article', ar:'الصنف' },
+  'col.type': { fr:'Type', ar:'النوع' },
+  'col.owner': { fr:'Responsable', ar:'المسؤول' },
+  'col.action': { fr:'Action suivante', ar:'الخطوة التالية' },
+  'col.state': { fr:'État', ar:'الحالة' },
+  'col.time': { fr:'Heure', ar:'الوقت' },
+  'col.event': { fr:'Événement', ar:'الحدث' },
+  'col.qty': { fr:'Qté signée', ar:'الكمية الموقعة' },
+  'col.actor': { fr:'Acteur', ar:'العامل' },
+  'col.ref': { fr:'Référence', ar:'المرجع' },
+  'col.note': { fr:'Motif / note', ar:'السبب / ملاحظة' },
+  'col.req': { fr:'Demande', ar:'الطلب' },
+  'col.unit': { fr:'Unité', ar:'الوحدة' },
+  'col.drop': { fr:'Point de dépôt', ar:'نقطة التسليم' },
+  'col.prio': { fr:'Priorité', ar:'الأولوية' },
+  'col.need': { fr:'Nécessité', ar:'الاحتياج بحلول' },
+  'col.sku': { fr:'SKU', ar:'رمز المنتج' },
+  'q.stocklow': { fr:'Stock bas', ar:'مخزون منخفض' },
+  'q.reqlate': { fr:'Demande en retard', ar:'طلب متأخر' },
+  'q.conflict': { fr:'Conflit de synchro', ar:'تصادم المزامنة' },
+  'q.syncerr': { fr:'Synchro échouée', ar:'فشل المزامنة' },
+  'q.resolved': { fr:'Résolu', ar:'تم الحل' },
+  'q.viewEvent': { fr:'Voir l\'événement', ar:'اعرض الحدث' },
+  'col.designation': { fr:'Désignation', ar:'التسمية' },
+  'notes.dash1l': { fr:'Exceptions d\'abord.', ar:'الاستثناءات أولاً.' },
+  'notes.dash1b': { fr:'Pas de graphiques d\'accueil : la file d\'action répond à « que dois-je faire maintenant ? » avant toute analyse.', ar:'لا رسوم بيانية في الواجهة: قائمة الإجراءات تجيب «ما الذي أفعله الآن؟» قبل أي تحليل.' },
+  'notes.dash2l': { fr:'Chaque KPI est dérivé.', ar:'كل مؤشر مشتق.' },
+  'notes.dash2b': { fr:'Les tuiles sont calculées par rejeu (ouverture + événements du store) et se mettent à jour à chaque écriture — fini le « 3 124 » figé de la maquette précédente.', ar:'البطاقات محسوبة بإعادة التشغيل (افتتاحي + أحداث المخزن) وتتحدث مع كل كتابة — انتهى «3124» الثابت من النموذج السابق.' },
+  'notes.dash3l': { fr:'Le statut n\'est jamais la couleur seule.', ar:'الحالة لا تعتمد على اللون وحده.' },
+  'notes.dash3b': { fr:'Chaque puce = icône + libellé texte, lisible daltonien et en plein soleil.', ar:'كل شارة = أيقونة + نص، مقروءة لعمى الألوان وتحت الشمس.' },
+  'notes.led1l': { fr:'Source de vérité unique.', ar:'مصدر الحقيقة الوحيد.' },
+  'notes.led1b': { fr:'Pas de bouton « modifier » sur une ligne d\'événement : le stock dérivé est calculé, jamais écrit à la main.', ar:'لا زر «تعديل» في سطر الحدث: المخزون المشتق يُحسب ولا يُكتب يدوياً أبداً.' },
+  'notes.led2l': { fr:'Écriture guidée, pas de saisie libre.', ar:'كتابة موجهة لا إدخال حر.' },
+  'notes.led2b': { fr:'Le formulaire vérifie le stock, exige le motif selon le type et demande une confirmation explicite en cas de stock insuffisant : l\'append-only reste lisible sur le terrain.', ar:'النموذج يفحص المخزون ويطلب السبب حسب النوع ويطلب تأكيداً صريحاً عند نقص المخزون: الإضافة فقط تبقى مقروءة في الميدان.' },
+  'notes.led3l': { fr:'États de synchronisation honnêtes.', ar:'حالات مزامنة صادقة.' },
+  'notes.led3b': { fr:'Chaque ligne affiche local / en file / synchronisé / échec, dérivé de l\'outbox réelle — jamais un spinner mystérieux.', ar:'كل سطر يعرض محلي / في الانتظار / متزامن / فشل، مشتقاً من صندوق الإرسال الحقيقي — لا دوّارة غامضة أبداً.' },
+  'notes.req1l': { fr:'La logique s\'affiche.', ar:'المنطق ظاهر.' },
+  'notes.req1b': { fr:'Chaque affectation affiche kg et m³, distance et autonomie, et une ligne « pourquoi ce camion » — les valeurs viennent du plan mesuré du spike week-1 (seed 42, 732,4 km / 316,0 km).', ar:'كل إسناد يعرض كغ وم³ والمسافة والمدى وسطر «لماذا هذه الشاحنة» — القيم من خطة التجربة المقاسة (بذرة 42، ‏732,4 كم / 316,0 كم).' },
+  'notes.req2l': { fr:'La carte n\'est jamais mirroirée.', ar:'الخريطة لا تُعكَس أبداً.' },
+  'notes.req2b': { fr:'Routes projetées depuis les coordonnées OSM réelles des lieux (dir=ltr) : en arabe, Blida reste à gauche du corridor, les nombres et codes en <bdi dir=ltr>.', ar:'مسارات مُسقَطة من إحداثيات OSM الحقيقية (dir=ltr): في العربية تبقى البليدة على يسار الممر، والأعداد والرموز في <bdi dir=ltr>.' },
+  'notes.req3l': { fr:'Plan persisté, pas un dessin.', ar:'خطة محفوظة لا رسم.' },
+  'notes.req3b': { fr:'Le plan a un état (brouillon / enregistré localement) et se recalcule à seed fixe : la maquette persiste en stockage local, la production dans le store SQLite.', ar:'للخطة حالة (مسودة / محفوظة محلياً) وتُعاد ببذرة ثابتة: النموذج يحفظ في التخزين المحلي، والإنتاج في مخزن SQLite.' },
+  'notes.vou1l': { fr:'Impression propre.', ar:'طباعة نظيفة.' },
+  'notes.vou1b': { fr:'Feuille @media print : seule la zone du bon sort sur papier ; chrome et navigation masqués.', ar:'ورقة @media print: تخرج منطقة القسيمة فقط على الورق؛ الواجهة والتنقل مخفيان.' },
+  'notes.vou2l': { fr:'Payload QR v1 explicite.', ar:'حمولة QR v1 صريحة.' },
+  'notes.vou2b': { fr:'Le bloc affiche les deux : le motif généré pour la maquette (labellé non scannable) et le payload v1 en clair — la revue valide le format avant que le moteur QR ne l\'encode.', ar:'الكتلة تعرض الاثنين: النقش المولد للنماذج (موسوم غير قابل للمسح) وحمولة v1 بوضوح — المراجعة تتحقق من التنسيق قبل ترميزه بمحرك QR.' },
+  'notes.vou3l': { fr:'Le scan-retour écrit.', ar:'المسح العكسي يكتب.' },
+  'notes.vou3b': { fr:'Un scan valide écrit les sorties du bon au livret (une fois, anti-doublon) ; un code inconnu affiche l\'erreur et ne crée rien. La caméra réelle remplacera la simulation.', ar:'المسح الصالح يكتب صرف القسيمة في الدفتر (مرة واحدة، ضد التكرار)؛ والرمز غير المعروف يعرض الخطأ ولا ينشئ شيئاً. والكاميرا الحقيقية ستحل محل المحاكاة.' },
+};
+
+// ================= store (in-memory demo of the browser SQLite store) =================
+let lang = 'fr';
+let online = false;
+let lastSync = '—';
+let flushTimer = null;
+let conflictResolved = false;
+let lastAddedRef = null;
+const scannedCodes = new Set();
+
+const ITEMS = [
+  { id:'CEM', sku:'CEM-001', fr:'Ciment CPJ-42,5', ar:'إسمنت CPJ-42,5', unitFr:'sac', unitAr:'كيس', min:500, opening:400 },
+  { id:'STL', sku:'STL-002', fr:'Acier fer à béton', ar:'حديد التسليح', unitFr:'barre', unitAr:'قضيب', min:200, opening:300 },
+  { id:'CBL', sku:'CBL-003', fr:'Câble électrique 3×2,5', ar:'كابل كهربائي 3×2,5', unitFr:'mètre', unitAr:'متر', min:350, opening:90 },
+  { id:'BOL', sku:'BOL-004', fr:'Boulons M12×40', ar:'براغي M12×40', unitFr:'pièce', unitAr:'قطعة', min:100, opening:1000 },
+];
+const TYPES = ['receipt','issue','transfer','adjust','expire'];
+// type key · itemId · qtySigned · actor · ref · state(local|queued|synced|failed) · note({fr,ar}|string)
+let EVENTS = [
+  { t:'09:14', type:'receipt', item:'CEM', qty:120, actor:'S. Belkadi', ref:'BON-101', state:'synced', note:'' },
+  { t:'09:22', type:'issue', item:'STL', qty:-45, actor:'S. Belkadi', ref:'REQ-004', state:'synced', note:'' },
+  { t:'09:31', type:'receipt', item:'CBL', qty:80, actor:'K. Mansouri', ref:'BON-102', state:'queued', note:'' },
+  { t:'09:38', type:'adjust', item:'CBL', qty:-8, actor:'K. Mansouri', ref:'ADJ-032', state:'failed', note:{fr:'Écart d\'inventaire cable', ar:'فارق جرد الكابل'} },
+  { t:'09:45', type:'issue', item:'BOL', qty:-200, actor:'S. Belkadi', ref:'REQ-005', state:'synced', note:'' },
+  { t:'10:02', type:'transfer', item:'CEM', qty:-60, actor:'K. Mansouri', ref:'TRF-019', state:'local', note:{fr:'Vers dép. annexe Djelfa', ar:'إلى مستودع الجلفة الفرعي'} },
+  { t:'10:11', type:'receipt', item:'STL', qty:200, actor:'S. Belkadi', ref:'BON-103', state:'queued', note:'' },
+  { t:'10:20', type:'issue', item:'CBL', qty:-12, actor:'K. Mansouri', ref:'REQ-006', state:'synced', note:'' },
+  { t:'10:33', type:'issue', item:'BOL', qty:-90, actor:'S. Belkadi', ref:'REQ-007', state:'synced', note:'' },
+  { t:'10:41', type:'receipt', item:'CBL', qty:150, actor:'K. Mansouri', ref:'BON-104', state:'synced', note:'' },
+  { t:'10:50', type:'adjust', item:'CEM', qty:15, actor:'S. Belkadi', ref:'ADJ-033', state:'local', note:{fr:'Correction comptage sacs', ar:'تصحيح عدّ الأكياس'} },
+  { t:'10:58', type:'issue', item:'STL', qty:-110, actor:'K. Mansouri', ref:'REQ-008', state:'queued', note:'' },
+  { t:'11:05', type:'transfer', item:'BOL', qty:-40, actor:'S. Belkadi', ref:'TRF-020', state:'synced', note:'' },
+];
+const REQUESTS = [
+  { id:'REQ-004', unitFr:'Unité de maintenance Laghouat', unitAr:'وحدة صيانة الأغواط', dropFr:'Laghouat — point 4', dropAr:'الأغواط — نقطة 4', prio:'high', needFr:'12 déc.', needAr:'12 ديسمبر', state:'planned', truck:'T-01' },
+  { id:'REQ-005', unitFr:'Chantier Médéa', unitAr:'ورشة المدية', dropFr:'Médéa — point 2', dropAr:'المدية — نقطة 2', prio:'normal', needFr:'11 déc.', needAr:'11 ديسمبر', state:'planned', truck:'T-02' },
+  { id:'REQ-006', unitFr:'Unité de maintenance Djelfa', unitAr:'وحدة صيانة الجلفة', dropFr:'Djelfa — point 3', dropAr:'الجلفة — نقطة 3', prio:'urgent', needFr:'10 déc.', needAr:'10 ديسمبر', state:'waiting', truck:'—' },
+  { id:'REQ-007', unitFr:'Chantier Ghardaïa', unitAr:'ورشة غرداية', dropFr:'Ghardaïa — point 5', dropAr:'غرداية — نقطة 5', prio:'normal', needFr:'14 déc.', needAr:'14 ديسمبر', state:'waiting', truck:'—' },
+];
+// Week-1 routing spike — measured plan (OR-Tools/OSM, seed 42, 2026-12-09)
+const DEPOT = { fr:'Blida', ar:'البليدة', lat:36.4705658, lng:2.8274937 };
+const PLAN_VEHICLES = [
+  { id:'T-01', capKg:9000, capM3:32, rangeKm:850, loadKg:8300, loadM3:28, distKm:732.4, depart:'06:00', back:'16:58', whyKey:'plan.whyT01', stops:[
+    { fr:'Hassi Bahbah', ar:'حاسي بحبح', lat:35.0747536, lng:3.0270488, kg:1500, m3:5, win:'09:30–17:00', eta:'09:30', km:204.8 },
+    { fr:'Laghouat', ar:'الأغواط', lat:33.8063451, lng:2.8802635, kg:2400, m3:8, win:'11:00–20:00', eta:'11:50', km:366.9 },
+    { fr:'Sidi Makhlouf', ar:'سيدي مخلوف', lat:34.1308393, lng:3.019392, kg:1200, m3:4, win:'10:30–19:00', eta:'12:37', km:325.0 },
+    { fr:'Djelfa', ar:'الجلفة', lat:34.671359, lng:3.254037, kg:3200, m3:11, win:'10:00–18:00', eta:'13:43', km:258.4 },
+  ]},
+  { id:'T-02', capKg:9000, capM3:32, rangeKm:850, loadKg:8000, loadM3:27, distKm:316.0, depart:'06:00', back:'11:21', whyKey:'plan.whyT02', stops:[
+    { fr:'Médéa', ar:'المدية', lat:36.265344, lng:2.766957, kg:1800, m3:6, win:'07:00–13:00', eta:'07:00', km:35.6 },
+    { fr:'Berrouaghia', ar:'البرواقية', lat:36.1352805, lng:2.9172738, kg:1400, m3:5, win:'07:30–14:00', eta:'07:38', km:55.4 },
+    { fr:'Aïn Oussara', ar:'عين وسارة', lat:35.4487268, lng:2.9073269, kg:2600, m3:9, win:'09:00–16:00', eta:'09:00', km:157.5 },
+    { fr:'Ksar El Boukhari', ar:'قصر البخاري', lat:35.8863227, lng:2.750158, kg:2200, m3:7, win:'08:00–15:00', eta:'09:59', km:95.5 },
+  ]},
+  { id:'T-03', capKg:6000, capM3:20, rangeKm:450, loadKg:0, loadM3:0, distKm:0, depart:'—', back:'—', whyKey:'plan.whyT03', stops:[] },
+];
+const VOUCHER = { code:'BS-2026-0814', clerk:'S. Belkadi', dropFr:'Laghouat — point 4', dropAr:'الأغواط — نقطة 4',
+  lines:[ {sku:'CEM-001', item:'CEM', qty:20}, {sku:'STL-002', item:'STL', qty:12}, {sku:'CBL-003', item:'CBL', qty:50} ] };
+
+// ================= helpers =================
+function $(sel, root){ return (root||document).querySelector(sel); }
+function $$(sel, root){ return Array.from((root||document).querySelectorAll(sel)); }
+function t(key){ return (I18N[key] && I18N[key][lang]) || key; }
+function fmt(n){ return Number(n).toLocaleString('fr-FR'); }
+function itemById(id){ return ITEMS.find(i=>i.id===id) || ITEMS[0]; }
+function itemName(id){ const it=itemById(id); return lang==='ar' ? it.ar : it.fr; }
+function itemUnit(id){ const it=itemById(id); return lang==='ar' ? it.unitAr : it.unitFr; }
+function typeLabel(type){ return t('type.'+type); }
+function stateKey(s){ return {synced:'ok', queued:'warn', local:'neutral', failed:'bad'}[s] || 'neutral'; }
+function stateLabel(s){ return t('state.'+s); }
+function noteText(e){ if(!e.note) return '—'; if(typeof e.note==='string') return e.note; return lang==='ar' ? (e.note.ar||e.note.fr) : (e.note.fr||e.note.ar); }
+function onHand(itemId){
+  const it = itemById(itemId);
+  return it.opening + EVENTS.filter(e=>e.item===itemId).reduce((a,e)=>a+e.qty,0);
+}
+function derived(){
+  const total = ITEMS.reduce((a,it)=>a+onHand(it.id),0);
+  const lowItems = ITEMS.filter(it=>onHand(it.id) < it.min);
+  const openReq = REQUESTS.filter(r=>r.state==='waiting' || r.state==='planned').length;
+  const freeTrucks = PLAN_VEHICLES.filter(v=>v.stops.length===0).map(v=>v.id);
+  const counts = { local:0, queued:0, failed:0, synced:0 };
+  EVENTS.forEach(e=>{ counts[e.state] = (counts[e.state]||0)+1; });
+  return { total, lowItems, openReq, freeTrucks, counts, events:EVENTS.length };
+}
+function nowHHMM(){ const d=new Date(); return String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'); }
+function esc(s){ return String(s==null?'':s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function signed(n){ return (n>0?'+':'') + fmt(n).replace(' ',''); }
+function hashStr(s){ let h=5381; for(let i=0;i<s.length;i++){ h=((h<<5)+h+s.charCodeAt(i))>>>0; } return h; }
+
+// ================= i18n =================
+function setLang(l){
+  lang = l;
+  document.documentElement.lang = l === 'ar' ? 'ar' : 'fr';
+  document.documentElement.dir = l === 'ar' ? 'rtl' : 'ltr';
+  $('#btnLangFR').setAttribute('aria-pressed', l==='fr');
+  $('#btnLangAR').setAttribute('aria-pressed', l==='ar');
+  $$('[data-i18n]').forEach(el=>{ el.textContent = t(el.dataset.i18n); });
+  $$('[data-i18n-placeholder]').forEach(el=>{ el.placeholder = t(el.dataset.i18nPlaceholder); });
+  refreshAll();
+}
+
+// ================= sync / outbox =================
+function refreshBadges(){
+  const d = derived();
+  const bSync = $('#badgeSync');
+  if(online){ bSync.className='badge online'; bSync.querySelector('.lbl').innerHTML='<b>'+esc(t('sync.online'))+'</b>'; bSync.querySelector('.val').textContent = lastSync==='—' ? t('sync.last') : lastSync; }
+  else { bSync.className='badge offline'; bSync.querySelector('.lbl').innerHTML='<b>'+esc(t('sync.offline'))+'</b>'; bSync.querySelector('.val').textContent = t('sync.unsaved'); }
+  $('#valLast').textContent = lastSync;
+  $('#badgeLast').className = 'badge ' + (lastSync==='—' ? '' : 'online');
+  const bo = $('#badgeOutbox');
+  $('#outLocal').textContent = d.counts.local;
+  $('#outQueued').textContent = d.counts.queued;
+  $('#outFailed').textContent = d.counts.failed;
+  bo.className = 'badge ' + (d.counts.failed>0 ? 'warn' : ((d.counts.local+d.counts.queued)===0 ? 'online' : ''));
+  $$('.js-retry').forEach(b=>{ b.hidden = !(d.counts.failed>0); });
+  const bc = $('#btnConn');
+  if(bc){ bc.textContent = online ? t('side.onlineBtn') : t('side.offlineBtn'); bc.setAttribute('aria-pressed', online); }
+}
+function toggleOnline(){
+  online = !online;
+  if(online) startFlush(); else stopFlush();
+  refreshBadges();
+}
+function startFlush(){
+  stopFlush();
+  flushTimer = setInterval(()=>{
+    const next = EVENTS.find(e=>e.state==='local' || e.state==='queued');
+    if(!next){ stopFlush(); lastSync = nowHHMM(); refreshAll(); return; }
+    next.state = 'synced';
+    refreshAll();
+  }, 550);
+}
+function stopFlush(){ if(flushTimer){ clearInterval(flushTimer); flushTimer = null; } }
+function retryFailed(){
+  let n = 0;
+  EVENTS.forEach(e=>{ if(e.state==='failed'){ e.state='queued'; n++; } });
+  const msg = $('#outboxMsg');
+  if(msg) msg.textContent = online ? t('sync.retryOnline') : t('sync.retryOffline');
+  if(online && n>0) startFlush();
+  refreshAll();
+}
+function retryOne(ref){
+  const e = EVENTS.find(x=>x.ref===ref);
+  if(e && e.state==='failed'){ e.state='queued'; if(online) startFlush();
+    const msg = $('#outboxMsg'); if(msg) msg.textContent = online ? t('sync.retryOnline') : t('sync.retryOffline');
+    refreshAll(); }
+}
+
+// ================= navigation =================
+function show(screen){
+  $$('.screen').forEach(s=>{ s.hidden = true; });
+  const el = $('#screen-'+screen); if(el) el.hidden = false;
+  $$('.navbtn').forEach(b=>b.removeAttribute('aria-current'));
+  const nb = $('.navbtn[data-screen="'+screen+'"]'); if(nb) nb.setAttribute('aria-current','page');
+  if(screen==='ledger') renderLedger();
+  if(screen==='requests') renderRequests();
+  if(screen==='dashboard') renderDashboard();
+  if(screen==='voucher') renderVoucher();
+  if(screen==='csv') renderCsvStatic();
+  window.scrollTo({top:0});
+}
+
+// ================= dashboard (derived from store) =================
+function renderDashboard(){
+  const d = derived();
+  $('#kpiStock').textContent = fmt(d.total);
+  $('#kpiLow').textContent = d.lowItems.length;
+  $('#kpiOpen').textContent = d.openReq;
+  $('#kpiFleet').textContent = d.freeTrucks.length;
+  const el = id=>$('#'+id);
+  if(el('kpiStockDelta')) el('kpiStockDelta').textContent = ITEMS.map(it=>itemName(it.id)+' '+fmt(onHand(it.id))).join(' · ');
+  if(el('kpiLowDelta')) el('kpiLowDelta').textContent = d.lowItems.length ? d.lowItems.map(it=>itemName(it.id)).join(', ') : '—';
+  if(el('kpiOpenDelta')) el('kpiOpenDelta').textContent = REQUESTS.filter(r=>r.state==='planned').length + ' / ' + d.openReq;
+  if(el('kpiFleetDelta')) el('kpiFleetDelta').textContent = d.freeTrucks.join(', ') || '—';
+  const strip = $('#dashStripText');
+  if(strip){
+    const parts = [ t('dash.sOpen'), d.openReq+' '+t('dash.sReq'),
+      conflictResolved ? '1 '+t('dash.sConfDone') : '1 '+t('dash.sConf'),
+      d.counts.failed>0 ? d.counts.failed+' '+t('dash.sFail') : null ].filter(Boolean);
+    strip.textContent = parts.join(' · ');
+  }
+  // action queue
+  const q = $('#dashQueue');
+  const low0 = d.lowItems[0];
+  const rows = [];
+  if(low0) rows.push({item:itemName(low0.id), type:'q.stocklow', owner:'K. Mansouri', action: lang==='ar'?'تقديم طلب إمداد':'Passer commande', st:'bad'});
+  rows.push({item:'REQ-004'+' · '+(lang==='ar'?'الأغواط':'Laghouat'), type:'q.reqlate', owner:'S. Belkadi', action: lang==='ar'?'حمّل T-01':'Charger T-01', st:'warn'});
+  if(conflictResolved) rows.push({item:'REF-2026-021', type:'q.resolved', owner:'—', action:t('q.viewEvent'), st:'ok', act:"show('ledger');highlightRef('REF-2026-021')"});
+  else rows.push({item:'ADJ-032 / REF-2026-021', type:'q.conflict', owner:'—', action: lang==='ar'?'اختر النسخة':'Choisir la version', st:'bad', act:'openConf()'});
+  rows.push({item:'ADJ-032', type:'q.syncerr', owner:'K. Mansouri', action:t('out.retryRow'), st: d.counts.failed>0?'bad':'ok', act: d.counts.failed>0 ? "retryFailed();show('dashboard')" : ''});
+  q.innerHTML = rows.map(r=>{
+    const action = r.act ? '<button class="btn sm" onclick="'+r.act.replace(/"/g,'&quot;')+'">'+esc(r.action)+'</button>' : esc(r.action);
+    return '<tr><td><bdi class="code" dir="ltr">'+esc(r.item)+'</bdi></td><td><span class="chip '+r.st+'">'+esc(t(r.type))+'</span></td><td><bdi class="code" dir="ltr">'+esc(r.owner)+'</bdi></td><td>'+action+'</td><td><span class="chip '+r.st+'">'+esc(r.st==='bad'?t('state.failed'):r.st==='warn'?t('state.queued'):t('state.synced'))+'</span></td></tr>';
+  }).join('');
+  // recent events
+  $('#dashRecent').innerHTML = EVENTS.slice(-6).slice().reverse().map(e=>
+    '<tr><td class="num" dir="ltr">'+esc(e.t)+'</td><td>'+esc(typeLabel(e.type))+'</td><td><bdi class="code" dir="ltr">'+esc(itemName(e.item))+'</bdi></td><td class="num">'+fmt(e.qty)+'</td><td><bdi class="code" dir="ltr">'+esc(e.ref)+'</bdi></td><td><span class="chip '+stateKey(e.state)+'">'+esc(stateLabel(e.state))+'</span></td></tr>'
+  ).join('');
+  renderOutbox();
+  refreshBadges();
+}
+function renderOutbox(){
+  const body = $('#outboxBody'); if(!body) return;
+  const pending = EVENTS.filter(e=>e.state!=='synced');
+  if(!pending.length){ body.innerHTML = '<tr><td colspan="6"><span class="chip ok">'+esc(t('out.empty'))+'</span></td></tr>'; return; }
+  body.innerHTML = pending.map(e=>
+    '<tr><td class="num" dir="ltr">'+esc(e.t)+'</td><td>'+esc(typeLabel(e.type))+'</td><td><bdi class="code" dir="ltr">'+esc(itemName(e.item))+'</bdi></td><td><bdi class="code" dir="ltr">'+esc(e.ref)+'</bdi></td><td><span class="chip '+stateKey(e.state)+'">'+esc(stateLabel(e.state))+'</span></td><td>'+(e.state==='failed' ? '<button class="btn sm" onclick="retryOne(\''+esc(e.ref)+'\')">'+esc(t('out.retryRow'))+'</button>' : '—')+'</td></tr>'
+  ).join('');
+}
+
+// ================= ledger =================
+let ledFilterType = 'all', ledSearch = '';
+function renderLedger(){
+  const types = ['all'].concat(TYPES);
+  $('#ledFilter').innerHTML = types.map(ty=>{
+    const active = ledFilterType===ty ? ' active' : '';
+    const label = ty==='all' ? t('led.all') : typeLabel(ty);
+    return '<button type="button" class="tag'+active+'" onclick="setLedFilter(\''+ty+'\')">'+esc(label)+'</button>';
+  }).join('');
+  const q = ledSearch.toLowerCase();
+  const list = EVENTS.filter(e=>{
+    const okType = ledFilterType==='all' || e.type===ledFilterType;
+    const hay = (itemName(e.item)+' '+itemById(e.item).sku+' '+e.ref+' '+e.actor+' '+typeLabel(e.type)+' '+noteText(e)).toLowerCase();
+    return okType && (!q || hay.includes(q));
+  });
+  $('#cntLedger').textContent = list.length;
+  $('#ledBody').innerHTML = list.map(e=>
+    '<tr'+(lastAddedRef===e.ref ? ' class="flash"' : '')+'><td class="num" dir="ltr">'+esc(e.t)+'</td><td><span class="chip '+(e.qty>=0?'ok':'bad')+'">'+esc(typeLabel(e.type))+'</span></td><td><bdi class="code" dir="ltr">'+esc(itemName(e.item))+'</bdi></td><td class="num">'+signed(e.qty)+'</td><td><bdi class="code" dir="ltr">'+esc(e.actor)+'</bdi></td><td><bdi class="code" dir="ltr">'+esc(e.ref)+'</bdi></td><td>'+esc(noteText(e))+'</td><td><span class="chip '+stateKey(e.state)+'">'+esc(stateLabel(e.state))+'</span></td></tr>'
+  ).join('');
+}
+function setLedFilter(ty){ ledFilterType = ty; renderLedger(); }
+function highlightRef(ref){ lastAddedRef = ref; renderLedger(); const rows = $$('#ledBody tr'); }
+function replayLedger(){
+  const out = $('#replayOut');
+  const byType = {}; TYPES.forEach(ty=>{ byType[ty]=0; });
+  EVENTS.forEach(e=>{ byType[e.type]=(byType[e.type]||0)+e.qty; });
+  const grand = EVENTS.reduce((a,e)=>a+e.qty,0);
+  const typeCards = TYPES.map(ty=>'<div class="kpi"><div class="label">'+esc(typeLabel(ty))+'</div><div class="numbig num" style="font-size:20px">'+signed(byType[ty]||0)+'</div></div>').join('')
+    + '<div class="kpi" style="border-top:2px solid var(--green)"><div class="label">'+esc(t('led.total'))+'</div><div class="numbig num" style="font-size:22px">'+signed(grand)+'</div></div>';
+  const itemCards = ITEMS.map(it=>'<div class="kpi"><div class="label"><bdi class="code" dir="ltr">'+esc(itemName(it.id))+'</bdi></div><div class="numbig num" style="font-size:20px">'+fmt(onHand(it.id))+'</div><div class="hint">'+esc(t('led.opening'))+' '+fmt(it.opening)+' · '+esc(t('led.total'))+' '+signed(onHand(it.id)-it.opening)+'</div></div>').join('');
+  out.innerHTML = '<div style="grid-column:1/-1" class="hint"><b>'+esc(t('led.replayItem'))+'</b></div>' + itemCards + typeCards;
+}
+
+// ---------- guided ledger form ----------
+let formType = 'receipt';
+let formVerified = null;
+function renderFormTypes(){
+  const wrap = $('#fTypes'); if(!wrap) return;
+  wrap.innerHTML = TYPES.map(ty=>'<button type="button" class="tag'+(formType===ty?' active':'')+'" onclick="setFormType(\''+ty+'\')" aria-pressed="'+(formType===ty)+'">'+esc(typeLabel(ty))+'</button>').join('');
+}
+function renderFormItems(){
+  const sel = $('#fItem'); if(!sel) return;
+  const cur = sel.value;
+  sel.innerHTML = ITEMS.map(it=>'<option value="'+it.id+'">'+esc(itemName(it.id))+' ('+esc(it.sku)+')</option>').join('');
+  if(cur && ITEMS.some(i=>i.id===cur)) sel.value = cur;
+  onFormItemChange();
+}
+function setFormType(ty){ formType = ty; renderFormTypes(); renderFormExtra(); resetFormVerdict(); onFormItemChange(); }
+function onFormItemChange(){
+  const id = $('#fItem') ? $('#fItem').value : ITEMS[0].id;
+  const it = itemById(id);
+  const stockEl = $('#fItemStock');
+  if(stockEl) stockEl.textContent = fmt(onHand(id)) + ' ' + itemUnit(id) + ' ' + t('form.stockNow') + ' · ' + t('form.minStock') + ' ' + fmt(it.min);
+  renderFormExtra();
+  checkInsufficientLive();
+}
+function renderFormExtra(){
+  const ex = $('#fExtra'); if(!ex) return;
+  const reasonReq = (formType==='adjust' || formType==='expire' || formType==='transfer');
+  $('#fReasonLbl').textContent = reasonReq ? t('form.reason') : t('form.reasonOpt');
+  $('#fReasonHint').textContent = reasonReq ? t('form.reasonHintReq') : '';
+  $('#fQtyLbl').textContent = formType==='adjust' ? t('form.qtySigned') : t('form.qty');
+  const qh = $('#fQtyHint');
+  if(qh) qh.textContent = formType==='adjust' ? t('form.qtyHintSigned') : t('form.qtyHintPos');
+  let html = '';
+  if(formType==='transfer'){
+    html = '<label class="fld"><span>'+esc(t('form.toDepot'))+'</span><select id="fTo" class="fld-in">'
+      + ['Médéa','Djelfa','Laghouat','Ghardaïa'].map(d=>'<option>'+esc(d)+'</option>').join('') + '</select></label>';
+  } else if(formType==='expire'){
+    html = '<label class="fld"><span>'+esc(t('form.expiry'))+'</span><input type="date" id="fExpiry" class="fld-in" dir="ltr" onchange="checkInsufficientLive()"><span class="hint" id="fExpiryHint"></span></label>';
+  }
+  ex.innerHTML = html;
+}
+function onFormInput(){ resetFormVerdict(); checkInsufficientLive(); }
+function resetFormVerdict(){
+  formVerified = null;
+  const c = $('#fConfirm'); if(c) c.hidden = true;
+  const d = $('#fDone'); if(d) d.hidden = true;
+  const e = $('#fErr'); if(e) e.hidden = true;
+  $$('.fld-in.invalid').forEach(el=>el.classList.remove('invalid'));
+}
+function qtyEntered(){
+  const raw = $('#fQty').value.trim();
+  if(raw==='') return { raw, n:null };
+  const n = Number(raw);
+  return { raw, n: Number.isFinite(n) ? n : NaN };
+}
+function insufficientInfo(){
+  const itemId = $('#fItem').value;
+  const q = qtyEntered();
+  if(q.n===null || Number.isNaN(q.n)) return null;
+  let need = null;
+  if(formType==='issue' || formType==='transfer' || formType==='expire') need = q.n;
+  else if(formType==='adjust' && q.n<0) need = Math.abs(q.n);
+  else return null; // receipt / positive adjust never warn
+  const have = onHand(itemId);
+  if(need > have) return { itemId, need, have };
+  return null;
+}
+function checkInsufficientLive(){
+  const w = $('#fWarn'); if(!w) return;
+  const info = insufficientInfo();
+  const eh = $('#fExpiryHint');
+  if(formType==='expire'){
+    const dv = $('#fExpiry') ? $('#fExpiry').value : '';
+    if(eh) eh.textContent = (dv && dv < new Date().toISOString().slice(0,10)) ? t('form.expiredDate') : '';
+  }
+  if(!info){ w.hidden = true; w.innerHTML=''; return; }
+  w.hidden = false;
+  w.innerHTML = warnHtml(info, true);
+}
+function verifyForm(){
+  resetFormVerdict();
+  const errors = [];
+  const mark = id=>{ const el=$('#'+id); if(el) el.classList.add('invalid'); };
+  const itemId = $('#fItem').value;
+  if(!itemId){ errors.push(t('err.itemRequired')); mark('fItem'); }
+  const q = qtyEntered();
+  if(q.raw===''){ errors.push(t('err.qtyRequired')); mark('fQty'); }
+  else if(Number.isNaN(q.n) || !Number.isInteger(q.n)){ errors.push(t('err.qtyInteger')); mark('fQty'); }
+  else if(formType==='adjust' && q.n===0){ errors.push(t('err.qtyZero')); mark('fQty'); }
+  else if(formType!=='adjust' && q.n<=0){ errors.push(t('err.qtyPositive')); mark('fQty'); }
+  const ref = $('#fRef').value.trim();
+  if(!ref){ errors.push(t('err.refRequired')); mark('fRef'); }
+  const actor = $('#fActor').value.trim();
+  if(!actor){ errors.push(t('err.actorRequired')); mark('fActor'); }
+  const reason = $('#fReason').value.trim();
+  const reasonReqBase = (formType==='adjust' || formType==='expire' || formType==='transfer');
+  const info = insufficientInfo();
+  if(reasonReqBase && !reason){ errors.push(t('err.reasonRequired')); mark('fReason'); }
+  if(formType==='expire'){
+    const dv = $('#fExpiry') ? $('#fExpiry').value : '';
+    if(!dv){ errors.push(t('err.dateRequired')); mark('fExpiry'); }
+  }
+  const errBox = $('#fErr');
+  if(errors.length){
+    errBox.hidden = false;
+    errBox.innerHTML = '<div class="rbox bad" role="alert"><b>'+esc(errors.length)+' '+esc(t('csv.invalid'))+'</b><ul class="errlist">' + errors.map(e=>'<li>'+esc(e)+'</li>').join('') + '</ul></div>';
+    return;
+  }
+  // insufficient stock: warning + explicit acknowledgement + mandatory reason
+  const warnBox = $('#fWarn');
+  if(info){
+    const acked = $('#fAck') && $('#fAck').checked;
+    if(!reason){ errors.push(t('err.reasonRequired')); $('#fReason').classList.add('invalid'); }
+    if(!acked) errors.push(t('err.ackRequired'));
+    if(errors.length){
+      warnBox.hidden = false;
+      warnBox.innerHTML = warnHtml(info, true) + '<div class="rbox bad" role="alert"><ul class="errlist">' + errors.map(e=>'<li>'+esc(e)+'</li>').join('') + '</ul></div>';
+      return;
+    }
+  }
+  warnBox.hidden = !info;
+  if(info) warnBox.innerHTML = warnHtml(info, false);
+  const signedQty = formType==='adjust' ? q.n : (formType==='receipt' ? q.n : -Math.abs(q.n));
+  formVerified = { type:formType, item:itemId, qty:signedQty, rawQty:Math.abs(q.n), ref, actor,
+    reason, to: formType==='transfer' ? ($('#fTo')?$('#fTo').value:'') : '',
+    expiry: formType==='expire' ? ($('#fExpiry')?$('#fExpiry').value:'') : '', insufficient: !!info };
+  const s = $('#fSummary');
+  s.innerHTML = '<b>'+esc(t('form.summary'))+' — '+esc(t('form.appendOnly'))+'</b><br>'
+    + '<bdi class="code" dir="ltr">'+esc(typeLabel(formType)+' · '+itemName(itemId)+' · '+signed(signedQty)+' · '+ref+' · '+actor+(formVerified.to?' → '+formVerified.to:'')+(formVerified.expiry?' · '+formVerified.expiry:''))+'</bdi>'
+    + (reason ? '<br>'+esc(reason) : '');
+  $('#fConfirm').hidden = false;
+  $('#fConfirm').scrollIntoView({block:'nearest'});
+}
+function warnHtml(info, withAck){
+  const it = itemById(info.itemId);
+  return '<div class="rbox warn" role="alert"><b>'+esc(t('form.warnInsufficient'))+'</b> — '+esc(itemName(info.itemId))+': '+fmt(info.need)+' '+esc(itemUnit(info.itemId))+' '+(lang==='ar'?'مطلوبة':'demandée(s)')+', '+fmt(info.have)+' '+esc(t('form.stockNow'))+'.<br>'+esc(t('form.warnBody'))+'</div>'
+    + (withAck || true ? '<label class="ackrow"><input type="checkbox" id="fAck" onchange="checkInsufficientLive()"><span>'+esc(t('form.ack'))+'</span></label>' : '');
+}
+function cancelForm(){ resetFormVerdict(); const w=$('#fWarn'); if(w){ w.hidden=true; w.innerHTML=''; } }
+function confirmForm(){
+  if(!formVerified) return;
+  const v = formVerified;
+  const e = { t: nowHHMM(), type:v.type, item:v.item, qty:v.qty, actor:v.actor, ref:v.ref, state:'local',
+    note: v.reason || (v.to ? {fr:'Vers '+v.to, ar:'إلى '+v.to} : v.expiry ? {fr:'Lot exp. '+v.expiry, ar:'دفعة تنتهي '+v.expiry} : '') };
+  if(v.insufficient && e.note && typeof e.note==='string') e.note = e.note + ' ['+(lang==='ar'?'تنبيه مخزون':'alerte stock')+']';
+  EVENTS.push(e);
+  lastAddedRef = v.ref;
+  formVerified = null;
+  $('#fConfirm').hidden = true;
+  const d = $('#fDone');
+  d.hidden = false;
+  d.innerHTML = '<div class="rbox ok" role="status"><b>'+esc(t('form.done'))+' · <bdi class="code" dir="ltr">'+esc(v.ref)+'</bdi></b> — '+esc(typeLabel(v.type))+' '+esc(itemName(v.item))+' '+signed(v.qty)+' · '+esc(t('form.doneState'))+'</div>';
+  $('#fQty').value=''; $('#fReason').value='';
+  refreshAll();
+  renderFormItems(); renderFormExtra();
+  const wb=$('#fWarn'); if(wb){ wb.hidden=true; wb.innerHTML=''; }
+}
+
+// ================= requests + planner =================
+let selectedVeh = 'T-01';
+let selectedStop = { veh:'T-01', idx:0 };
+let planState = { state:'draft', savedAt:null };
+try {
+  const raw = localStorage.getItem('tamwinP0Plan');
+  if(raw){ const p = JSON.parse(raw); if(p && p.state) planState = p; }
+} catch(err){ /* sandboxed context: in-memory only */ }
+function savePlanState(){
+  try { localStorage.setItem('tamwinP0Plan', JSON.stringify(planState)); } catch(err){}
+}
+function renderRequests(){
+  $('#reqBody').innerHTML = REQUESTS.map(r=>{
+    const prio = r.prio==='urgent'?'bad': r.prio==='high'?'warn':'neutral';
+    const unit = lang==='ar'?r.unitAr:r.unitFr, drop = lang==='ar'?r.dropAr:r.dropFr, need = lang==='ar'?r.needAr:r.needFr;
+    return '<tr><td><bdi class="code" dir="ltr">'+esc(r.id)+'</bdi></td><td>'+esc(unit)+'</td><td>'+esc(drop)+'</td><td><span class="chip '+prio+'">'+esc(t('prio.'+r.prio))+'</span></td><td>'+esc(need)+'</td><td><span class="chip '+(r.state==='planned'?'ok':'neutral')+'">'+esc(t(r.state==='planned'?'req.statePlanned':'req.stateWaiting'))+'</span></td><td><button class="btn sm" onclick="openConf()">'+esc(t('req.plan'))+'</button></td></tr>';
+  }).join('');
+  renderPlanner();
+}
+function vehById(id){ return PLAN_VEHICLES.find(v=>v.id===id); }
+function selectVehicle(id){ selectedVeh = id; if(vehById(id).stops.length) selectedStop = { veh:id, idx:0 }; renderPlanner(); }
+function selectStop(veh, idx){ selectedVeh = veh; selectedStop = { veh, idx }; renderPlanner(); }
+function proj(lat, lng){
+  const W=700, H=280, pad=36;
+  const x = pad + (lng-2.3)/(3.85-2.3)*(W-2*pad);
+  const y = pad + (36.7-lat)/(36.7-33.2)*(H-2*pad);
+  return [Math.round(x), Math.round(y)];
+}
+function renderPlanner(){
+  const head = $('#planHead'); if(!head) return;
+  const saved = planState.state==='saved';
+  head.innerHTML = '<div><div class="ptitle">'+esc(t('plan.title'))+' · <bdi class="code" dir="ltr">PLAN-2026-001</bdi></div>'
+    + '<div class="pmeta">'+esc(t('plan.seed'))+' · '+esc(t('req.map'))+'</div>'
+    + '<div class="pmeta">'+esc(t('plan.persistNote'))+'</div></div>'
+    + '<span class="chip '+(saved?'ok':'warn')+'">'+esc(saved ? t('plan.saved')+(planState.savedAt?' · '+planState.savedAt:'') : t('plan.draft'))+'</span>'
+    + '<div class="pactions"><button class="btn sm" onclick="savePlan(this)"><svg class="icon-sm icon-stroke" aria-hidden="true"><use href="#icon-save"/></svg>'+esc(t('plan.save'))+'</button>'
+    + '<button class="btn sm" onclick="recalcPlan(this)">'+esc(t('plan.recalc'))+'</button></div>'
+    + '<div id="planMsg" class="hint" style="flex-basis:100%"></div>';
+  $('#vehTabs').innerHTML = PLAN_VEHICLES.map(v=>'<button type="button" class="vtab" aria-pressed="'+(selectedVeh===v.id)+'" onclick="selectVehicle(\''+v.id+'\')">'+esc(v.id)+(v.stops.length?'':' · '+esc(t('plan.unused')))+'</button>').join('');
+  renderPlanMap();
+  renderStopDetail();
+  renderLoadSheets();
+}
+function savePlan(btn){
+  planState = { state:'saved', savedAt: nowHHMM() };
+  savePlanState();
+  renderPlanner();
+}
+function recalcPlan(btn){
+  const msg = $('#planMsg');
+  btn.disabled = true;
+  if(msg) msg.textContent = '…';
+  setTimeout(()=>{ renderPlanner(); const m2=$('#planMsg'); if(m2) m2.textContent = t('plan.recalced'); }, 850);
+}
+function renderPlanMap(){
+  const wrap = $('#planMap'); if(!wrap) return;
+  const W=700, H=280;
+  let grid = '';
+  [2.5,3.0,3.5].forEach(lng=>{ const x=proj(36.7,lng)[0]; grid += '<line x1="'+x+'" y1="16" x2="'+x+'" y2="'+(H-22)+'" stroke="#DCE5E0" stroke-width="1"/><text x="'+(x+3)+'" y="'+(H-6)+'" font-size="10" fill="#5B6770">'+lng.toFixed(1)+'°E</text>'; });
+  [34,35,36].forEach(lat=>{ const y=proj(lat,2.3)[1]; grid += '<line x1="16" y1="'+y+'" x2="'+(W-16)+'" y2="'+y+'" stroke="#DCE5E0" stroke-width="1"/><text x="18" y="'+(y-4)+'" font-size="10" fill="#5B6770">'+lat+'.0°N</text>'; });
+  const corridorPts = [DEPOT].concat(PLAN_VEHICLES[1].stops).concat([PLAN_VEHICLES[0].stops[3]]).map(s=>proj(s.lat,s.lng).join(',')).join(' ');
+  function route(v, color, dash){
+    if(!v.stops.length) return '';
+    const pts = [DEPOT].concat(v.stops).map(s=>proj(s.lat,s.lng).join(',')).join(' ');
+    const dim = selectedVeh===v.id ? '' : 'opacity="0.28"';
+    let out = '<polyline points="'+pts+'" fill="none" stroke="'+color+'" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round" '+dash+' '+dim+'/>';
+    v.stops.forEach((s,i)=>{
+      const p = proj(s.lat,s.lng);
+      const sel = (selectedStop.veh===v.id && selectedStop.idx===i);
+      const label = lang==='ar' ? s.ar : s.fr;
+      out += '<g class="stopg" tabindex="0" role="button" aria-label="'+esc(label)+'" onclick="selectStop(\''+v.id+'\','+i+')" onkeydown="if(event.key===\'Enter\')selectStop(\''+v.id+'\','+i+')">'
+        + '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(sel?11:8)+'" fill="'+(sel?'#FFFFFF':color)+'" stroke="'+color+'" stroke-width="2.5" '+dim+'/>'
+        + '<text x="'+p[0]+'" y="'+(p[1]+4)+'" text-anchor="middle" font-size="10" font-weight="800" fill="'+(sel?color:'#FFFFFF')+'" '+dim+'>'+(i+1)+'</text>'
+        + '<text x="'+p[0]+'" y="'+(s.lat<34.0 ? p[1]+24 : p[1]-14)+'" text-anchor="middle" font-size="11" font-weight="700" fill="#101823" '+dim+'>'+esc(label)+'</text></g>';
+    });
+    return out;
+  }
+  const dp = proj(DEPOT.lat, DEPOT.lng);
+  wrap.innerHTML = '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet" dir="ltr" role="img" aria-label="Corridor Blida Laghouat" style="display:block;width:100%;height:auto">'
+    + '<rect x="0" y="0" width="'+W+'" height="'+H+'" fill="#F4F7F5"/>'
+    + '<polyline points="'+corridorPts+'" fill="none" stroke="#D8E4DA" stroke-width="13" stroke-linecap="round" opacity="0.75"/>'
+    + grid
+    + route(PLAN_VEHICLES[0], '#0E5A36', '')
+    + route(PLAN_VEHICLES[1], '#167A4A', 'stroke-dasharray="7 4"')
+    + '<g><rect x="'+(dp[0]-8)+'" y="'+(dp[1]-8)+'" width="16" height="16" rx="3" fill="#167A4A"/><text x="'+dp[0]+'" y="'+(dp[1]-14)+'" text-anchor="middle" font-size="11.5" font-weight="800" fill="#0E5A36">'+esc(lang==='ar'?DEPOT.ar:DEPOT.fr)+'</text></g>'
+    + '</svg>';
+  const leg = $('#planLeg');
+  if(leg) leg.innerHTML = '<bdi class="code" dir="ltr">T-01 ('+fmt(732.4)+' km)</bdi> · <bdi class="code" dir="ltr">T-02 ('+fmt(316.0)+' km)</bdi> — '+esc(t('req.map'));
+}
+function renderStopDetail(){
+  const box = $('#stopDetail'); if(!box) return;
+  const v = vehById(selectedStop.veh);
+  if(!v || !v.stops.length){ box.innerHTML = '<div class="stopdetail"><div class="sd-head">'+esc(v.id)+' — '+esc(t('plan.unused'))+'</div>'+esc(t(v.whyKey))+'</div>'; return; }
+  const s = v.stops[selectedStop.idx];
+  const name = lang==='ar'?s.ar:s.fr;
+  box.innerHTML = '<div class="stopdetail"><div class="sd-head">'+esc(t('plan.detailTitle'))+' '+ (selectedStop.idx+1) +' — '+esc(name)+' <span class="chip ok" style="margin-inline-start:6px">'+esc(v.id)+'</span></div>'
+    + ' · <bdi class="code" dir="ltr">'+fmt(s.kg)+' kg · '+fmt(s.m3)+' m³</bdi> · '+esc(t('plan.window'))+' <bdi class="code" dir="ltr">'+esc(s.win)+'</bdi> · '
+    + esc(t('plan.etaSpike'))+' <bdi class="code" dir="ltr">'+esc(s.eta)+'</bdi> · <bdi class="code" dir="ltr">'+fmt(s.km)+' km</bdi> '+esc(t('plan.fromDepot'))
+    + '<br><span class="hint"><bdi class="code" dir="ltr">'+s.lat.toFixed(4)+', '+s.lng.toFixed(4)+'</bdi></span></div>';
+}
+function barHtml(label, used, cap){
+  const pct = cap ? Math.round(used/cap*100) : 0;
+  const warn = pct>90;
+  return '<div class="bar"><div class="bar-lbl"><span>'+esc(label)+'</span><bdi class="code num" dir="ltr">'+fmt(used)+' / '+fmt(cap)+'</bdi></div><div class="track"><div class="fill'+(warn?' warnfill':'')+'" style="width:'+Math.min(pct,100)+'%"></div></div></div>';
+}
+function renderLoadSheets(){
+  const wrap = $('#loadSheets'); if(!wrap) return;
+  wrap.innerHTML = PLAN_VEHICLES.map(v=>{
+    const stops = v.stops.length
+      ? '<ol class="stoplist">' + v.stops.map(s=>'<li><bdi class="code" dir="ltr">'+esc(s.eta)+'</bdi> — '+esc(lang==='ar'?s.ar:s.fr)+' · <bdi class="code num" dir="ltr">'+fmt(s.kg)+' kg · '+fmt(s.m3)+' m³ · '+fmt(s.km)+' km</bdi></li>').join('') + '</ol>'
+      : '<p class="hint" style="margin-top:8px">'+esc(t('plan.unused'))+'</p>';
+    const meta = v.stops.length ? '<div class="hint" style="margin-top:6px">'+esc(t('plan.depart'))+' <bdi class="code" dir="ltr">'+esc(v.depart)+'</bdi> → '+esc(t('plan.returnAt'))+' <bdi class="code" dir="ltr">'+esc(v.back)+'</bdi> · '+esc(t('plan.distTotal'))+' <bdi class="code num" dir="ltr">'+fmt(v.distKm)+' km</bdi> / '+fmt(v.rangeKm)+' km</div>' : '';
+    return '<div class="vehcard"><h3><bdi class="code" dir="ltr">'+esc(v.id)+'</bdi><span class="hint"><bdi class="code num" dir="ltr">'+fmt(v.capKg)+' kg · '+fmt(v.capM3)+' m³</bdi></span></h3>'
+      + barHtml(t('plan.loadKg'), v.loadKg, v.capKg)
+      + barHtml(t('plan.loadM3'), v.loadM3, v.capM3)
+      + stops + meta
+      + '<div class="whyline">'+esc(t(v.whyKey))+'</div></div>';
+  }).join('');
+}
+
+// ================= voucher + QR payload v1 + scan-back =================
+function voucherPayload(){
+  const lines = VOUCHER.lines.map(l=>l.sku+':'+l.qty).join(',');
+  const base = 'TW1|'+VOUCHER.code+'|BLIDA>LAGHOUAT|'+lines;
+  const crc = (hashStr(base)%65536).toString(16).toUpperCase().padStart(4,'0');
+  return base+'|CRC-'+crc;
+}
+function renderQrPattern(){
+  const box = $('#qrPattern'); if(!box) return;
+  const N=21, cells=[];
+  const rnd = ()=>{ let h = hashStr(voucherPayload()+cells.length); return (h%100)/100; };
+  const inFinder = (x,y)=> (x<8&&y<8)||(x>N-9&&y<8)||(x<8&&y>N-9);
+  let rects='';
+  for(let y=0;y<N;y++) for(let x=0;x<N;x++){
+    if(inFinder(x,y)) continue;
+    if(rnd()<0.42) rects += '<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="#167A4A"/>';
+  }
+  const finder=(fx,fy)=>{
+    let s='<rect x="'+fx+'" y="'+fy+'" width="7" height="7" fill="none" stroke="#0E5A36" stroke-width="1"/>';
+    s+='<rect x="'+(fx+2)+'" y="'+(fy+2)+'" width="3" height="3" fill="#0E5A36"/>';
+    return s;
+  };
+  box.innerHTML = '<svg viewBox="0 0 '+N+' '+N+'" dir="ltr" aria-hidden="true"><rect width="'+N+'" height="'+N+'" fill="#FFFFFF"/>'+rects+finder(0,0)+finder(N-7,0)+finder(0,N-7)+'</svg>';
+  const p = $('#qrPayload'); if(p) p.textContent = voucherPayload();
+}
+function renderVoucher(){
+  const items = VOUCHER.lines.map(l=>{
+    const it = itemById(l.item);
+    return { sku:l.sku, des: lang==='ar'?it.ar:it.fr, unit: lang==='ar'?it.unitAr:it.unitFr, qty:l.qty };
+  });
+  $('#vouItems').innerHTML = items.map(i=>'<tr><td><bdi class="code" dir="ltr">'+esc(i.sku)+'</bdi></td><td>'+esc(i.des)+'</td><td>'+esc(i.unit)+'</td><td class="num">'+fmt(i.qty)+'</td></tr>').join('');
+  $('#vouTotal').textContent = fmt(items.reduce((a,i)=>a+i.qty,0));
+  $('#vouDate').textContent = new Date().toLocaleDateString(lang==='ar'?'ar-DZ':'fr-FR',{day:'numeric',month:'short',year:'numeric'});
+  $('#vouClerk').textContent = VOUCHER.clerk;
+  const dropEl = $('#vouDrop'); if(dropEl) dropEl.textContent = lang==='ar'?VOUCHER.dropAr:VOUCHER.dropFr;
+  renderQrPattern();
+}
+let scanState = null; // {kind:'ok'|'err'|'already', code, refs}
+function renderScanResult(){
+  const box = $('#scanResult'); if(!box) return;
+  if(!scanState){ box.hidden = true; box.innerHTML=''; return; }
+  box.hidden = false;
+  if(scanState.kind==='err'){
+    box.innerHTML = '<div class="rbox bad" role="alert"><b>'+esc(t('scan.errTitle'))+' · <bdi class="code" dir="ltr">'+esc(scanState.code)+'</bdi></b><br>'+esc(t('scan.errBody'))+'</div>';
+  } else if(scanState.kind==='already'){
+    box.innerHTML = '<div class="rbox warn" role="alert"><b>'+esc(t('scan.already'))+'</b> <bdi class="code" dir="ltr">'+esc(scanState.code)+'</bdi></div>';
+  } else {
+    box.innerHTML = '<div class="rbox ok" role="status"><b>'+esc(t('scan.okTitle'))+' · <bdi class="code" dir="ltr">'+esc(scanState.code)+'</bdi></b><br>'
+      + scanState.refs.length + ' ' + esc(t('scan.okBody')) + '<br>'
+      + scanState.refs.map(r=>'<bdi class="code" dir="ltr">'+esc(r)+'</bdi>').join(' · ') + '</div>';
+  }
+}
+function onScanInput(){ const r=$('#scanResult'); if(r){ r.hidden=true; } scanState=null; }
+function simulateCamera(){
+  const vf = $('#viewfinder');
+  const btn = $('#btnSimCam');
+  if(vf) vf.classList.add('scanning');
+  if(btn){ btn.disabled = true; const sp = btn.querySelector('span'); if(sp) sp.dataset.orig = sp.textContent; if(sp) sp.textContent = t('scan.scanning'); }
+  setTimeout(()=>{
+    if(vf) vf.classList.remove('scanning');
+    if(btn){ btn.disabled = false; const sp = btn.querySelector('span'); if(sp) sp.textContent = t('scan.sim'); }
+    $('#scanCode').value = VOUCHER.code;
+    validateScan(true);
+  }, 1100);
+}
+function scanSim(){ show('voucher'); setTimeout(simulateCamera, 250); }
+function validateScan(fromCamera){
+  const code = ($('#scanCode').value || '').trim().toUpperCase();
+  const box = $('#scanResult');
+  if(!code){
+    scanState = { kind:'err', code:'—' };
+    box.hidden = false;
+    box.innerHTML = '<div class="rbox bad" role="alert">'+esc(t('scan.emptyErr'))+'</div>';
+    return;
+  }
+  if(code !== VOUCHER.code){
+    scanState = { kind:'err', code };
+    renderScanResult();
+    return;
+  }
+  if(scannedCodes.has(code)){
+    scanState = { kind:'already', code };
+    renderScanResult();
+    return;
+  }
+  scannedCodes.add(code);
+  const refs = [];
+  VOUCHER.lines.forEach((l,i)=>{
+    const ref = VOUCHER.code+'-S'+(i+1);
+    EVENTS.push({ t:nowHHMM(), type:'issue', item:l.item, qty:-l.qty, actor:VOUCHER.clerk, ref, state:'local',
+      note:{fr:'Scan-retour bon '+VOUCHER.code, ar:'مسح عكسي قسيمة '+VOUCHER.code} });
+    refs.push(ref);
+    lastAddedRef = ref;
+  });
+  scanState = { kind:'ok', code, refs };
+  renderScanResult();
+  refreshAll();
+  renderScanResult();
+}
+
+// ================= CSV screen =================
+let csvParsed = null; // {rows:[{line, ok, errors:[keys], data}]}
+const SAMPLE_CSV = [
+  'type,sku,qty_signed,ref,actor,occurred_at,note',
+  'receipt,CEM-001,50,BON-201,S. Belkadi,2026-12-09T12:00,Exemple valide',
+  'issue,STL-002,-10,REQ-201,K. Mansouri,2026-12-09T12:05,Exemple valide',
+  'receipt,XXX-999,20,BON-202,S. Belkadi,2026-12-09T12:10,SKU inconnu',
+  'adjust,CBL-003,abc,ADJ-201,K. Mansouri,2026-12-09T12:15,Quantite non numerique',
+  'expire,BOL-004,0,EXP-201,S. Belkadi,2026-12-09,Quantite nulle',
+  'issue,CEM-001,-20,,S. Belkadi,2026-12-09T12:20,Reference manquante'
+].join('\n');
+function parseCsvText(text){
+  const rows = [];
+  let row = [], cur = '', inQ = false;
+  const pushCell = ()=>{ row.push(cur); cur=''; };
+  const pushRow = ()=>{ if(row.length || cur!==''){ pushCell(); rows.push(row); } row=[]; };
+  for(let i=0;i<text.length;i++){
+    const ch = text[i];
+    if(inQ){
+      if(ch==='"'){ if(text[i+1]==='"'){ cur+='"'; i++; } else inQ=false; }
+      else cur += ch;
+    } else if(ch==='"'){ inQ = true; }
+    else if(ch===','){ pushCell(); }
+    else if(ch==='\n'){ pushRow(); }
+    else if(ch!=='\r'){ cur += ch; }
+  }
+  pushRow();
+  return rows.filter(r=>r.some(c=>String(c).trim()!==''));
+}
+function skuToItem(sku){ return ITEMS.find(i=>i.sku===sku); }
+function validateCsv(){
+  const text = $('#csvText').value;
+  const parsed = parseCsvText(text);
+  csvParsed = { rows: [] };
+  const report = $('#csvReport');
+  if(!parsed.length){
+    csvParsed.rows = [];
+    report.hidden = false;
+    $('#csvSummary').className = 'rbox bad';
+    $('#csvSummary').textContent = t('csv.noRows');
+    $('#csvErrBody').innerHTML = '';
+    $('#csvImportBtn').disabled = true;
+    return;
+  }
+  const header = parsed[0].map(h=>String(h).trim().toLowerCase());
+  const need = ['type','sku','qty_signed','ref','actor','occurred_at','note'];
+  const headerOk = need.every(h=>header.includes(h));
+  const col = {}; need.forEach(h=>{ col[h]=header.indexOf(h); });
+  if(!headerOk){
+    csvParsed.badHeader = true;
+    report.hidden = false;
+    const sum = $('#csvSummary');
+    sum.className = 'rbox bad';
+    sum.innerHTML = '<b>'+esc(t('csv.errCols'))+'</b>';
+    $('#csvErrBody').innerHTML = '<tr><td class="num">1</td><td><span class="chip bad">'+esc(t('csv.invalid'))+'</span></td><td>'+esc(t('csv.errCols'))+'</td></tr>';
+    $('#csvImportBtn').disabled = true;
+    return;
+  }
+  parsed.slice(1).forEach((cells, idx)=>{
+    const lineNo = idx+2;
+    const get = h=>{ const v = cells[col[h]]; return v==null?'':String(v).trim(); };
+    const errors = [];
+    const type = get('type').toLowerCase();
+    const sku = get('sku').toUpperCase();
+    const qtyRaw = get('qty_signed');
+    const qty = Number(qtyRaw);
+    const ref = get('ref'), actor = get('actor'), when = get('occurred_at'), note = get('note');
+    let item = null;
+    if(!TYPES.includes(type)) errors.push('csv.errType');
+    item = skuToItem(sku);
+    if(!item) errors.push('csv.errSku');
+    if(qtyRaw==='' || Number.isNaN(qty) || !Number.isInteger(qty)) errors.push('csv.errQty');
+    else if(qty===0) errors.push('csv.errQtyZero');
+    if(!ref) errors.push('csv.errRef');
+    if(!actor) errors.push('csv.errActor');
+    let timeStr = nowHHMM();
+    if(when){
+      const d = new Date(when);
+      if(Number.isNaN(d.getTime())) errors.push('csv.errDate');
+      else if(when.includes('T')) timeStr = when.slice(11,16);
+      else timeStr = nowHHMM();
+    }
+    csvParsed.rows.push({ line:lineNo, ok: errors.length===0, errors,
+      data: errors.length===0 ? { type, item:item.id, qty, ref, actor, t:timeStr, note } : null });
+  });
+  renderCsvReport();
+}
+function renderCsvStatic(){
+  const dz = $('#dropzone');
+  if(dz && !dz.dataset.wired){
+    dz.dataset.wired = '1';
+    ['dragenter','dragover'].forEach(ev=>dz.addEventListener(ev, e=>{ e.preventDefault(); dz.classList.add('drag'); }));
+    ['dragleave','drop'].forEach(ev=>dz.addEventListener(ev, e=>{ e.preventDefault(); dz.classList.remove('drag'); }));
+    dz.addEventListener('drop', e=>{
+      const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if(f) readCsvFile(f);
+    });
+    const fi = $('#csvFile');
+    if(fi) fi.addEventListener('change', ()=>{ if(fi.files[0]) readCsvFile(fi.files[0]); });
+  }
+  if(csvParsed) renderCsvReport();
+}
+function readCsvFile(f){
+  const reader = new FileReader();
+  reader.onload = ()=>{ $('#csvText').value = String(reader.result||''); $('#csvFileName').textContent = f.name; validateCsv(); };
+  reader.readAsText(f);
+}
+function loadSampleCsv(){
+  $('#csvText').value = SAMPLE_CSV;
+  $('#csvFileName').textContent = '';
+  validateCsv();
+}
+function renderCsvReport(){
+  if(!csvParsed) return;
+  const report = $('#csvReport');
+  const valid = csvParsed.rows.filter(r=>r.ok);
+  const invalid = csvParsed.rows.filter(r=>!r.ok);
+  if(csvParsed.badHeader) return;
+  report.hidden = false;
+  const sum = $('#csvSummary');
+  sum.className = 'rbox ' + (invalid.length ? 'warn' : 'ok');
+  sum.innerHTML = '<bdi class="num">'+valid.length+'</bdi> '+esc(t('csv.valid'))+' · <bdi class="num">'+invalid.length+'</bdi> '+esc(t('csv.invalid'))+' — '+esc(t('csv.summary'));
+  $('#csvErrBody').innerHTML = csvParsed.rows.map(r=>{
+    if(r.ok) return '<tr><td class="num">'+r.line+'</td><td><span class="chip ok">'+esc(t('csv.valid'))+'</span></td><td><bdi class="code" dir="ltr">'+esc(r.data.type+' · '+itemById(r.data.item).sku+' · '+signed(r.data.qty)+' · '+r.data.ref)+'</bdi></td></tr>';
+    return '<tr><td class="num">'+r.line+'</td><td><span class="chip bad">'+esc(t('csv.invalid'))+'</span></td><td>'+r.errors.map(k=>esc(t(k))).join(' · ')+'</td></tr>';
+  }).join('');
+  $('#csvImportBtn').disabled = valid.length===0;
+}
+function importCsv(){
+  if(!csvParsed) return;
+  const valid = csvParsed.rows.filter(r=>r.ok);
+  if(!valid.length) return;
+  const before = derived().total;
+  valid.forEach(r=>{
+    EVENTS.push({ t:r.data.t, type:r.data.type, item:r.data.item, qty:r.data.qty, actor:r.data.actor, ref:r.data.ref, state:'local', note:r.data.note||'' });
+    lastAddedRef = r.data.ref;
+  });
+  const after = derived().total;
+  const box = $('#csvResult');
+  box.hidden = false;
+  box.innerHTML = '<div class="rbox ok" role="status"><b>'+esc(t('csv.imported'))+': '+valid.length+'</b> — '+esc(t('csv.roundtrip'))+' '+fmt(before)+' → '+fmt(after)+' ('+signed(after-before)+').</div>';
+  refreshAll();
+  renderCsvReport();
+}
+function csvEscape(v){
+  const s = String(v==null?'':v);
+  return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+}
+function downloadBlob(content, name, mime){
+  const blob = new Blob([content], {type:mime});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url), 800);
+}
+function exportRows(){
+  const head = ['type','sku','qty_signed','ref','actor','occurred_at','state','note'];
+  const lines = [head.join(',')];
+  EVENTS.forEach(e=>{
+    lines.push([e.type, itemById(e.item).sku, e.qty, e.ref, e.actor, e.t, e.state, noteText(e)==='—'?'':noteText(e)].map(csvEscape).join(','));
+  });
+  return lines.join('\n');
+}
+function expDone(count, name){
+  const box = $('#expResult');
+  if(!box) return;
+  box.hidden = false;
+  box.innerHTML = '<div class="rbox ok" role="status"><b>'+esc(t('csv.exportDone'))+'</b> · <bdi class="code" dir="ltr">'+esc(name)+'</bdi> — '+fmt(count)+' '+esc(t('csv.eventsCount'))+'.<br><span class="hint">'+esc(t('csv.reimportHint'))+'</span></div>';
+}
+function exportCsv(){
+  downloadBlob(exportRows(), 'tamwin-ledger-export.csv', 'text/csv;charset=utf-8');
+  expDone(EVENTS.length, 'tamwin-ledger-export.csv');
+}
+function exportJson(){
+  const payload = { app:'Tamwin', kind:'backup-json (miroir du backup SQLite du store)', exportedAt:new Date().toISOString(), lang,
+    items: ITEMS.map(it=>({sku:it.sku, name_fr:it.fr, name_ar:it.ar, unit_fr:it.unitFr, unit_ar:it.unitAr, min_stock:it.min, opening:it.opening, on_hand:onHand(it.id)})),
+    events: EVENTS.map(e=>({type:e.type, sku:itemById(e.item).sku, qty_signed:e.qty, ref:e.ref, actor:e.actor, occurred_at:e.t, state:e.state, note:noteText(e)})),
+    requests: REQUESTS, plan:{ id:'PLAN-2026-001', seed:42, state:planState } };
+  downloadBlob(JSON.stringify(payload,null,2), 'tamwin-backup.json', 'application/json');
+  expDone(EVENTS.length, 'tamwin-backup.json');
+}
+
+// ================= conflict modal — resolution WRITES a ledger event =================
+function openConf(){ $('#confBackdrop').hidden = false; const r=$('#confResult'); if(r) r.hidden = conflictResolved; }
+function closeConf(){ $('#confBackdrop').hidden = true; }
+function pickConf(ver){
+  if(conflictResolved) return;
+  conflictResolved = true;
+  const qtyA = 20, qtyB = 35;
+  const delta = ver==='B' ? (qtyB-qtyA) : 0;
+  const ref = 'REF-2026-021';
+  const e = { t: nowHHMM(), type:'adjust', item:'CEM', qty:delta, actor: lang==='ar'?'حل التصادم':'Résolution conflit', ref,
+    state:'local', note:{ fr:'Conflit '+ref+' : version '+ver+' retenue (A '+qtyA+' sacs / B '+qtyB+' sacs), delta '+(delta>=0?'+':'')+delta,
+                          ar:'تصادم '+ref+': اعتُمدت النسخة '+ver+' (أ '+qtyA+' / ب '+qtyB+')، الفارق '+(delta>=0?'+':'')+delta } };
+  EVENTS.push(e);
+  lastAddedRef = ref;
+  const box = $('#confResult');
+  box.hidden = false;
+  box.innerHTML = '<b>'+esc(t('conf.resultTitle'))+'</b> · <bdi class="code" dir="ltr">'+esc(ref)+'</bdi> — '+esc(typeLabel('adjust'))+' · '+esc(itemName('CEM'))+' · <bdi class="code num" dir="ltr">'+signed(delta)+'</bdi> · '+esc(stateLabel('local'))+'<br>'
+    + esc(t('conf.deltaLine')) + '<br>'
+    + '<button class="btn sm primary" style="margin-top:8px" onclick="closeConf();show(\'ledger\');highlightRef(\''+ref+'\')">'+esc(t('conf.viewLedger'))+'</button>';
+  refreshAll();
+}
+
+// ================= init =================
+function refreshAll(){
+  renderDashboard();
+  renderLedger();
+  renderRequests();
+  renderVoucher();
+  renderOutbox();
+  refreshBadges();
+  renderFormTypes();
+  renderFormItems();
+  renderScanResult();
+}
+$('#btnLangFR').addEventListener('click',()=>setLang('fr'));
+$('#btnLangAR').addEventListener('click',()=>setLang('ar'));
+$('#ledSearch').addEventListener('input',(e)=>{ ledSearch = e.target.value; renderLedger(); });
+if($('#confBackdrop')) $('#confBackdrop').addEventListener('click',(e)=>{ if(e.target.id==='confBackdrop') closeConf(); });
+document.addEventListener('keydown',(e)=>{ if(e.key==='Escape') closeConf(); });
+setLang('fr');
+show('dashboard');
+</script>
+</body>
+</html>

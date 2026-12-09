@@ -13,14 +13,35 @@ sidebar switches side in Arabic, map/numbers/codes never mirrored) and
 data visibly labelled sample/prototype on every screen. The Ledger is
 backed by a real in-browser SQLite store (sql.js WASM, persisted in
 IndexedDB, seeded once from fixtures) with a receipt/issue form; the
-other views still read fixtures directly (see honest limits below).
-`server/` is a FastAPI `/health` stub only. The design baseline in
+requests/voucher/sync views are store/hub-backed (see honest limits below).
+`server/` is the optional FastAPI hub (sync push/pull/conflicts + `POST /plan` planner on a prepared matrix, CORS for localhost dev origins only, no auth). The design baseline in
 [`design/tamwin-ui.html`](design/tamwin-ui.html) is the new white + depot
 green (#167A4A) version (Aymen's detailed edit feedback is still open and
 non-blocking). This repo starts from the approved v1 plan in
 [`docs/v1-spec.md`](docs/v1-spec.md). The eight-bot re-study that picked subject
 #30 (Military Logistics) over #31 is in
 [`docs/verdict-8-bot-restudy.md`](docs/verdict-8-bot-restudy.md).
+
+**Integrated P0 (Dec 2026):** the landed slices are wired end-to-end —
+destination-aware transfers (S-6: Djelfa seed, `grandNet` = sum of cells,
++100 vs the old single-sided seed), CSV import (all-or-nothing with a
+localized row-error report) / export / backup-verify UI, real QR voucher
+generation + scan-back with confirmation and a duplicate guard, hub
+sync from the web (push marks synced only on server accept, pull appends
+missing events, bilingual conflict cards whose resolution appends an
+audit event locally and pushes a resolution field-edit), and `POST /plan`
+(planner core on a prepared matrix) consumed by the Requests page with
+honest refusals (`ERR_PLAN_ITEM_WEIGHT` etc.) and a labelled demo fallback
+when the hub is unreachable or store data is incomplete. What remains
+honest limits: no authentication anywhere; the QR checksum detects typos
+only — it is **not** a signature; camera scan needs a secure context
+(https/localhost, Chromium BarcodeDetector) with manual entry as fallback;
+live planning needs the hub plus a prepared matrix and complete store
+data (request lines, item weights/volumes, drop coords/windows, vehicle
+m3/range — the current demo fixtures lack several, so the live button
+refuses and shows the labelled demo plan); pulled `field_edit` events are
+session-local in the browser (no field_edit store table yet — resolution
+via adjust-audit + hub field-edit suffices for P0); OPFS storage is later.
 
 **Run it:**
 
@@ -29,10 +50,11 @@ non-blocking). This repo starts from the approved v1 plan in
 cd apps/web && npm install && npm run dev        # http://localhost:3000
 
 # Web checks (all must pass)
-cd apps/web && npm run lint && npm run typecheck && npm run test:replay && npm run test:i18n && npm run test:store && npm run build
+cd apps/web && npm run lint && npm run typecheck && npm run test:replay && npm run test:i18n && npm run test:store && npm run test:csv && npm run test:qr && npm run test:sync && npm run build
+python3.11 -m pytest server/tests -q && python3.11 -m unittest discover -s server/planner/tests -v
 npm run start                                     # production serve
 
-# Everything via Docker (web :3000, server stub :8000/health)
+# Everything via Docker (web :3000, hub :8000/health; hub DB on the tamwin-hub-data volume)
 docker compose up --build
 
 # Week-1 spikes (unchanged Python harnesses, not integrated into the web app)
@@ -58,8 +80,7 @@ planner/print airplane-mode flows remain unproven):
   single-depot v1 scale; an OPFS-backed engine is a later slice behind
   the same `LedgerStore` interface. Browser-verified 2026-12-09
   (headless Chromium/CDP): seed → append receipt → reload persists →
-  offline reload renders the ledger. Dashboard/Requests/Voucher still
-  read fixtures. Persisted state: IndexedDB (ledger bytes + device id)
+  offline reload renders the ledger. Dashboard/Requests/Voucher read the store (planner still needs the hub for live routes). Persisted state: IndexedDB (ledger bytes + device id)
   and the AR/FR preference in `localStorage`.
 - Offline shell: the service worker caches the app shell (`/`,
   manifest, icon) on install, navigations are network-first with the
@@ -74,8 +95,11 @@ planner/print airplane-mode flows remain unproven):
   reject UPDATE/DELETE (spec M-2). The conflict modal records a
   resolution note in the UI only — sync/resolution writes are not built
   yet (M-5 is a later slice).
-- `server/` is a stub: `/health` only, no auth/security claims, sync
-  ingest NOT implemented. The spikes remain standalone Python harnesses.
+- `server/` hub: sync push/pull/conflicts + `POST /plan` implemented, but
+  no auth/TLS (localhost CORS only) — a local research prototype, never
+  expose it. Planner consumes a prepared matrix only (no OSM graph
+  building in the hub; that stays spike-side). The spikes remain
+  standalone Python harnesses.
 - Dependencies are intentionally minimal: Next.js/React/TypeScript and
   sql.js (only runtime dep added for the store) in `apps/web`,
   FastAPI/uvicorn only in `server/`.

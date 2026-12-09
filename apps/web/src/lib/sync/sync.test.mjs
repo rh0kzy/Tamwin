@@ -237,6 +237,7 @@ test('store <-> sync <-> wire conversions round-trip', () => {
   assert.deepEqual(fromWireEvent(wire), syncStock);
   assert.deepEqual(toStoreAppendInput(syncStock), {
     id: record.id, originDeviceId: record.originDeviceId, depotId: record.depotId,
+    destDepotId: null,
     itemId: record.itemId, type: 'issue', qtySigned: -7, refDoc: 'ISS-0042',
     actor: 'S. Belkadi', occurredAt: record.occurredAt, recordedAt: record.recordedAt,
     note: 'sample',

@@ -12,6 +12,8 @@ RUN cd apps/web && npm ci
 COPY apps/web ./apps/web
 COPY fixtures ./fixtures
 
+ARG NEXT_PUBLIC_TAMWIN_HUB_URL=http://localhost:8000
+ENV NEXT_PUBLIC_TAMWIN_HUB_URL=$NEXT_PUBLIC_TAMWIN_HUB_URL
 RUN cd apps/web && npm run build
 
 EXPOSE 3000
