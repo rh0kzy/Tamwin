@@ -1038,5 +1038,153 @@
   "qr.err.generation_failed": {
     "fr": "La génération du QR a échoué.",
     "ar": "فشل إنشاء رمز QR."
+  },
+  "sync.title": {
+    "fr": "Synchronisation (hub local)",
+    "ar": "المزامنة (محور محلي)"
+  },
+  "sync.hint": {
+    "fr": "Envoie les événements en attente au hub, puis récupère ceux qui manquent. Aucun marquage « synchronisé » sans acceptation du serveur.",
+    "ar": "يرسل الأحداث المعلقة إلى المحور ثم يجلب الناقص. لا وسم «متزامن» دون قبول الخادم."
+  },
+  "sync.now": {
+    "fr": "Synchroniser maintenant",
+    "ar": "زامن الآن"
+  },
+  "sync.done": {
+    "fr": "Synchro terminée",
+    "ar": "اكتملت المزامنة"
+  },
+  "sync.pushed": {
+    "fr": "envoyés",
+    "ar": "أُرسل"
+  },
+  "sync.duplicates": {
+    "fr": "doublons ignorés",
+    "ar": "تكرارات متجاهلة"
+  },
+  "sync.pulled": {
+    "fr": "récupérés",
+    "ar": "استُرجع"
+  },
+  "sync.skippedUnknown": {
+    "fr": "ignorés (référence inconnue)",
+    "ar": "تجاهل (مرجع غير معروف)"
+  },
+  "sync.hubUnreachable": {
+    "fr": "Hub injoignable : les événements restent en attente locale, rien n'est marqué synchronisé.",
+    "ar": "المحور غير متاح: تبقى الأحداث محلية معلقة، لا شيء يُوسم متزامناً."
+  },
+  "sync.resolved": {
+    "fr": "Résolution enregistrée et envoyée au hub.",
+    "ar": "سُجّل الحل وأُرسل إلى المحور."
+  },
+  "sync.conflictTitle": {
+    "fr": "Conflit à traiter",
+    "ar": "تصادم للمعالجة"
+  },
+  "sync.fieldEditsSession": {
+    "fr": "field_edits de cette session (non persistés dans le store stock)",
+    "ar": "تعديلات حقول هذه الجلسة (غير محفوظة في مخزن الأسهم)"
+  },
+  "plan.title": {
+    "fr": "Planification (hub)",
+    "ar": "التخطيط (المحور)"
+  },
+  "plan.hint": {
+    "fr": "Planification live = dérivation des demandes du registre + matrice préparée + POST /plan. Sans poids d'article ni lignes, refus honnête et plan démo étiqueté.",
+    "ar": "التخطيط المباشر = اشتقاق الطلبات من السجل + مصفوفة محضّرة + POST /plan. دون أوزان أو خطوط، رفض صادق وخطة تجريبية موسومة."
+  },
+  "plan.liveBtn": {
+    "fr": "Planifier depuis le registre (live)",
+    "ar": "خطط من السجل (مباشر)"
+  },
+  "plan.demoBtn": {
+    "fr": "Planifier le scénario spike via le hub",
+    "ar": "خطط سيناريو spike عبر المحور"
+  },
+  "plan.demoLabel": {
+    "fr": "Plan de démonstration (fixture, hors ligne)",
+    "ar": "خطة عرض (نموذج، دون اتصال)"
+  },
+  "plan.liveLabel": {
+    "fr": "Plan du hub (vérifié)",
+    "ar": "خطة المحور (متحقق منها)"
+  },
+  "plan.savedDraft": {
+    "fr": "Brouillon enregistré localement",
+    "ar": "مسودة محفوظة محلياً"
+  },
+  "plan.hubUnreachable": {
+    "fr": "Hub injoignable : plan démo affiché, étiqueté démo.",
+    "ar": "المحور غير متاح: تُعرض الخطة التجريبية موسومة."
+  },
+  "plan.infeasible": {
+    "fr": "Plan infaisable renvoyé par le hub.",
+    "ar": "أعاد المحور خطة غير قابلة للتنفيذ."
+  },
+  "plan.err.ERR_PLAN_ITEM_WEIGHT": {
+    "fr": "Article(s) sans poids/volume : plan refusé, aucun poids inventé.",
+    "ar": "عنصر(عناصر) دون وزن/حجم: رُفض التخطيط، لم يُخترع أي وزن."
+  },
+  "plan.err.ERR_PLAN_NO_LINES": {
+    "fr": "Aucune ligne de demande dans le registre : importez les lignes d'abord.",
+    "ar": "لا بنود طلب في السجل: استورد البنود أولاً."
+  },
+  "plan.err.ERR_PLAN_DROP_INCOMPLETE": {
+    "fr": "Point de dépôt sans coordonnées ou créneau complet.",
+    "ar": "نقطة تسليم دون إحداثيات أو إطار زمني كامل."
+  },
+  "plan.err.ERR_PLAN_VEHICLE_INCOMPLETE": {
+    "fr": "Véhicule sans capacité m³/portée complète dans les données actuelles.",
+    "ar": "مركبة دون سعة حجم/مدى كاملة في البيانات الحالية."
+  },
+  "plan.err.ERR_PLAN_INPUT": {
+    "fr": "Entrée de planification invalide pour le hub.",
+    "ar": "مدخل تخطيط غير صالح للموزّع."
+  },
+  "plan.err.generic": {
+    "fr": "La planification a échoué.",
+    "ar": "فشل التخطيط."
+  },
+  "plan.served": {
+    "fr": "servis",
+    "ar": "مُخدَّم"
+  },
+  "plan.requested": {
+    "fr": "demandés",
+    "ar": "مطلوب"
+  },
+  "sync.noAuth": {
+    "fr": "Hub de recherche local sans authentification.",
+    "ar": "محور بحث محلي دون مصادقة."
+  },
+  "plan.demoFallback": {
+    "fr": "Plan démo (fixture spike) — pas un plan live.",
+    "ar": "خطة تجريبية (نموذج spike) — ليست خطة مباشرة."
+  },
+  "plan.feasible": {
+    "fr": "Plan faisable vérifié.",
+    "ar": "خطة قابلة للتنفيذ ومتحقق منها."
+  },
+  "plan.noLines": {
+    "fr": "Aucune ligne de demande au registre : impossible de dériver la demande.",
+    "ar": "لا خطوط طلب في السجل: لا يمكن اشتقاق الطلب."
+  },
+  "plan.dropIncomplete": {
+    "fr": "Point de dépôt sans coordonnées/fenêtre : dérivation refusée.",
+    "ar": "نقطة تسليم دون إحداثيات/نافذة: رُفض الاشتقاق."
+  },
+  "plan.vehicleIncomplete": {
+    "fr": "Véhicule sans capacité m3/range : dérivation refusée.",
+    "ar": "مركبة دون سعة/مدى كاملة: رُفض الاشتقاق."
+  },
+  "plan.errItemWeight": {
+    "fr": "ERR_PLAN_ITEM_WEIGHT : poids/volume manquant pour",
+    "ar": "ERR_PLAN_ITEM_WEIGHT: الوزن/الحجم مفقود لـ"
+  },
+  "plan.errGeneric": {
+    "fr": "Échec de planification (voir le hub).",
+    "ar": "فشل التخطيط (انظر المحور)."
   }
 }

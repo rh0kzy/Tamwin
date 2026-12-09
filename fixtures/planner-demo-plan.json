@@ -1,0 +1,141 @@
+{
+  "scenario": "tamwin-week1-routing-8drop-v1",
+  "seed": 42,
+  "solver_status": "SUCCESS",
+  "extract": {
+    "file": "algeria-latest.osm.pbf",
+    "bytes": 302579356,
+    "sha256": "0291ce9d57d3706491bcbde2b26d553d709f8e296791bb256d584eec401b8bb3",
+    "downloaded_this_run": false,
+    "source_url": "https://download.geofabrik.de/africa/algeria/algeria-latest.osm.pbf"
+  },
+  "graph": {
+    "source": "osmium-tool geojsonseq highways",
+    "ways_used": 18734,
+    "segments": 527536,
+    "nodes": 520884,
+    "snap_m": [
+      52.5,
+      8.5,
+      14.1,
+      58.6,
+      2.7,
+      28.4,
+      4.4,
+      351.6,
+      6.6
+    ]
+  },
+  "labels": [
+    "Blida (dépôt)",
+    "Médéa",
+    "Berrouaghia",
+    "Ksar El Boukhari",
+    "Aïn Oussara",
+    "Hassi Bahbah",
+    "Djelfa",
+    "Sidi Makhlouf",
+    "Laghouat"
+  ],
+  "timings_s": {
+    "prep_extract_and_clip_s": 18.538,
+    "graph_build_s": 8.295,
+    "snap_and_matrix_s": 14.236,
+    "solve_s": 10.174,
+    "solve_reproducibility_rerun_s": 10.002,
+    "planning_time_s": 32.705
+  },
+  "planning_time_s": 32.705,
+  "under_60s": true,
+  "reproducible_second_solve": true,
+  "total_distance_m": 1048376,
+  "vehicles": [
+    {
+      "plate": "T-01",
+      "departure_s": 21600,
+      "return_s": 61089,
+      "route_distance_m": 732408,
+      "load_kg": 8300,
+      "load_m3": 28,
+      "stops": [
+        {
+          "drop_index": 5,
+          "label_fr": "Hassi Bahbah",
+          "arrival_s": 34200,
+          "leg_distance_m": 204771,
+          "leg_time_s": 8077
+        },
+        {
+          "drop_index": 8,
+          "label_fr": "Laghouat",
+          "arrival_s": 42630,
+          "leg_distance_m": 161639,
+          "leg_time_s": 7230
+        },
+        {
+          "drop_index": 7,
+          "label_fr": "Sidi Makhlouf",
+          "arrival_s": 45456,
+          "leg_distance_m": 42248,
+          "leg_time_s": 1626
+        },
+        {
+          "drop_index": 6,
+          "label_fr": "Djelfa",
+          "arrival_s": 49385,
+          "leg_distance_m": 66279,
+          "leg_time_s": 2729
+        }
+      ]
+    },
+    {
+      "plate": "T-02",
+      "departure_s": 21600,
+      "return_s": 40863,
+      "route_distance_m": 315968,
+      "load_kg": 8000,
+      "load_m3": 27,
+      "stops": [
+        {
+          "drop_index": 1,
+          "label_fr": "Médéa",
+          "arrival_s": 25200,
+          "leg_distance_m": 35590,
+          "leg_time_s": 1575
+        },
+        {
+          "drop_index": 2,
+          "label_fr": "Berrouaghia",
+          "arrival_s": 27505,
+          "leg_distance_m": 24858,
+          "leg_time_s": 1105
+        },
+        {
+          "drop_index": 4,
+          "label_fr": "Aïn Oussara",
+          "arrival_s": 32458,
+          "leg_distance_m": 101380,
+          "leg_time_s": 3753
+        },
+        {
+          "drop_index": 3,
+          "label_fr": "Ksar El Boukhari",
+          "arrival_s": 35945,
+          "leg_distance_m": 59419,
+          "leg_time_s": 2287
+        }
+      ]
+    },
+    {
+      "plate": "T-03",
+      "departure_s": 21600,
+      "return_s": 21600,
+      "route_distance_m": 0,
+      "load_kg": 0,
+      "load_m3": 0,
+      "stops": []
+    }
+  ],
+  "violations": [],
+  "verdict": "PASS"
+}

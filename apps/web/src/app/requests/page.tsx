@@ -1,22 +1,181 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useConflict } from '@/components/ConflictModal';
 import { useStore } from '@/components/StoreProvider';
 import { Code, DesignNotes, ScreenHead, Strip } from '@/components/ui';
-import { CORRIDOR, TRUCKS } from '@/lib/fixtures';
+import { CORRIDOR, PLANNER_DEMO_PLAN, PLANNER_MATRIX, PLANNER_SCENARIO, TRUCKS } from '@/lib/fixtures';
 import { useLang } from '@/lib/i18n';
+import { derivePlannerScenario } from '@/lib/planner/derive';
+import { PlanRequestError, postPlan } from '@/lib/sync/hubClient';
+
+interface PlanSummaryVehicle {
+  plate?: string;
+  vehicle_id?: string;
+  route_distance_m?: number;
+  stops?: { label_fr?: string; drop_point_id?: string; drop_index?: number }[];
+}
+interface PlanLike {
+  status?: string;
+  served?: number;
+  requested?: number;
+  total_distance_m?: number;
+  violations?: string[];
+  vehicles?: PlanSummaryVehicle[];
+}
+interface SavedPlan {
+  savedAt: string;
+  source: string;
+  plan: PlanLike;
+}
+const PLAN_STORAGE_KEY = 'tamwin-last-plan';
 
 /**
  * Requests table is store-backed (P0): rows come from the requests /
- * drop_points tables seeded once from fixtures. The corridor schematic
- * and truck load sheets remain fixture sample data — real routing is
- * the parallel planner slice's job, and the strip below says so.
+ * drop_points tables seeded once from fixtures. Planner (P0
+ * integration): "live" derives a scenario from the store (open requests
+ * + lines x item weight/volume) and POSTs it with the bundled prepared
+ * spike matrix to the hub /plan; any refusal (no lines, missing
+ * weights, incomplete drops/vehicles) or an unreachable hub falls back
+ * to the labelled spike demo plan — never invented live data. The
+ * spike-scenario button POSTs the bundled spike scenario+matrix.
  */
 export default function RequestsPage() {
   const { lang, t } = useLang();
   const { openConflict } = useConflict();
-  const { ready, error, requests, dropPoints } = useStore();
+  const { ready, error, requests, requestLines, items, dropPoints } = useStore();
+  const [planBusy, setPlanBusy] = useState(false);
+  const [planMsg, setPlanMsg] = useState('');
+  const [planErr, setPlanErr] = useState(false);
+  const [showDemo, setShowDemo] = useState(false);
+  const [livePlan, setLivePlan] = useState<PlanLike | null>(null);
+  const [savedPlan, setSavedPlan] = useState<SavedPlan | null>(null);
+
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        const raw = window.localStorage.getItem(PLAN_STORAGE_KEY);
+        if (raw) setSavedPlan(JSON.parse(raw) as SavedPlan);
+      } catch {
+        // corrupted snapshot is ignored, demo fallback remains
+      }
+    }, 0);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const persistPlan = (plan: PlanLike, source: string): void => {
+    const saved: SavedPlan = { savedAt: new Date().toISOString(), source, plan };
+    setSavedPlan(saved);
+    try {
+      window.localStorage.setItem(PLAN_STORAGE_KEY, JSON.stringify(saved));
+    } catch {
+      // storage unavailable: snapshot stays in memory for this session
+    }
+  };
+
+  const refuseMsg = (code: string, skus?: string[]): string => {
+    if (code === 'ERR_PLAN_ITEM_WEIGHT') {
+      return `${t('plan.errItemWeight')} ${(skus ?? []).join(', ')}`;
+    }
+    if (code === 'ERR_PLAN_NO_LINES') return t('plan.noLines');
+    if (code === 'ERR_PLAN_DROP_INCOMPLETE') return t('plan.dropIncomplete');
+    if (code === 'ERR_PLAN_VEHICLE_INCOMPLETE') return t('plan.vehicleIncomplete');
+    return t('plan.infeasible');
+  };
+
+  const runLivePlan = async (): Promise<void> => {
+    setPlanBusy(true);
+    setPlanMsg('');
+    setPlanErr(false);
+    const scenarioDepot = (PLANNER_SCENARIO as { depot?: { window_start_min?: number; window_end_min?: number } }).depot;
+    const derived = derivePlannerScenario({
+      requests,
+      requestLines,
+      items,
+      dropPoints,
+      vehicles: TRUCKS.map((tr) => ({
+        vehicle_id: tr.id,
+        plate: tr.id,
+        capacity_kg: tr.capacityKg,
+        capacity_m3: tr.capacityM3 ?? null,
+        range_km: tr.rangeKm ?? null,
+      })),
+      depotWindow: scenarioDepot ?? null,
+    });
+    if (!derived.ok) {
+      setPlanMsg(`${refuseMsg(derived.code, derived.skus)} ${t('plan.demoFallback')}`);
+      setPlanErr(true);
+      setShowDemo(true);
+      setPlanBusy(false);
+      return;
+    }
+    try {
+      const plan = (await postPlan({
+        matrix: PLANNER_MATRIX,
+        scenario: derived.scenario,
+      })) as PlanLike;
+      setLivePlan(plan);
+      setShowDemo(false);
+      persistPlan(plan, 'live');
+      setPlanMsg(t('plan.feasible'));
+    } catch (err) {
+      if (err instanceof PlanRequestError) {
+        const payload = (err.payload ?? {}) as { error?: string; detail?: string; plan?: PlanLike };
+        if (payload.error === 'ERR_PLAN_INFEASIBLE' && payload.plan) {
+          setLivePlan(payload.plan);
+          setShowDemo(false);
+          setPlanMsg(t('plan.infeasible'));
+          setPlanErr(true);
+        } else {
+          setPlanMsg(`${t('plan.hubUnreachable')} ${t('plan.demoFallback')}`);
+          setPlanErr(true);
+          setShowDemo(true);
+        }
+      } else {
+        setPlanMsg(`${t('plan.hubUnreachable')} ${t('plan.demoFallback')}`);
+        setPlanErr(true);
+        setShowDemo(true);
+      }
+    } finally {
+      setPlanBusy(false);
+    }
+  };
+
+  const runDemoPlan = async (): Promise<void> => {
+    setPlanBusy(true);
+    setPlanMsg('');
+    setPlanErr(false);
+    try {
+      const plan = (await postPlan({
+        matrix: PLANNER_MATRIX,
+        scenario: PLANNER_SCENARIO,
+      })) as PlanLike;
+      setLivePlan(plan);
+      setShowDemo(false);
+      persistPlan(plan, 'spike-demo-via-hub');
+      setPlanMsg(`${t('plan.feasible')} ${t('plan.demoFallback')}`);
+    } catch (err) {
+      if (err instanceof PlanRequestError) {
+        const payload = (err.payload ?? {}) as { plan?: PlanLike };
+        if (payload.plan) {
+          setLivePlan(payload.plan);
+          setShowDemo(false);
+          setPlanMsg(t('plan.infeasible'));
+          setPlanErr(true);
+          setPlanBusy(false);
+          return;
+        }
+      }
+      setPlanMsg(`${t('plan.hubUnreachable')} ${t('plan.demoFallback')}`);
+      setPlanErr(true);
+      setShowDemo(true);
+    } finally {
+      setPlanBusy(false);
+    }
+  };
+
+  const displayedPlan: PlanLike | null =
+    livePlan ?? (showDemo ? (PLANNER_DEMO_PLAN as unknown as PlanLike) : null);
 
   const dropLabelById = useMemo(
     () =>
@@ -201,6 +360,62 @@ export default function RequestsPage() {
             );
           })}
         </div>
+      </div>
+
+      <div className="section" style={{ marginTop: 18 }}>
+        <div className="sec-head">
+          <h2>{t('plan.title')}</h2>
+        </div>
+        <p style={{ fontSize: 13 }}>{t('plan.hint')}</p>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+          <button type="button" className="btn primary" disabled={planBusy || !ready} onClick={() => void runLivePlan()}>
+            {t('plan.liveBtn')}
+          </button>
+          <button type="button" className="btn" disabled={planBusy} onClick={() => void runDemoPlan()}>
+            {t('plan.demoBtn')}
+          </button>
+        </div>
+        {savedPlan && !livePlan ? (
+          <p style={{ fontSize: 12, marginTop: 10 }} role="status">
+            {t('plan.savedDraft')} · <bdi dir="ltr">{savedPlan.source} · {savedPlan.savedAt}</bdi>
+          </p>
+        ) : null}
+        {planMsg ? (
+          <p style={{ fontSize: 13, fontWeight: 800, marginTop: 10 }} role={planErr ? 'alert' : 'status'}>
+            {planMsg}
+          </p>
+        ) : null}
+        {displayedPlan ? (
+          <div style={{ marginTop: 12 }}>
+            <p style={{ fontWeight: 800, margin: 0 }}>
+              {showDemo && !livePlan ? t('plan.demoFallback') : t('plan.feasible')}{' '}
+              <span className="num" dir="ltr">
+                {displayedPlan.served ?? displayedPlan.vehicles?.reduce((a, v) => a + (v.stops?.length ?? 0), 0) ?? 0}/{displayedPlan.requested ?? '—'}
+              </span>{' '}
+              {t('plan.served')}
+              {typeof displayedPlan.total_distance_m === 'number' ? (
+                <>
+                  {' '}· <span className="num" dir="ltr">{displayedPlan.total_distance_m.toLocaleString('fr-FR')}</span> m
+                </>
+              ) : null}
+            </p>
+            {(displayedPlan.vehicles ?? []).map((v, i) => (
+              <p key={`${v.plate ?? v.vehicle_id ?? i}`} style={{ fontSize: 13, margin: '6px 0' }}>
+                <Code>{v.plate ?? v.vehicle_id ?? `V${i + 1}`}</Code>{' '}
+                <bdi dir="ltr">
+                  {(v.stops ?? [])
+                    .map((s) => s.label_fr ?? s.drop_point_id ?? String(s.drop_index ?? ''))
+                    .join(' → ')}
+                </bdi>
+              </p>
+            ))}
+            {(displayedPlan.violations ?? []).length > 0 ? (
+              <p style={{ fontSize: 12 }} role="alert">
+                {(displayedPlan.violations ?? []).join(' · ')}
+              </p>
+            ) : null}
+          </div>
+        ) : null}
       </div>
 
       <DesignNotes

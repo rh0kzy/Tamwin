@@ -37,6 +37,9 @@ export interface ResupplyRequest {
 export interface Truck {
   id: string;
   capacityKg: number;
+  /** Optional planner fields; absent in the demo fixture (live derivation refuses honestly). */
+  capacityM3?: number;
+  rangeKm?: number;
   usedKg: number;
   stops: string[];
   eta: string;

@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useRef, useState } from 'react';
+import SyncPanel from '@/components/SyncPanel';
 import { useStore } from '@/components/StoreProvider';
 import { Code, ScreenHead, Strip } from '@/components/ui';
 import {
@@ -409,6 +410,7 @@ export default function ImportExportPage() {
               </p>
             ) : null}
           </div>
+          <SyncPanel />
         </>
       ) : null}
     </section>

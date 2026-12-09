@@ -10,8 +10,7 @@
 import type { AppendEventInput, StockEventRecord } from '../types.ts';
 import type { SyncEvent, SyncFieldEditEvent, SyncStockEvent, WireSyncEvent } from './types.ts';
 
-/** Store row -> sync stock event. The slice-1 schema has no transfer
- * destination column, so destDepotId is null on this path. */
+/** Store row -> sync stock event (S-6: destDepotId carried through). */
 export function fromStoreRecord(record: StockEventRecord): SyncStockEvent {
   return {
     kind: 'stock',
@@ -19,7 +18,7 @@ export function fromStoreRecord(record: StockEventRecord): SyncStockEvent {
     originDeviceId: record.originDeviceId,
     updatedAt: record.updatedAt,
     depotId: record.depotId,
-    destDepotId: null,
+    destDepotId: record.destDepotId ?? null,
     itemId: record.itemId,
     type: record.type,
     qtySigned: record.qtySigned,
@@ -38,6 +37,7 @@ export function toStoreAppendInput(event: SyncStockEvent): AppendEventInput {
     id: event.id,
     originDeviceId: event.originDeviceId,
     depotId: event.depotId,
+    destDepotId: event.destDepotId ?? null,
     itemId: event.itemId,
     type: event.type,
     qtySigned: event.qtySigned,

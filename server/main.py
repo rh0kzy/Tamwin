@@ -10,9 +10,9 @@ Endpoints (spec M-5 / section 5 envelope):
 Storage is append-only: there are deliberately no update/delete endpoints,
 and the SQLite schema carries no-update/no-delete triggers (spike parity).
 
-Honest limits: NO authentication, TLS, CORS or rate limiting. This hub is a
-local research prototype — never expose it beyond a trusted local network.
-See server/README.md.
+Honest limits: NO authentication, TLS or rate limiting. CORS is allowed
+only for localhost dev origins (research prototype — has no auth, so never
+expose this hub beyond a trusted local network). See server/README.md.
 """
 
 from __future__ import annotations
@@ -23,7 +23,8 @@ from datetime import datetime
 from pathlib import Path
 from typing import Any, Literal, Optional
 
-from fastapi import FastAPI, Query
+from fastapi import FastAPI, JSONResponse, Query, Request
+from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, StrictStr, model_validator
 
 from store import EVENT_TYPES, SyncStore
@@ -146,6 +147,17 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         ),
     )
     app.state.store = store
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[
+            "http://localhost:3000",
+            "http://127.0.0.1:3000",
+            "http://localhost:3001",
+            "http://127.0.0.1:3001",
+        ],
+        allow_methods=["GET", "POST"],
+        allow_headers=["*"],
+    )
 
     @app.get("/health")
     def health() -> dict[str, str]:
@@ -174,6 +186,60 @@ def create_app(db_path: str | Path | None = None) -> FastAPI:
         events, has_more = store.rows_since(since, limit)
         next_cursor = str(events[-1]["seq"]) if events else str(since)
         return {"events": events, "next_cursor": next_cursor, "has_more": has_more}
+
+    @app.post("/plan")
+    async def plan(body: dict[str, Any]) -> Any:
+        """Planner endpoint (contracts section 5 shape).
+
+        Accepts {matrix, scenario} (spike shape) or the contracts shape
+        {matrix?, seed, depot, vehicles, stops, service_time_min?,
+        solver_time_limit_s?} where stops are scenario drops. Delegates to
+        server/planner.plan_routes on the prepared matrix (no graph
+        building here). 200 FEASIBLE / 422 ERR_PLAN_INFEASIBLE with the
+        honest planner result (violations included) / 422 ERR_PLAN_INPUT
+        for malformed input / 503 when ortools is unavailable.
+        """
+        matrix = body.get("matrix")
+        scenario_in = body.get("scenario")
+        if isinstance(scenario_in, dict):
+            scenario = dict(scenario_in)
+        else:
+            scenario = {
+                k: body[k]
+                for k in ("depot", "vehicles", "service_time_min", "seed")
+                if k in body
+            }
+            if "stops" in body:
+                scenario["drops"] = body["stops"]
+            elif "drops" in body:
+                scenario["drops"] = body["drops"]
+        if not isinstance(matrix, dict):
+            return JSONResponse(status_code=422, content={
+                "error": "ERR_PLAN_INPUT", "field": "matrix",
+                "detail": "matrix {distance_m, time_s} is required (prepared matrix, see fixtures/planner-matrix.json)",
+            })
+        try:
+            from planner import plan_routes
+        except Exception as exc:  # ortools missing in this environment
+            return JSONResponse(status_code=503, content={
+                "error": "ERR_PLANNER_UNAVAILABLE", "detail": str(exc),
+            })
+        time_limit = body.get("solver_time_limit_s", scenario.get("solver_time_limit_s", 10))
+        try:
+            if not isinstance(time_limit, (int, float)) or not (0 < float(time_limit) <= 30):
+                raise ValueError("solver_time_limit_s must be in (0, 30]")
+            result = plan_routes(matrix, scenario, time_limit_s=int(float(time_limit)))
+        except (ValueError, KeyError, TypeError) as exc:
+            return JSONResponse(status_code=422, content={
+                "error": "ERR_PLAN_INPUT", "detail": str(exc),
+            })
+        if result.get("status") == "INFEASIBLE":
+            return JSONResponse(status_code=422, content={
+                "error": "ERR_PLAN_INFEASIBLE", "plan": result,
+                "unserved": result.get("unserved", []),
+                "violations": result.get("violations", []),
+            })
+        return {**result, "error": None}
 
     @app.get("/sync/conflicts")
     def sync_conflicts() -> dict[str, Any]:

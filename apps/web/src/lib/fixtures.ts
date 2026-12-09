@@ -23,6 +23,9 @@ import eventsJson from '../../../../fixtures/events.json';
 import requestsJson from '../../../../fixtures/requests.json';
 import trucksJson from '../../../../fixtures/trucks.json';
 import voucherJson from '../../../../fixtures/voucher.json';
+import plannerMatrixJson from '../../../../fixtures/planner-matrix.json';
+import plannerScenarioJson from '../../../../fixtures/planner-scenario.json';
+import plannerDemoPlanJson from '../../../../fixtures/planner-demo-plan.json';
 
 export const EVENTS = eventsJson as unknown as StockEvent[];
 export const REQUESTS = requestsJson as unknown as ResupplyRequest[];
@@ -31,3 +34,7 @@ export const VOUCHER = voucherJson as unknown as Voucher;
 export const DASHBOARD = dashboardJson as unknown as DashboardFixture;
 export const CONFLICT = conflictJson as unknown as ConflictFixture;
 export const CORRIDOR = corridorJson as unknown as Corridor;
+/** Prepared spike matrix (2.6K, bundled) + scenario + demo plan fixture. */
+export const PLANNER_MATRIX = plannerMatrixJson as unknown as Record<string, unknown>;
+export const PLANNER_SCENARIO = plannerScenarioJson as unknown as Record<string, unknown>;
+export const PLANNER_DEMO_PLAN = plannerDemoPlanJson as unknown as Record<string, unknown>;

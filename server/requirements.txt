@@ -1,2 +1,4 @@
 fastapi>=0.115,<1.0
 uvicorn>=0.34,<1.0
+# Planner core (spike-proven pin; Python 3.11 required, see server/Dockerfile)
+ortools==9.15.6755

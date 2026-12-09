@@ -3,11 +3,22 @@ services:
     build:
       context: .
       dockerfile: apps/web/Dockerfile
+      args:
+        NEXT_PUBLIC_TAMWIN_HUB_URL: ${NEXT_PUBLIC_TAMWIN_HUB_URL:-http://localhost:8000}
     ports:
       - "3000:3000"
+    depends_on:
+      - server
 
   server:
     build:
       context: ./server
+    environment:
+      TAMWIN_DB_PATH: /data/tamwin.db
+    volumes:
+      - tamwin-hub-data:/data
     ports:
       - "8000:8000"
+
+volumes:
+  tamwin-hub-data:
