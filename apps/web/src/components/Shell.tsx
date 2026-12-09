@@ -43,6 +43,12 @@ export function Shell({ children }: { children: ReactNode }) {
       count: ready ? requests.length : undefined,
     },
     { href: '/voucher', screen: 'voucher', labelKey: 'nav.voucher', icon: 'icon-printer' },
+    {
+      href: '/import-export',
+      screen: 'import-export',
+      labelKey: 'nav.importExport',
+      icon: 'icon-sync',
+    },
   ];
 
   return (

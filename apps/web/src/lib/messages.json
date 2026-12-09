@@ -726,5 +726,201 @@
   "store.destRequired": {
     "fr": "Un transfert exige un dépôt de destination différent du dépôt source.",
     "ar": "يتطلب التحويل مستودع وجهة مختلف عن مستودع المصدر."
+  },
+  "nav.importExport": {
+    "fr": "Import / export",
+    "ar": "الاستيراد / التصدير"
+  },
+  "csv.title": {
+    "fr": "Import / export CSV",
+    "ar": "استيراد / تصدير CSV"
+  },
+  "csv.sub": {
+    "fr": "Importer des feuilles de stock existantes et exporter tout le registre en un clic.",
+    "ar": "استورد جداول المخزون الموجودة وصدّر السجل كاملاً بنقرة واحدة."
+  },
+  "csv.strip": {
+    "fr": "Validation complète avant écriture : si une ligne est en erreur, rien n'est importé.",
+    "ar": "تحقق كامل قبل الكتابة: إذا وُجد خطأ في سطر، لا يُستورد شيء."
+  },
+  "csv.itemsTitle": {
+    "fr": "1 · Articles (CSV)",
+    "ar": "1 · العناصر (CSV)"
+  },
+  "csv.itemsHint": {
+    "fr": "Colonnes : sku,name_ar,name_fr,unit,min_stock (+ category,shelf_life_days,unit_weight_kg,unit_volume_m3 optionnelles). Import par sku : nouvel article créé, existant mis à jour (min_stock et poids/volume persistés).",
+    "ar": "الأعمدة: sku,name_ar,name_fr,unit,min_stock (+ category,shelf_life_days,unit_weight_kg,unit_volume_m3 اختيارية). الاستيراد حسب sku: عنصر جديد يُنشأ، وموجود يُحدَّث (يُحفظ min_stock والوزن/الحجم)."
+  },
+  "csv.eventsTitle": {
+    "fr": "2 · Événements (CSV)",
+    "ar": "2 · الأحداث (CSV)"
+  },
+  "csv.eventsHint": {
+    "fr": "Colonnes : sku,type,qty_signed,ref_doc,actor,occurred_at,note (+ dest_depot_id pour les transferts). Importez d'abord les articles, puis les événements. Tout-ou-rien : un rapport complet s'affiche et rien n'est écrit en cas d'erreur.",
+    "ar": "الأعمدة: sku,type,qty_signed,ref_doc,actor,occurred_at,note (+ dest_depot_id للتحويلات). استورد العناصر أولاً ثم الأحداث. الكل أو لا شيء: يظهر تقرير كامل ولا يُكتب شيء عند وجود خطأ."
+  },
+  "csv.targetDepot": {
+    "fr": "Dépôt cible des événements",
+    "ar": "مستودع هدف الأحداث"
+  },
+  "csv.pastePlaceholder": {
+    "fr": "Coller le CSV ici…",
+    "ar": "الصق CSV هنا…"
+  },
+  "csv.chooseFile": {
+    "fr": "Choisir un fichier CSV",
+    "ar": "اختر ملف CSV"
+  },
+  "csv.validate": {
+    "fr": "Valider",
+    "ar": "تحقق"
+  },
+  "csv.importItems": {
+    "fr": "Importer les articles valides",
+    "ar": "استيراد العناصر الصالحة"
+  },
+  "csv.importEvents": {
+    "fr": "Importer les événements valides",
+    "ar": "استيراد الأحداث الصالحة"
+  },
+  "csv.imported": {
+    "fr": "Import terminé.",
+    "ar": "اكتمل الاستيراد."
+  },
+  "csv.rowsValid": {
+    "fr": "ligne(s) valide(s)",
+    "ar": "سطر صالح"
+  },
+  "csv.rowsTotal": {
+    "fr": "ligne(s) au total",
+    "ar": "سطر في المجموع"
+  },
+  "csv.errorsTitle": {
+    "fr": "Rapport d'erreurs — rien n'a été importé",
+    "ar": "تقرير الأخطاء — لم يُستورد شيء"
+  },
+  "csv.colRow": {
+    "fr": "Ligne",
+    "ar": "السطر"
+  },
+  "csv.colField": {
+    "fr": "Champ",
+    "ar": "الحقل"
+  },
+  "csv.colError": {
+    "fr": "Erreur",
+    "ar": "الخطأ"
+  },
+  "csv.exportTitle": {
+    "fr": "Exporter",
+    "ar": "تصدير"
+  },
+  "csv.exportEvents": {
+    "fr": "Journal (CSV)",
+    "ar": "الدفتر (CSV)"
+  },
+  "csv.exportItems": {
+    "fr": "Articles (CSV)",
+    "ar": "العناصر (CSV)"
+  },
+  "csv.exportBackup": {
+    "fr": "Sauvegarde JSON",
+    "ar": "نسخة احتياطية JSON"
+  },
+  "csv.verifyBackup": {
+    "fr": "Vérifier l'aller-retour (sauvegarde)",
+    "ar": "تحقق من الذهاب والإياب (النسخة الاحتياطية)"
+  },
+  "csv.verifiedOk": {
+    "fr": "Aller-retour vérifié : sauvegarde recalculée et conforme.",
+    "ar": "تم التحقق من الذهاب والإياب: أُعيد حساب النسخة الاحتياطية وهي مطابقة."
+  },
+  "csv.verifiedFail": {
+    "fr": "La vérification de la sauvegarde a échoué.",
+    "ar": "فشل التحقق من النسخة الاحتياطية."
+  },
+  "csv.err.generic": {
+    "fr": "Erreur de validation dans ce fichier.",
+    "ar": "خطأ تحقق في هذا الملف."
+  },
+  "csv.err.missing_column": {
+    "fr": "Colonne requise manquante dans l'en-tête.",
+    "ar": "عمود مطلوب مفقود في الترويسة."
+  },
+  "csv.err.duplicate_column": {
+    "fr": "Colonne en double dans l'en-tête.",
+    "ar": "عمود مكرر في الترويسة."
+  },
+  "csv.err.unknown_column": {
+    "fr": "Colonne inconnue dans l'en-tête.",
+    "ar": "عمود غير معروف في الترويسة."
+  },
+  "csv.err.wrong_field_count": {
+    "fr": "Nombre de champs incorrect pour cette ligne.",
+    "ar": "عدد الحقول غير صحيح لهذا السطر."
+  },
+  "csv.err.missing_required": {
+    "fr": "Champ requis manquant.",
+    "ar": "حقل مطلوب مفقود."
+  },
+  "csv.err.duplicate_sku": {
+    "fr": "SKU en double dans le fichier.",
+    "ar": "رمز SKU مكرر في الملف."
+  },
+  "csv.err.invalid_min_stock": {
+    "fr": "min_stock doit être un entier positif ou nul.",
+    "ar": "min_stock يجب أن يكون عدداً صحيحاً موجباً أو صفراً."
+  },
+  "csv.err.invalid_shelf_life": {
+    "fr": "shelf_life_days doit être un entier strictement positif.",
+    "ar": "shelf_life_days يجب أن يكون عدداً صحيحاً موجباً تماماً."
+  },
+  "csv.err.invalid_weight": {
+    "fr": "unit_weight_kg doit être un nombre décimal positif ou nul.",
+    "ar": "unit_weight_kg يجب أن يكون عدداً عشرياً موجباً أو صفراً."
+  },
+  "csv.err.invalid_volume": {
+    "fr": "unit_volume_m3 doit être un nombre décimal positif ou nul.",
+    "ar": "unit_volume_m3 يجب أن يكون عدداً عشرياً موجباً أو صفراً."
+  },
+  "csv.err.unknown_sku": {
+    "fr": "SKU inconnu : importez d'abord cet article.",
+    "ar": "SKU غير معروف: استورد هذا العنصر أولاً."
+  },
+  "csv.err.invalid_qty": {
+    "fr": "qty_signed doit être un entier non nul.",
+    "ar": "qty_signed يجب أن يكون عدداً صحيحاً غير صفري."
+  },
+  "csv.err.invalid_qty_sign": {
+    "fr": "Signe de qty_signed incompatible avec le type (réception +, sortie/transfert/péremption −).",
+    "ar": "إشارة qty_signed غير متوافقة مع النوع (استلام +، خروج/تحويل/انتهاء −)."
+  },
+  "csv.err.invalid_type": {
+    "fr": "Type inconnu (receipt, issue, transfer, adjust, expire).",
+    "ar": "نوع غير معروف (receipt, issue, transfer, adjust, expire)."
+  },
+  "csv.err.invalid_date": {
+    "fr": "Date invalide : format ISO 8601 attendu (ex. 2026-12-09T08:00:00Z).",
+    "ar": "تاريخ غير صالح: يُتوقع تنسيق ISO 8601 (مثال 2026-12-09T08:00:00Z)."
+  },
+  "csv.err.csv_parse_error": {
+    "fr": "Fichier CSV illisible (guillemets non fermés ?).",
+    "ar": "ملف CSV غير قابل للقراءة (علامات اقتباس غير مغلقة؟)."
+  },
+  "csv.err.dest_required": {
+    "fr": "Transfert sans dest_depot_id.",
+    "ar": "تحويل بدون dest_depot_id."
+  },
+  "csv.err.dest_forbidden": {
+    "fr": "dest_depot_id interdit hors transfert.",
+    "ar": "dest_depot_id ممنوع خارج التحويلات."
+  },
+  "csv.err.dest_same": {
+    "fr": "La destination doit différer du dépôt source.",
+    "ar": "الوجهة يجب أن تختلف عن مستودع المصدر."
+  },
+  "csv.err.unknown_dest_depot": {
+    "fr": "Dépôt de destination inconnu.",
+    "ar": "مستودع وجهة غير معروف."
   }
 }

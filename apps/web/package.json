@@ -14,7 +14,10 @@
     "typecheck": "tsc --noEmit",
     "test:replay": "node --test src/lib/replay.test.mjs",
     "test:i18n": "node --test src/lib/i18n.test.mjs",
-    "test:store": "node --test src/lib/store/store.test.mjs"
+    "test:store": "node --test src/lib/store/store.test.mjs",
+    "test:csv": "node --test src/lib/csv/csv.test.mjs",
+    "test:qr": "node --test src/lib/qr/qr.test.mjs",
+    "test:sync": "node --test src/lib/sync/sync.test.mjs"
   },
   "dependencies": {
     "next": "16.5.1",

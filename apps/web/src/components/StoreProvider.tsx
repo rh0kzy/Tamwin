@@ -26,6 +26,7 @@ import type {
   DepotRecord,
   DropPointRecord,
   ItemRecord,
+  RequestLineRecord,
   RequestRecord,
   StockEventRecord,
   StoreReplayResult,
@@ -38,11 +39,16 @@ export interface StoreContextValue {
   items: ItemRecord[];
   depots: DepotRecord[];
   requests: RequestRecord[];
+  requestLines: RequestLineRecord[];
   dropPoints: DropPointRecord[];
   replayResult: StoreReplayResult | null;
   /** Derived from the outbox flag on each event (synced=true only); kept for existing consumers. */
   syncedIds: ReadonlySet<string>;
+  deviceId: string;
   appendEvent(input: AppendEventInput): Promise<void>;
+  appendEventsBatch(inputs: AppendEventInput[]): Promise<void>;
+  upsertItem(item: ItemRecord): Promise<void>;
+  markEventsSynced(ids: string[]): Promise<void>;
   refresh(): Promise<void>;
 }
 
@@ -97,28 +103,39 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const [items, setItems] = useState<ItemRecord[]>([]);
   const [depots, setDepots] = useState<DepotRecord[]>([]);
   const [requests, setRequests] = useState<RequestRecord[]>([]);
+  const [requestLines, setRequestLines] = useState<RequestLineRecord[]>([]);
   const [dropPoints, setDropPoints] = useState<DropPointRecord[]>([]);
   const [replayResult, setReplayResult] = useState<StoreReplayResult | null>(null);
   const [syncedIds, setSyncedIds] = useState<ReadonlySet<string>>(new Set());
+  const [deviceId, setDeviceId] = useState('local-device');
   const storeRef = useRef<LedgerStore | null>(null);
   const deviceIdRef = useRef<string>('local-device');
 
   const refresh = useCallback(async (): Promise<void> => {
     const store = storeRef.current;
     if (!store) return;
-    const [nextEvents, nextItems, nextDepots, nextRequests, nextDropPoints, nextReplay] =
-      await Promise.all([
-        store.listEvents(),
-        store.listItems(),
-        store.listDepots(),
-        store.listRequests(),
-        store.listDropPoints(),
-        store.replay(),
-      ]);
+    const [
+      nextEvents,
+      nextItems,
+      nextDepots,
+      nextRequests,
+      nextLines,
+      nextDropPoints,
+      nextReplay,
+    ] = await Promise.all([
+      store.listEvents(),
+      store.listItems(),
+      store.listDepots(),
+      store.listRequests(),
+      store.listRequestLines(),
+      store.listDropPoints(),
+      store.replay(),
+    ]);
     setEvents(nextEvents);
     setItems(nextItems);
     setDepots(nextDepots);
     setRequests(nextRequests);
+    setRequestLines(nextLines);
     setDropPoints(nextDropPoints);
     setSyncedIds(new Set(nextEvents.filter((e) => e.synced).map((e) => e.id)));
     setReplayResult(nextReplay);
@@ -131,6 +148,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         if (cancelled) return;
         storeRef.current = initialized.store;
         deviceIdRef.current = initialized.deviceId;
+        setDeviceId(initialized.deviceId);
         await refresh();
         if (!cancelled) setReady(true);
       })
@@ -164,6 +182,48 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     [refresh],
   );
 
+  const appendEventsBatch = useCallback(
+    async (inputs: AppendEventInput[]): Promise<void> => {
+      const store = storeRef.current;
+      if (!store) throw new Error('Store not ready');
+      if (inputs.length === 0) return;
+      // Same cross-tab discipline as appendEvent: reload latest persisted
+      // bytes inside the write lock, then one atomic batch transaction.
+      await withLedgerWriteLock(async () => {
+        const latest = await loadDbBytes();
+        if (latest) await store.importBytes(latest);
+        await store.appendEventsBatch(
+          inputs.map((input) => ({
+            ...input,
+            originDeviceId: input.originDeviceId ?? deviceIdRef.current,
+          })),
+        );
+      });
+      await refresh();
+    },
+    [refresh],
+  );
+
+  const upsertItem = useCallback(
+    async (item: ItemRecord): Promise<void> => {
+      const store = storeRef.current;
+      if (!store) throw new Error('Store not ready');
+      await store.upsertItem(item);
+      await refresh();
+    },
+    [refresh],
+  );
+
+  const markEventsSynced = useCallback(
+    async (ids: string[]): Promise<void> => {
+      const store = storeRef.current;
+      if (!store || ids.length === 0) return;
+      await store.markEventsSynced(ids);
+      await refresh();
+    },
+    [refresh],
+  );
+
   const value: StoreContextValue = {
     ready,
     error,
@@ -171,10 +231,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     items,
     depots,
     requests,
+    requestLines,
     dropPoints,
     replayResult,
     syncedIds,
+    deviceId,
     appendEvent,
+    appendEventsBatch,
+    upsertItem,
+    markEventsSynced,
     refresh,
   };
 

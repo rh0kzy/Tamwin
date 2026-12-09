@@ -62,8 +62,8 @@ test('parseItemsCsv maps columns by header name (any order)', () => {
   const { items, errors } = parseItemsCsv(text);
   assert.deepEqual(errors, []);
   assert.deepEqual(items, [
-    { sku: 'CIM-425', nameAr: 'أسمنت', nameFr: 'Ciment CPJ-42,5', unit: 'sac', minStock: 50 },
-    { sku: 'ACI-HA10', nameAr: 'حديد', nameFr: 'Acier', unit: 'kg', minStock: null },
+    { sku: 'CIM-425', nameAr: 'أسمنت', nameFr: 'Ciment CPJ-42,5', unit: 'sac', minStock: 50, category: null, shelfLifeDays: null, unitWeightKg: null, unitVolumeM3: null },
+    { sku: 'ACI-HA10', nameAr: 'حديد', nameFr: 'Acier', unit: 'kg', minStock: null, category: null, shelfLifeDays: null, unitWeightKg: null, unitVolumeM3: null },
   ]);
 });
 
@@ -220,7 +220,7 @@ test('exportEventsCsv is stable regardless of input order', () => {
   const reversed = exportEventsCsv([...RECORDS].reverse(), itemsById);
   assert.equal(forward, reversed);
   const lines = forward.trim().split('\r\n');
-  assert.equal(lines[0], EVENTS_HEADER);
+  assert.equal(lines[0], `${EVENTS_HEADER},dest_depot_id`);
   assert.match(lines[1], /^CIM-425,receipt,120,BON-101,/);
   assert.match(lines[2], /^CIM-425,issue,-45,REQ-004,/);
 });
@@ -267,8 +267,8 @@ test('exportItemsCsv -> parseItemsCsv round-trips, sorted by sku', () => {
   const parsed = parseItemsCsv(csv);
   assert.deepEqual(parsed.errors, []);
   assert.deepEqual(parsed.items, [
-    { sku: 'ACI-HA10', nameAr: 'حديد', nameFr: 'Acier', unit: 'kg', minStock: null },
-    { sku: 'CIM-425', nameAr: 'أسمنت', nameFr: 'Ciment, CPJ', unit: 'sac', minStock: 50 },
+    { sku: 'ACI-HA10', nameAr: 'حديد', nameFr: 'Acier', unit: 'kg', minStock: null, category: null, shelfLifeDays: null, unitWeightKg: null, unitVolumeM3: null },
+    { sku: 'CIM-425', nameAr: 'أسمنت', nameFr: 'Ciment, CPJ', unit: 'sac', minStock: 50, category: null, shelfLifeDays: null, unitWeightKg: null, unitVolumeM3: null },
   ]);
 });
 
@@ -319,4 +319,67 @@ test('sample fixtures parse and plan cleanly', () => {
   });
   assert.deepEqual(plan.errors, []);
   assert.equal(plan.wouldImportCount, 4);
+});
+
+test('items CSV carries optional category/shelf/weight/volume columns', () => {
+  const text = [
+    'sku,name_ar,name_fr,unit,min_stock,category,shelf_life_days,unit_weight_kg,unit_volume_m3',
+    'CIM-425,أسمنت,Ciment,sac,50,lier,180,50,0.04',
+    'ACI-HA10,حديد,Acier,kg,500,,0,abc,-1',
+  ].join('\n');
+  const { items, errors } = parseItemsCsv(text);
+  assert.deepEqual(items, [
+    { sku: 'CIM-425', nameAr: 'أسمنت', nameFr: 'Ciment', unit: 'sac', minStock: 50, category: 'lier', shelfLifeDays: 180, unitWeightKg: 50, unitVolumeM3: 0.04 },
+  ]);
+  assert.ok(errors.some((e) => e.code === 'invalid_shelf_life' && e.row === 3));
+  assert.ok(errors.some((e) => e.code === 'invalid_weight' && e.row === 3));
+  assert.ok(errors.some((e) => e.code === 'invalid_volume' && e.row === 3));
+});
+
+test('events CSV dest_depot_id: transfer requires distinct known dest, others forbid it', () => {
+  const header = `${EVENTS_HEADER},dest_depot_id`;
+  const ctx = {
+    depotId: 'depot-blida',
+    itemsBySku,
+    depots: [
+      { id: 'depot-blida', wilayaCode: '09', nameFr: 'Blida' },
+      { id: 'depot-djelfa', wilayaCode: '17', nameFr: 'Djelfa' },
+    ],
+  };
+  const ok = planStockEventImport(
+    `${header}\nCIM-425,transfer,-10,TRF-1,A,2026-12-09T08:00:00Z,,depot-djelfa`,
+    ctx,
+  );
+  assert.deepEqual(ok.errors, []);
+  assert.equal(ok.events[0].destDepotId, 'depot-djelfa');
+  const byCode = planStockEventImport(
+    `${header}\nCIM-425,transfer,-10,TRF-1,A,2026-12-09T08:00:00Z,,17`,
+    ctx,
+  );
+  assert.equal(byCode.events[0].destDepotId, 'depot-djelfa');
+  const missing = planStockEventImport(
+    `${header}\nCIM-425,transfer,-10,TRF-1,A,2026-12-09T08:00:00Z,,`,
+    ctx,
+  );
+  assert.ok(missing.errors.some((e) => e.code === 'dest_required'));
+  const same = planStockEventImport(
+    `${header}\nCIM-425,transfer,-10,TRF-1,A,2026-12-09T08:00:00Z,,depot-blida`,
+    ctx,
+  );
+  assert.ok(same.errors.some((e) => e.code === 'dest_same'));
+  const unknown = planStockEventImport(
+    `${header}\nCIM-425,transfer,-10,TRF-1,A,2026-12-09T08:00:00Z,,nowhere`,
+    ctx,
+  );
+  assert.ok(unknown.errors.some((e) => e.code === 'unknown_dest_depot'));
+  const forbidden = planStockEventImport(
+    `${header}\nCIM-425,receipt,10,BON-1,A,2026-12-09T08:00:00Z,,depot-djelfa`,
+    ctx,
+  );
+  assert.ok(forbidden.errors.some((e) => e.code === 'dest_forbidden'));
+  const exported = exportEventsCsv(
+    [{ ...RECORDS[0], destDepotId: 'depot-djelfa' }],
+    itemsById,
+  );
+  assert.match(exported, /depot-djelfa\r\n$/);
 });

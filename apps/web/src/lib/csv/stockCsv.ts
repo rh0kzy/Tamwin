@@ -29,6 +29,10 @@ export interface CsvItemDraft {
   unit: string;
   /** null when the sheet leaves min_stock empty. */
   minStock: number | null;
+  category: string | null;
+  shelfLifeDays: number | null;
+  unitWeightKg: number | null;
+  unitVolumeM3: number | null;
 }
 
 export interface ItemsParseResult {
@@ -47,6 +51,11 @@ export interface PlanImportContext {
   /** Alternative to itemsBySku: known items with id + sku. */
   items?: readonly { id: string; sku: string }[];
   originDeviceId?: string;
+  /** Known depots for resolving the optional dest_depot_id column by id,
+   * wilayaCode, or French name (S-6). */
+  depots?: readonly { id: string; wilayaCode?: string; nameFr?: string }[];
+  /** Fallback destination for transfer rows with a blank dest column. */
+  defaultDestDepotId?: string;
 }
 
 export interface ImportPlan {
@@ -72,6 +81,13 @@ export interface BackupVerifyResult {
 }
 
 const ITEM_COLUMNS = ['sku', 'name_ar', 'name_fr', 'unit', 'min_stock'] as const;
+/** Optional items columns (absent header = unset, never invented). */
+const ITEM_OPTIONAL_COLUMNS = [
+  'category',
+  'shelf_life_days',
+  'unit_weight_kg',
+  'unit_volume_m3',
+] as const;
 const EVENT_COLUMNS = [
   'sku',
   'type',
@@ -81,6 +97,10 @@ const EVENT_COLUMNS = [
   'occurred_at',
   'note',
 ] as const;
+/** Optional events column: transfer destination depot (S-6). */
+const EVENT_OPTIONAL_COLUMNS = ['dest_depot_id'] as const;
+const ITEM_EXPORT_COLUMNS = [...ITEM_COLUMNS, ...ITEM_OPTIONAL_COLUMNS] as const;
+const EVENT_EXPORT_COLUMNS = [...EVENT_COLUMNS, ...EVENT_OPTIONAL_COLUMNS] as const;
 
 const EVENT_TYPES: readonly EventType[] = [
   'receipt',
@@ -95,6 +115,7 @@ const INTEGER_RE = /^[+-]?\d+$/;
 function headerMap(
   rows: string[][],
   expected: readonly string[],
+  optional: readonly string[] = [],
 ): { index: Map<string, number>; width: number; errors: CsvRowError[] } {
   const errors: CsvRowError[] = [];
   const width = expected.length;
@@ -119,7 +140,10 @@ function headerMap(
     } else {
       index.set(name, i);
     }
-    if (!(expected as readonly string[]).includes(name)) {
+    if (
+      !(expected as readonly string[]).includes(name) &&
+      !(optional as readonly string[]).includes(name)
+    ) {
       errors.push({
         row: 1,
         field: name,
@@ -170,6 +194,7 @@ function canonicalRecord(event: StockEventRecord): StockEventRecord {
     id: String(event.id ?? ''),
     originDeviceId: String(event.originDeviceId ?? ''),
     depotId: String(event.depotId ?? ''),
+    destDepotId: event.destDepotId ?? null,
     itemId: String(event.itemId ?? ''),
     type: event.type,
     qtySigned: event.qtySigned,
@@ -218,7 +243,7 @@ function tryParse(text: string): { rows: string[][]; error: CsvRowError | null }
 export function parseItemsCsv(text: string): ItemsParseResult {
   const { rows, error } = tryParse(text);
   if (error) return { items: [], errors: [error], totalRows: 0 };
-  const { index, width, errors } = headerMap(rows, ITEM_COLUMNS);
+  const { index, width, errors } = headerMap(rows, ITEM_COLUMNS, ITEM_OPTIONAL_COLUMNS);
   const items: CsvItemDraft[] = [];
   let totalRows = 0;
   if (errors.some((e) => e.code === 'missing_column')) {
@@ -271,11 +296,55 @@ export function parseItemsCsv(text: string): ItemsParseResult {
         minStock = Number(minRaw);
       }
     }
+    const opt = (name: string): string =>
+      index.has(name) ? col(row, name).trim() : '';
+    const category = opt('category') || null;
+    let shelfLifeDays: number | null = null;
+    const shelfRaw = opt('shelf_life_days');
+    if (shelfRaw !== '') {
+      if (!INTEGER_RE.test(shelfRaw) || Number(shelfRaw) <= 0 || !Number.isSafeInteger(Number(shelfRaw))) {
+        rowErrors.push({
+          row: rowNo,
+          field: 'shelf_life_days',
+          code: 'invalid_shelf_life',
+          message: `shelf_life_days must be a positive integer, got "${shelfRaw}"`,
+        });
+      } else shelfLifeDays = Number(shelfRaw);
+    }
+    const parseDecimal = (
+      name: string,
+      code: string,
+    ): number | null => {
+      const raw = opt(name);
+      if (raw === '') return null;
+      if (!/^\d+(\.\d+)?$/.test(raw)) {
+        rowErrors.push({
+          row: rowNo,
+          field: name,
+          code,
+          message: `${name} must be a non-negative decimal, got "${raw}"`,
+        });
+        return null;
+      }
+      return Number(raw);
+    };
+    const unitWeightKg = parseDecimal('unit_weight_kg', 'invalid_weight');
+    const unitVolumeM3 = parseDecimal('unit_volume_m3', 'invalid_volume');
     if (rowErrors.length > 0) {
       errors.push(...rowErrors);
       return;
     }
-    items.push({ sku, nameAr, nameFr, unit, minStock });
+    items.push({
+      sku,
+      nameAr,
+      nameFr,
+      unit,
+      minStock,
+      category,
+      shelfLifeDays,
+      unitWeightKg,
+      unitVolumeM3,
+    });
   });
   return { items, errors, totalRows };
 }
@@ -286,18 +355,28 @@ export interface ExportableItem {
   nameFr: string;
   unit: string;
   minStock?: number | null;
+  category?: string | null;
+  shelfLifeDays?: number | null;
+  unitWeightKg?: number | null;
+  unitVolumeM3?: number | null;
 }
 
 export function exportItemsCsv(items: readonly ExportableItem[]): string {
   const sorted = [...items].sort((a, b) => compareText(a.sku, b.sku));
+  const num = (v: number | null | undefined): string =>
+    v === null || v === undefined ? '' : String(v);
   return serializeCsv([
-    [...ITEM_COLUMNS],
+    [...ITEM_EXPORT_COLUMNS],
     ...sorted.map((item) => [
       item.sku,
       item.nameAr,
       item.nameFr,
       item.unit,
-      item.minStock === null || item.minStock === undefined ? '' : String(item.minStock),
+      num(item.minStock),
+      item.category ?? '',
+      num(item.shelfLifeDays),
+      num(item.unitWeightKg),
+      num(item.unitVolumeM3),
     ]),
   ]);
 }
@@ -328,7 +407,14 @@ export function planStockEventImport(
   }
   const { rows, error } = tryParse(text);
   if (error) return { events: [], errors: [error], wouldImportCount: 0, totalRows: 0 };
-  const { index, width, errors } = headerMap(rows, EVENT_COLUMNS);
+  const { index, width, errors } = headerMap(rows, EVENT_COLUMNS, EVENT_OPTIONAL_COLUMNS);
+  const resolveDest = (raw: string): string | undefined => {
+    if (!raw) return ctx.defaultDestDepotId;
+    const depot = (ctx.depots ?? []).find(
+      (d) => d.id === raw || d.wilayaCode === raw || d.nameFr === raw,
+    );
+    return depot?.id;
+  };
   const events: AppendEventInput[] = [];
   let totalRows = 0;
   if (errors.some((e) => e.code === 'missing_column')) {
@@ -406,7 +492,7 @@ export function planStockEventImport(
           code: 'invalid_qty_sign',
           message: 'receipt qty_signed must be positive',
         });
-      } else if ((type === 'issue' || type === 'expire') && qtySigned > 0) {
+      } else if ((type === 'issue' || type === 'expire' || type === 'transfer') && qtySigned > 0) {
         rowErrors.push({
           row: rowNo,
           field: 'qty_signed',
@@ -431,6 +517,51 @@ export function planStockEventImport(
       }
     }
 
+    if (!refDoc) {
+      rowErrors.push({ row: rowNo, field: 'ref_doc', code: 'missing_required', message: 'ref_doc is required' });
+    }
+    if (!actor) {
+      rowErrors.push({ row: rowNo, field: 'actor', code: 'missing_required', message: 'actor is required' });
+    }
+    if (type === 'adjust' && note.trim() === '') {
+      rowErrors.push({ row: rowNo, field: 'note', code: 'missing_required', message: 'note is required for adjust' });
+    }
+    // S-6 destination column (optional header; blank falls back to ctx default).
+    const destRaw = index.has('dest_depot_id') ? col(row, 'dest_depot_id').trim() : '';
+    let destDepotId: string | undefined;
+    if (type === 'transfer') {
+      destDepotId = resolveDest(destRaw);
+      if (destRaw && !destDepotId) {
+        rowErrors.push({
+          row: rowNo,
+          field: 'dest_depot_id',
+          code: 'unknown_dest_depot',
+          message: `unknown destination depot "${destRaw}"`,
+        });
+      } else if (!destDepotId) {
+        rowErrors.push({
+          row: rowNo,
+          field: 'dest_depot_id',
+          code: 'dest_required',
+          message: 'transfer requires dest_depot_id',
+        });
+      } else if (destDepotId === ctx.depotId) {
+        rowErrors.push({
+          row: rowNo,
+          field: 'dest_depot_id',
+          code: 'dest_same',
+          message: 'transfer destination must differ from source depot',
+        });
+      }
+    } else if (destRaw) {
+      rowErrors.push({
+        row: rowNo,
+        field: 'dest_depot_id',
+        code: 'dest_forbidden',
+        message: 'only transfer rows may carry dest_depot_id',
+      });
+    }
+
     if (rowErrors.length > 0 || !itemId || !type || qtySigned === undefined || !occurredAt) {
       errors.push(...rowErrors);
       return;
@@ -438,6 +569,7 @@ export function planStockEventImport(
     events.push({
       ...(ctx.originDeviceId ? { originDeviceId: ctx.originDeviceId } : {}),
       depotId: ctx.depotId,
+      ...(type === 'transfer' && destDepotId ? { destDepotId } : {}),
       itemId,
       type,
       qtySigned,
@@ -469,7 +601,7 @@ export function exportEventsCsv(
 ): string {
   const sorted = [...events].sort(compareEvents);
   return serializeCsv([
-    [...EVENT_COLUMNS],
+    [...EVENT_EXPORT_COLUMNS],
     ...sorted.map((event) => {
       const sku = skuFromMap(itemsById, event.itemId);
       if (!sku) {
@@ -485,6 +617,7 @@ export function exportEventsCsv(
         event.actor,
         event.occurredAt,
         event.note,
+        event.destDepotId ?? '',
       ];
     }),
   ]);
