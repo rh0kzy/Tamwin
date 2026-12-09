@@ -50,7 +50,7 @@ via adjust-audit + hub field-edit suffices for P0); OPFS storage is later.
 cd apps/web && npm install && npm run dev        # http://localhost:3000
 
 # Web checks (all must pass)
-cd apps/web && npm run lint && npm run typecheck && npm run test:replay && npm run test:i18n && npm run test:store && npm run test:csv && npm run test:qr && npm run test:sync && npm run test:planner-derive && npm run build
+cd apps/web && npm run lint && npm run typecheck && npm run test:i18njsx && npm run test:arabic && node scripts/check-i18n-jsx.mjs && npm run test:replay && npm run test:i18n && npm run test:store && npm run test:csv && npm run test:qr && npm run test:sync && npm run test:planner-derive && npm run build
 python3.11 -m pytest server/tests -q && python3.11 -m unittest discover -s server/planner/tests -v
 npm run start                                     # production serve
 
@@ -60,6 +60,7 @@ docker compose up --build
 # Week-1 spikes (unchanged Python harnesses, not integrated into the web app)
 python3 spikes/week1-sync/run.py                 # then: git checkout -- spikes/week1-sync/out/results.json
 python3 -m unittest discover -s spikes/week1-routing/tests -v   # unit tests only, no 289 MB extract download in CI
+./benchmarks/run_benchmarks.sh   # B-1/B-2/B-3 measured benchmarks (see benchmarks/README.md)
 ```
 
 **Honest limits of this scaffold** (no full AC-1/AC-5 product pass
@@ -83,7 +84,9 @@ planner/print airplane-mode flows remain unproven):
   offline reload renders the ledger. Dashboard/Requests/Voucher read the store (planner still needs the hub for live routes). Persisted state: IndexedDB (ledger bytes + device id)
   and the AR/FR preference in `localStorage`.
 - Offline shell: the service worker caches the app shell (`/`,
-  manifest, icon) on install, navigations are network-first with the
+  manifest, `/icon.svg` and the PNG PWA icons — `/icon-192.png`,
+  `/icon-512.png`, `/icon-maskable-512.png`, `/apple-touch-icon.png`) on
+  install, navigations are network-first with the
   cached `/` as offline fallback, and `/_next/static/*` plus
   `/sql-wasm.wasm` are cache-first at runtime (fixture JSON is bundled
   into those JS chunks, so it is covered after the first visit). No API
@@ -181,5 +184,6 @@ ever.
 
 ## Licence
 
-To be chosen before the repo goes public (decision pending — see
-`docs/v1-spec.md`). Until then: all rights reserved, research prototype.
+MIT License — see [`LICENSE`](LICENSE) (Copyright 2026 Aymen Belkadi).
+Tamwin remains a research prototype with labelled sample data only; the
+licence changes none of the honest limits above.
