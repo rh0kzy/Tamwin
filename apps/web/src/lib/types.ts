@@ -5,7 +5,7 @@ export interface Localized {
   ar: string;
 }
 
-export type EventType = 'receipt' | 'issue' | 'transfer' | 'adjust';
+export type EventType = 'receipt' | 'issue' | 'transfer' | 'adjust' | 'expire';
 export type SyncState = 'synced' | 'queued' | 'local' | 'failed';
 
 export interface StockEvent {
@@ -103,4 +103,57 @@ export interface Corridor {
   note: string;
   stops: CorridorStop[];
   polyline: string;
+}
+
+// --- Browser store records (slice 1, spec §5 subset) ---
+
+export interface StockEventRecord {
+  id: string;
+  originDeviceId: string;
+  depotId: string;
+  itemId: string;
+  type: EventType;
+  qtySigned: number;
+  refDoc: string;
+  actor: string;
+  occurredAt: string;
+  recordedAt: string;
+  note: string;
+  updatedAt: string;
+}
+
+export interface ItemRecord {
+  id: string;
+  sku: string;
+  nameFr: string;
+  nameAr: string;
+  unit: string;
+}
+
+export interface DepotRecord {
+  id: string;
+  nameFr: string;
+  nameAr: string;
+  wilayaCode: string;
+}
+
+export interface AppendEventInput {
+  id?: string;
+  originDeviceId?: string;
+  depotId: string;
+  itemId: string;
+  type: EventType;
+  qtySigned: number;
+  refDoc: string;
+  actor: string;
+  occurredAt?: string;
+  recordedAt?: string;
+  note?: string;
+}
+
+export interface StoreReplayResult {
+  byType: Record<EventType, number>;
+  byItem: { itemId: string; itemName: string; onHand: number; eventCount: number }[];
+  grandNet: number;
+  eventCount: number;
 }

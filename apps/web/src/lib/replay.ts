@@ -27,6 +27,7 @@ export function replayByType(events: StockEvent[]): Record<EventType, number> {
     issue: 0,
     transfer: 0,
     adjust: 0,
+    expire: 0,
   };
   for (const e of events) totals[e.type] += e.qtySigned;
   return totals;

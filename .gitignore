@@ -26,3 +26,4 @@ exports/
 .idea/
 .vscode/
 .opencode/
+apps/web/public/sql-wasm.wasm

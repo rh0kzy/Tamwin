@@ -10,7 +10,7 @@ const events = JSON.parse(readFileSync(eventsUrl, 'utf8'));
 
 test('replay by type matches hand-computed fixture totals', () => {
   const r = replay(events);
-  assert.deepEqual(r.byType, { receipt: 550, issue: -457, transfer: -100, adjust: 7 });
+  assert.deepEqual(r.byType, { receipt: 550, issue: -457, transfer: -100, adjust: 7, expire: 0 });
   assert.equal(r.grandNet, 0);
   assert.equal(r.eventCount, 13);
 });
