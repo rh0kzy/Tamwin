@@ -3,6 +3,7 @@
 // LedgerStore and stored here; on boot it is imported back. Swapping
 // to an OPFS-backed engine later changes this file + the store impl,
 // not the UI.
+import type { AppendEventInput, StockEventRecord } from '../types.ts';
 
 const DB_NAME = 'tamwin-store';
 const STORE_NAME = 'kv';
@@ -76,4 +77,36 @@ export async function loadDeviceId(): Promise<string | null> {
 
 export async function saveDeviceId(id: string): Promise<void> {
   await setKey(DEVICE_ID_KEY, id);
+}
+
+export interface LedgerStoreLike {
+  importBytes(bytes: Uint8Array): Promise<void>;
+  appendEvent(input: AppendEventInput): Promise<StockEventRecord>;
+}
+
+/** Serialize cross-tab writes where the Web Locks API is available. */
+export async function withLedgerWriteLock<T>(fn: () => Promise<T>): Promise<T> {
+  if (typeof navigator === 'undefined' || !navigator.locks) return fn();
+  return navigator.locks.request('tamwin-ledger-write', fn);
+}
+
+/**
+ * Append after reloading the latest persisted bytes, inside a
+ * cross-tab lock: without this, two open tabs each hold a stale
+ * whole-DB snapshot and the second tab's persist silently overwrites
+ * the first tab's confirmed events.
+ */
+export async function appendWithLatestBytes(
+  store: LedgerStoreLike,
+  input: AppendEventInput,
+  deps: {
+    loadBytes: () => Promise<Uint8Array | null>;
+    withLock: <T>(fn: () => Promise<T>) => Promise<T>;
+  },
+): Promise<StockEventRecord> {
+  return deps.withLock(async () => {
+    const latest = await deps.loadBytes();
+    if (latest) await store.importBytes(latest);
+    return store.appendEvent(input);
+  });
 }

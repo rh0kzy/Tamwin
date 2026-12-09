@@ -11,7 +11,14 @@ import {
 } from 'react';
 import { EVENTS } from '@/lib/fixtures';
 import { createSqlJsLedgerStore, type LedgerStore } from '@/lib/store/ledgerStore';
-import { loadDbBytes, loadDeviceId, saveDbBytes, saveDeviceId } from '@/lib/store/persist';
+import {
+  appendWithLatestBytes,
+  loadDbBytes,
+  loadDeviceId,
+  saveDbBytes,
+  saveDeviceId,
+  withLedgerWriteLock,
+} from '@/lib/store/persist';
 import { seedFromEvents } from '@/lib/store/seed';
 import { createUlidGenerator } from '@/lib/store/ulid';
 import type {
@@ -131,10 +138,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     async (input: AppendEventInput): Promise<void> => {
       const store = storeRef.current;
       if (!store) throw new Error('Store not ready');
-      await store.appendEvent({
-        ...input,
-        originDeviceId: input.originDeviceId ?? deviceIdRef.current,
-      });
+      // Cross-tab safe: reload latest persisted bytes inside a Web Lock
+      // before appending, so a second open tab cannot overwrite this
+      // tab's confirmed events (whole-DB persist is last-writer-wins).
+      await appendWithLatestBytes(
+        store,
+        {
+          ...input,
+          originDeviceId: input.originDeviceId ?? deviceIdRef.current,
+        },
+        { loadBytes: loadDbBytes, withLock: withLedgerWriteLock },
+      );
       await refresh();
     },
     [refresh],

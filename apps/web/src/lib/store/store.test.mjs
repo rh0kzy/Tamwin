@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import initSqlJs from 'sql.js';
 import { createSqlJsLedgerStore } from './ledgerStore.ts';
+import { appendWithLatestBytes } from './persist.ts';
 import { seedFromEvents } from './seed.ts';
 import { createUlidGenerator } from './ulid.ts';
 
@@ -173,6 +174,52 @@ test('failed persist rolls back the append; retry counts once', async () => {
   assert.equal(result.byType.receipt, 555);
   assert.equal(result.byItem.find((r) => r.itemId === itemId)?.onHand, 80);
   store.close();
+});
+
+test('cross-tab append reloads latest persisted bytes first (no lost write)', async () => {
+  const holder = { bytes: null };
+  const onPersist = async (bytes) => {
+    holder.bytes = bytes;
+  };
+  const tabA = await createSqlJsLedgerStore({ onPersist });
+  await tabA.init();
+  const seed = await seedFromEvents(tabA, EVENTS, 'device-a');
+  const tabB = await createSqlJsLedgerStore({ onPersist });
+  await tabB.init();
+  await tabB.importBytes(holder.bytes); // B booted from A's persisted DB
+  const itemId = seed.itemIdByName['Ciment CPJ-42,5'];
+  await tabA.appendEvent({
+    depotId: seed.depotId,
+    itemId,
+    type: 'receipt',
+    qtySigned: 5,
+    refDoc: 'BON-A',
+    actor: 'A',
+  });
+  // B's in-memory DB is now stale (13 events). Its next append must
+  // reload A's persisted bytes first instead of overwriting them.
+  await appendWithLatestBytes(
+    tabB,
+    {
+      depotId: seed.depotId,
+      itemId,
+      type: 'receipt',
+      qtySigned: 7,
+      refDoc: 'BON-B',
+      actor: 'B',
+    },
+    { loadBytes: async () => holder.bytes, withLock: async (fn) => fn() },
+  );
+  const restored = await createSqlJsLedgerStore();
+  await restored.init();
+  await restored.importBytes(holder.bytes);
+  const result = await restored.replay();
+  assert.equal(result.eventCount, 15);
+  assert.equal(result.byType.receipt, 562);
+  assert.equal(result.byItem.find((r) => r.itemId === itemId)?.onHand, 87);
+  tabA.close();
+  tabB.close();
+  restored.close();
 });
 
 test('duplicate event id is rejected', async () => {
