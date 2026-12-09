@@ -4,10 +4,13 @@ Open-source, offline-first execution layer for depot stock and resupply work.
 Arabic and French first, runs on one ordinary laptop with no internet, and every
 stock figure can be replayed from an append-only event ledger.
 
-**Status: folder created 9 Dec 2026. Code not built yet.** This repo starts from
-the approved v1 plan in [`docs/v1-spec.md`](docs/v1-spec.md). The eight-bot
-re-study that picked subject #30 (Military Logistics) over #31 is in
-[`docs/verdict-8-bot-restudy.md`](docs/verdict-8-bot-restudy.md).
+**Status: folder created 9 Dec 2026; UI mockup added 9 Dec 2026. App code not
+built yet.** This repo starts from the approved v1 plan in
+[`docs/v1-spec.md`](docs/v1-spec.md). The eight-bot re-study that picked subject
+#30 (Military Logistics) over #31 is in
+[`docs/verdict-8-bot-restudy.md`](docs/verdict-8-bot-restudy.md). The clickable
+single-file design baseline is [`design/tamwin-ui.html`](design/tamwin-ui.html)
+(open it in a browser; Aymen's edit feedback is still to come).
 
 ## Why this exists
 
@@ -55,6 +58,7 @@ forecasting, blockchain, 3D digital twin, AI chatbot.
 | `spikes/week1-sync/` | Week-1 pass/fail spike: two offline profiles converge byte-identical |
 | `spikes/week1-routing/` | Week-1 pass/fail spike: Blida→Laghouat route on OSM extract < 60 s |
 | `docs/` | v1 spec, 8-bot verdict, gap analysis |
+| `design/` | `tamwin-ui.html` — single-file clickable UI mockup (baseline, pending Aymen's edits) |
 
 ## Build order (from the approved spec)
 
