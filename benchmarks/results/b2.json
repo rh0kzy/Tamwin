@@ -1,0 +1,247 @@
+{
+  "benchmark": "B-2 sync scale (1000 mixed ops, 2 and 5 partitions)",
+  "generated_at_utc": "2026-12-09T15:25:47.520205+00:00",
+  "machine": {
+    "platform": "Linux-7.3.6-13-omarchy-x86_64-with-glibc2.44",
+    "python": "3.11.16",
+    "cpu_count": 8,
+    "git_sha": "95ffdbf631070b5353bb63f8fd293c68163f1139"
+  },
+  "code_path": "server hub via FastAPI TestClient: server/main.py create_app + server/store.py SyncStore (POST /sync/push, GET /sync/pull, GET /sync/conflicts); scheduler/glue in benchmarks/b2_sync.py",
+  "honest_limits": "in-process TestClient hub instances (one temp SQLite DB each), no browser profiles, no network",
+  "generation": {
+    "seed": 20261209,
+    "total_ops": 1000,
+    "by_kind": {
+      "stock": 920,
+      "field_edit": 80
+    },
+    "stock_by_type": {
+      "receipt": 367,
+      "issue": 283,
+      "transfer": 97,
+      "adjust": 110,
+      "expire": 63
+    },
+    "injected_differing_forks": 10,
+    "injected_same_value_forks": 5,
+    "sequential_chain_edits": 35
+  },
+  "by_partitions": {
+    "2": {
+      "partitions": 2,
+      "ops_per_partition_shard": [
+        500,
+        500
+      ],
+      "initial_push_s_total": 0.5948,
+      "gossip_rounds": 2,
+      "gossip_push_s_total": 0.5054,
+      "gossip_pull_s_total": 0.5007,
+      "gossip_accepted": 1000,
+      "gossip_duplicates": 0,
+      "final_pull_s_total": 0.2632,
+      "events_per_partition": 1000,
+      "lost_per_partition": [
+        0,
+        0
+      ],
+      "extra_per_partition": [
+        0,
+        0
+      ],
+      "convergence_hashes_sha256": [
+        "2e17b527bbf46b4fba1d4805d86ceae034969975220bab0b0e627e64144b0da3",
+        "2e17b527bbf46b4fba1d4805d86ceae034969975220bab0b0e627e64144b0da3"
+      ],
+      "convergence_hash_equal": true,
+      "conflict_counts": [
+        10,
+        10
+      ],
+      "conflict_id_sets_equal": true,
+      "same_value_forks_per_partition": [
+        5,
+        5
+      ],
+      "total_accepted_all_phases": 2000,
+      "per_partition_initial": [
+        {
+          "partition": 0,
+          "shard_ops": 500,
+          "initial_push_s": 0.4224,
+          "initial_accepted": 500,
+          "initial_duplicates": 0
+        },
+        {
+          "partition": 1,
+          "shard_ops": 500,
+          "initial_push_s": 0.1724,
+          "initial_accepted": 500,
+          "initial_duplicates": 0
+        }
+      ]
+    },
+    "5": {
+      "partitions": 5,
+      "ops_per_partition_shard": [
+        200,
+        200,
+        200,
+        200,
+        200
+      ],
+      "initial_push_s_total": 0.38,
+      "gossip_rounds": 2,
+      "gossip_push_s_total": 2.2415,
+      "gossip_pull_s_total": 0.8437,
+      "gossip_accepted": 4000,
+      "gossip_duplicates": 0,
+      "final_pull_s_total": 0.573,
+      "events_per_partition": 1000,
+      "lost_per_partition": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "extra_per_partition": [
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "convergence_hashes_sha256": [
+        "2e17b527bbf46b4fba1d4805d86ceae034969975220bab0b0e627e64144b0da3",
+        "2e17b527bbf46b4fba1d4805d86ceae034969975220bab0b0e627e64144b0da3",
+        "2e17b527bbf46b4fba1d4805d86ceae034969975220bab0b0e627e64144b0da3",
+        "2e17b527bbf46b4fba1d4805d86ceae034969975220bab0b0e627e64144b0da3",
+        "2e17b527bbf46b4fba1d4805d86ceae034969975220bab0b0e627e64144b0da3"
+      ],
+      "convergence_hash_equal": true,
+      "conflict_counts": [
+        10,
+        10,
+        10,
+        10,
+        10
+      ],
+      "conflict_id_sets_equal": true,
+      "same_value_forks_per_partition": [
+        5,
+        5,
+        5,
+        5,
+        5
+      ],
+      "total_accepted_all_phases": 5000,
+      "per_partition_initial": [
+        {
+          "partition": 0,
+          "shard_ops": 200,
+          "initial_push_s": 0.0678,
+          "initial_accepted": 200,
+          "initial_duplicates": 0
+        },
+        {
+          "partition": 1,
+          "shard_ops": 200,
+          "initial_push_s": 0.0818,
+          "initial_accepted": 200,
+          "initial_duplicates": 0
+        },
+        {
+          "partition": 2,
+          "shard_ops": 200,
+          "initial_push_s": 0.1014,
+          "initial_accepted": 200,
+          "initial_duplicates": 0
+        },
+        {
+          "partition": 3,
+          "shard_ops": 200,
+          "initial_push_s": 0.0641,
+          "initial_accepted": 200,
+          "initial_duplicates": 0
+        },
+        {
+          "partition": 4,
+          "shard_ops": 200,
+          "initial_push_s": 0.0649,
+          "initial_accepted": 200,
+          "initial_duplicates": 0
+        }
+      ]
+    }
+  },
+  "checks": [
+    {
+      "name": "exactly 1000 unique seeded ops",
+      "pass": true,
+      "detail": "ops=1000 by_kind={'stock': 920, 'field_edit': 80} by_type={'receipt': 367, 'issue': 283, 'transfer': 97, 'adjust': 110, 'expire': 63}"
+    },
+    {
+      "name": "p=2 zero lost events",
+      "pass": true,
+      "detail": "lost=[0, 0]"
+    },
+    {
+      "name": "p=2 no unexpected events",
+      "pass": true,
+      "detail": "extra=[0, 0]"
+    },
+    {
+      "name": "p=2 convergence hash equal all partitions",
+      "pass": true,
+      "detail": "hash=2e17b527bbf46b4f…"
+    },
+    {
+      "name": "p=2 expected conflicts flagged on every partition",
+      "pass": true,
+      "detail": "conflicts=[10, 10] (expect 10)"
+    },
+    {
+      "name": "p=2 same-value forks converge unflagged",
+      "pass": true,
+      "detail": "same_value_forks=[5, 5]"
+    },
+    {
+      "name": "p=2 gossip moves every op exactly once net",
+      "pass": true,
+      "detail": "accepted_all_phases=2000 (=1000×2)"
+    },
+    {
+      "name": "p=5 zero lost events",
+      "pass": true,
+      "detail": "lost=[0, 0, 0, 0, 0]"
+    },
+    {
+      "name": "p=5 no unexpected events",
+      "pass": true,
+      "detail": "extra=[0, 0, 0, 0, 0]"
+    },
+    {
+      "name": "p=5 convergence hash equal all partitions",
+      "pass": true,
+      "detail": "hash=2e17b527bbf46b4f…"
+    },
+    {
+      "name": "p=5 expected conflicts flagged on every partition",
+      "pass": true,
+      "detail": "conflicts=[10, 10, 10, 10, 10] (expect 10)"
+    },
+    {
+      "name": "p=5 same-value forks converge unflagged",
+      "pass": true,
+      "detail": "same_value_forks=[5, 5, 5, 5, 5]"
+    },
+    {
+      "name": "p=5 gossip moves every op exactly once net",
+      "pass": true,
+      "detail": "accepted_all_phases=5000 (=1000×5)"
+    }
+  ],
+  "verdict": "PASS"
+}

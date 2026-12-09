@@ -1,0 +1,186 @@
+{
+  "benchmark": "B-3 ledger replay property",
+  "generated_at_utc": "2026-12-09T15:25:48.716Z",
+  "machine": {
+    "platform": "linux x64",
+    "node": "v26.8.1",
+    "cpu_count": 8,
+    "git_sha": "95ffdbf631070b5353bb63f8fd293c68163f1139"
+  },
+  "code_paths": [
+    "apps/web/src/lib/replay.ts replay()",
+    "apps/web/src/lib/store/ledgerStore.ts store.replay() (seeded via seed.ts seedFromEvents, sql.js)",
+    "apps/web/src/lib/sync/sync.ts mergeEvents() (ULID set-union dedupe layer)"
+  ],
+  "inputs": {
+    "fixture": "fixtures/events.json",
+    "events": 13
+  },
+  "baseline_replay_ts": {
+    "byType": {
+      "receipt": 550,
+      "issue": -457,
+      "transfer": -100,
+      "adjust": 7,
+      "expire": 0
+    },
+    "grandNet": 100,
+    "eventCount": 13,
+    "byItem": [
+      {
+        "item": "Acier fer à béton",
+        "onHand": 45,
+        "eventCount": 3
+      },
+      {
+        "item": "Boulons M12×40",
+        "onHand": -290,
+        "eventCount": 3
+      },
+      {
+        "item": "Ciment CPJ-42,5",
+        "onHand": 135,
+        "eventCount": 3
+      },
+      {
+        "item": "Câble électrique 3×2,5",
+        "onHand": 210,
+        "eventCount": 4
+      }
+    ]
+  },
+  "store_seeded_replay": {
+    "byType": {
+      "receipt": 550,
+      "issue": -457,
+      "transfer": -100,
+      "adjust": 7,
+      "expire": 0
+    },
+    "byItem": [
+      {
+        "itemId": "01M9C1K400JSDE5369SBKZWX0F",
+        "itemName": "Ciment CPJ-42,5",
+        "onHand": 135,
+        "eventCount": 3
+      },
+      {
+        "itemId": "01M9C1K400JSDE5369SBKZWX0G",
+        "itemName": "Acier fer à béton",
+        "onHand": 45,
+        "eventCount": 3
+      },
+      {
+        "itemId": "01M9C1K400JSDE5369SBKZWX0H",
+        "itemName": "Câble électrique 3×2,5",
+        "onHand": 210,
+        "eventCount": 4
+      },
+      {
+        "itemId": "01M9C1K400JSDE5369SBKZWX0J",
+        "itemName": "Boulons M12×40",
+        "onHand": -290,
+        "eventCount": 3
+      }
+    ],
+    "byDepotItem": [
+      {
+        "depotId": "01M9C1K400JSDE5369SBKZWX0D",
+        "itemId": "01M9C1K400JSDE5369SBKZWX0F",
+        "itemName": "Ciment CPJ-42,5",
+        "onHand": 75,
+        "eventCount": 3
+      },
+      {
+        "depotId": "01M9C1K400JSDE5369SBKZWX0E",
+        "itemId": "01M9C1K400JSDE5369SBKZWX0F",
+        "itemName": "Ciment CPJ-42,5",
+        "onHand": 60,
+        "eventCount": 1
+      },
+      {
+        "depotId": "01M9C1K400JSDE5369SBKZWX0D",
+        "itemId": "01M9C1K400JSDE5369SBKZWX0G",
+        "itemName": "Acier fer à béton",
+        "onHand": 45,
+        "eventCount": 3
+      },
+      {
+        "depotId": "01M9C1K400JSDE5369SBKZWX0D",
+        "itemId": "01M9C1K400JSDE5369SBKZWX0H",
+        "itemName": "Câble électrique 3×2,5",
+        "onHand": 210,
+        "eventCount": 4
+      },
+      {
+        "depotId": "01M9C1K400JSDE5369SBKZWX0D",
+        "itemId": "01M9C1K400JSDE5369SBKZWX0J",
+        "itemName": "Boulons M12×40",
+        "onHand": -330,
+        "eventCount": 3
+      },
+      {
+        "depotId": "01M9C1K400JSDE5369SBKZWX0E",
+        "itemId": "01M9C1K400JSDE5369SBKZWX0J",
+        "itemName": "Boulons M12×40",
+        "onHand": 40,
+        "eventCount": 1
+      }
+    ],
+    "grandNet": 100,
+    "eventCount": 13
+  },
+  "timings": {
+    "replay_ts_median_ms": 0.005238000000076681,
+    "replay_ts_iterations": 1000,
+    "store_seed_and_replay_ms": 45.85323399999993
+  },
+  "checks": [
+    {
+      "name": "replay.ts baseline matches hand-computed fixture totals",
+      "pass": true,
+      "detail": "byType={\"receipt\":550,\"issue\":-457,\"transfer\":-100,\"adjust\":7,\"expire\":0} grandNet=100 events=13"
+    },
+    {
+      "name": "export->replay (JSON round-trip) reproduces replay.ts figures exactly",
+      "pass": true,
+      "detail": "JSON stringify/parse round-trip deep-equal"
+    },
+    {
+      "name": "shuffled order replays to identical replay.ts totals",
+      "pass": true,
+      "detail": "3 seeded shuffles identical (byItem compared order-sorted)"
+    },
+    {
+      "name": "replay.ts alone does NOT dedupe (documented layering)",
+      "pass": true,
+      "detail": "duplicated input doubles grandNet 100->200: dedupe belongs to merge/store layers"
+    },
+    {
+      "name": "duplicate deliveries collapse via sync mergeEvents (by ULID), then replay identical",
+      "pass": true,
+      "detail": "26 deliveries (each x2, shuffled) -> merged 13 -> grandNet 100"
+    },
+    {
+      "name": "mergeEvents is direction-independent",
+      "pass": true,
+      "detail": "mergeEvents(a,b) ids == mergeEvents(b,a) ids"
+    },
+    {
+      "name": "LedgerStore seeded replay matches replay.ts figures",
+      "pass": true,
+      "detail": "store grandNet=100 byType={\"receipt\":550,\"issue\":-457,\"transfer\":-100,\"adjust\":7,\"expire\":0}"
+    },
+    {
+      "name": "LedgerStore exportBytes->importBytes replay identical",
+      "pass": true,
+      "detail": "bytes round-trip deep-equal; re-seed after restore still 13 events, same replay"
+    },
+    {
+      "name": "LedgerStore seeded from shuffled fixture replays to identical totals",
+      "pass": true,
+      "detail": "shuffled seed -> identical byType/grandNet/byItem"
+    }
+  ],
+  "verdict": "PASS"
+}
