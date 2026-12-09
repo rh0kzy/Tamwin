@@ -28,3 +28,12 @@ exports/
 .opencode/
 apps/web/public/sql-wasm.wasm
 apps/web/public/sql-wasm-browser.wasm
+
+# defense-in-depth (repo-hardening audit F13)
+.superpowers/
+.pytest_cache/
+*.pem
+*.key
+*.p12
+*.log
+coverage/

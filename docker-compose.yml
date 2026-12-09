@@ -5,8 +5,10 @@ services:
       dockerfile: apps/web/Dockerfile
       args:
         NEXT_PUBLIC_TAMWIN_HUB_URL: ${NEXT_PUBLIC_TAMWIN_HUB_URL:-http://localhost:8000}
+    # Loopback-only by default (the hub has no auth/TLS). To widen on a
+    # trusted LAN, opt in explicitly: TAMWIN_BIND=0.0.0.0 docker compose up
     ports:
-      - "3000:3000"
+      - "${TAMWIN_BIND:-127.0.0.1}:3000:3000"
     depends_on:
       - server
 
@@ -18,7 +20,7 @@ services:
     volumes:
       - tamwin-hub-data:/data
     ports:
-      - "8000:8000"
+      - "${TAMWIN_BIND:-127.0.0.1}:8000:8000"
 
 volumes:
   tamwin-hub-data:

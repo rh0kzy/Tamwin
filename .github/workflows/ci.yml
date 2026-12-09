@@ -4,15 +4,26 @@ on:
   push:
   pull_request:
 
+# Least privilege: CI never needs more than reading the repo (F8).
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   web:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: apps/web
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: "24"
           cache: npm
@@ -34,9 +45,12 @@ jobs:
 
   spikes:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.12"
       - name: Week-1 sync spike (simulation harness)
@@ -48,13 +62,16 @@ jobs:
 
   server:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
         with:
           python-version: "3.11"
-      - name: Install server deps (incl. planner ortools pin)
-        run: pip install -r server/requirements.txt -r server/requirements-dev.txt
+      - name: Install server deps from hashed lockfile (incl. planner ortools pin)
+        run: pip install --require-hashes -r server/requirements.lock && pip install -r server/requirements-dev.txt
       - name: Hub tests (sync push/pull/conflicts + /plan)
         run: python3 -m pytest server/tests -q
       - name: Planner core tests
@@ -62,9 +79,14 @@ jobs:
 
   docker:
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
       - name: Build web image
         run: docker build -f apps/web/Dockerfile -t tamwin-web:ci .
       - name: Build server image
         run: docker build ./server -t tamwin-server:ci
+      - name: Validate compose config (loopback binds by default)
+        run: docker compose config
