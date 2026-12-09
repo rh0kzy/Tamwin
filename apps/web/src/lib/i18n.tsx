@@ -27,8 +27,9 @@ interface LangContextValue {
 const LangContext = createContext<LangContextValue | null>(null);
 const STORAGE_KEY = 'tamwin-lang';
 
-// Language preference lives in localStorage (only persisted state in this
-// scaffold — no real store yet, see README "Offline shell"). It is read via
+// Language preference lives in localStorage (one of several persisted
+// keys — IndexedDB ledger bytes plus sync cursor, QR scanned ids and
+// last-plan snapshot; see README "Browser store"). It is read via
 // useSyncExternalStore so SSR renders French and the saved choice applies
 // right after hydration, with no setState-in-effect.
 const LANG_EVENT = 'tamwin-lang-change';

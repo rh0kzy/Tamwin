@@ -15,7 +15,8 @@
  * which this service worker does not manage.
  *
  * What is NOT cached / not implemented:
- *  - no API caching (the web app makes no API calls in this scaffold),
+ *  - no API caching (the web app calls the optional hub when online;
+ *    responses are never cached here),
  *  - no background sync, no installability audit.
  */
 const CACHE = 'tamwin-shell-v4';

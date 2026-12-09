@@ -2,8 +2,8 @@
 
 Optional hub (spec M-5) for the offline-first Tamwin ledger: device stores
 push append-only events here and pull what they are missing. The web app
-runs fully without it; **nothing in `apps/web` calls this server yet**
-(UI/network wiring is a later integration slice).
+calls this hub when online (sync push/pull/conflicts + `POST /plan`); it
+also works fully offline without it.
 
 ## Endpoints
 
@@ -13,6 +13,7 @@ runs fully without it; **nothing in `apps/web` calls this server yet**
 | `POST /sync/push` | Body `{"events": [...]}` (max 1000). Whole-batch validation first — a malformed batch gets `422` and **nothing is written**. Idempotent insert by event `id` (`INSERT OR IGNORE`). Returns `{accepted, duplicates, accepted_ids, duplicate_ids, conflicts}` where `conflicts` is the current `needs_review` list after the batch. |
 | `GET /sync/pull?since=<seq>&limit=<n>` | Events with hub-assigned `seq > since`, in arrival order, plus `next_cursor` (string seq) and `has_more`. `since` defaults to `0`, `limit` to 500 (max 1000). |
 | `GET /sync/conflicts` | `{conflicts, count, same_value_forks}` — master-data forks awaiting human review. |
+| `POST /plan` | Body `{matrix, scenario}` or `{matrix, seed, depot, vehicles, stops[]}` (matrix required — prepared matrix, no graph building here). `200` feasible planner result; `422 ERR_PLAN_INFEASIBLE {plan, unserved, violations}`; `422 ERR_PLAN_INPUT` (missing/invalid matrix or input, `solver_time_limit_s` must be in (0, 30]; planner caps 256 nodes / 255 drops / 100 vehicles, finite non-negative numbers); `503 ERR_PLANNER_UNAVAILABLE` if ortools is unavailable; `413` for bodies over 2 MiB. |
 
 There are deliberately **no update/delete endpoints**, and the SQLite schema
 rejects `UPDATE`/`DELETE` with triggers (append-only ledger, spike parity).
@@ -56,7 +57,8 @@ record shape are unchanged.
 
 ## Honest limits
 
-- **No auth, TLS, CORS, or rate limiting.** This is a local research
+- **No auth, TLS, or rate limiting.** CORS is restricted to localhost
+  dev origins (`localhost:3000/3001`). This is a local research
   prototype: never expose it beyond a trusted local network, never put real
   stock data in it. Any client that can reach the port can push/pull
   everything. There are no security claims.
@@ -69,7 +71,8 @@ record shape are unchanged.
 
 ## Run it
 
-Locally (Python 3.12+):
+Locally (Python 3.11 — the OR-Tools 9.15 wheel pin; sync-only
+installs also work on newer Pythons, `/plan` does not):
 
 ```bash
 pip install -r server/requirements.txt
@@ -87,8 +90,8 @@ docker compose up
 # web on http://localhost:3000, hub on http://localhost:8000/health
 ```
 
-Note: the compose `server` service has no volume yet, so the hub database
-is ephemeral inside the container (integration need).
+Note: the compose `server` service persists its DB on the
+`tamwin-hub-data` volume (`TAMWIN_DB_PATH=/data/tamwin.db`).
 
 ## Tests
 
@@ -100,5 +103,7 @@ python3 -m pytest server/tests -q
 Covers: push idempotence (including duplicate-in-batch), pull cursor paging
 and arrival-order semantics, fork flagging / sequential chains /
 same-value forks / resolution clearing, malformed batches rejected with no
-partial write, append-only triggers, and absence of mutation endpoints.
+partial write, append-only triggers, absence of mutation endpoints, and
+`/plan` feasible/infeasible/malformed + localhost CORS
+(`server/tests/test_plan.py`).
 The TS mirror invariants live in `apps/web/src/lib/sync/sync.test.mjs`.

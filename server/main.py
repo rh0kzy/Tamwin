@@ -6,6 +6,7 @@ Endpoints (spec M-5 / section 5 envelope):
                         returns accepted / duplicates / conflicts
   GET  /sync/pull       events after a server-arrival cursor (?since=&limit=)
   GET  /sync/conflicts  needs_review master-data fork records
+  POST /plan            planner on a prepared matrix (contracts section 5)
 
 Storage is append-only: there are deliberately no update/delete endpoints,
 and the SQLite schema carries no-update/no-delete triggers (spike parity).
@@ -198,7 +199,8 @@ def create_app(
         description=(
             "Optional sync hub for the offline-first Tamwin ledger. "
             "Append-only event ingest/pull with master-data conflict "
-            "flagging. No auth — local research prototype only."
+            "flagging, plus POST /plan on a prepared matrix. "
+            "No auth — local research prototype only."
         ),
         docs_url="/docs" if enable_docs else None,
         redoc_url="/redoc" if enable_docs else None,

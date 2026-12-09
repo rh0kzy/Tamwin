@@ -1,6 +1,7 @@
 // Ledger schema (slice 1) — ported from the week-1 sync spike
-// (spikes/week1-sync/run.py SCHEMA), stock-only: the spike's field_edit /
-// conflicts tables belong to the future sync slice. Append-only is
+// (spikes/week1-sync/run.py SCHEMA), stock-only. Sync has landed, but
+// there is deliberately still no field_edit table here: pulled
+// field_edits stay session-local by design. Append-only is
 // enforced by triggers (spec M-2), stock_levels is derived-only.
 // P0 extension: event_sync (outbox flag, kept OUT of stock_events so
 // marking synced never touches the immutable row), drop_points /

@@ -2,8 +2,9 @@
 
 OR-Tools capacitated VRP core for Tamwin resupply planning: a prepared
 road **matrix + scenario in, independently verified routes out**. This is
-the P0-3 solver core only — no endpoint wiring, no persistence, no web
-(see "Explicitly NOT-YET" below).
+the P0-3 solver core, wired at `POST /plan` in `server/main.py` and
+consumed by the Requests page; it still has no persistence (see "Still
+NOT-YET" below).
 
 Adapted from the week-1 routing spike (`spikes/week1-routing/src/plan.py`
 stages 5–6 + `src/verify.py`). On the committed spike matrix + scenario
@@ -19,8 +20,9 @@ and Dijkstra matrix construction remain in the spike
 (`spikes/week1-routing/`). This core never touches OSM data: it consumes
 the spike's `results/matrix.json` shape (`distance_m`, `time_s`, optional
 `snap_m`) and runs in milliseconds-to-seconds of solver time without any
-extract present. Preparing/caching the graph on the hub is the later
-endpoint-integration step (ADR §5.5 cache layout below).
+extract present. The caller supplies the prepared matrix (the web sends
+the bundled spike matrix); the hub builds no graph/cache — the ADR §5.5
+cache layout below remains future work.
 
 ## API
 
@@ -52,12 +54,12 @@ result = plan_routes(matrix, scenario, time_limit_s=10)
 
 ### Demands and the Item extension point
 
-Demands are carried **explicitly** per drop (`demand_kg`, `demand_m3`)
-in the scenario input. The web `Item` entity has no weight/volume fields
-yet; contracts §5.5 defines the derivation (`qty × item.unit_weight_kg`)
-and refusal (`ERR_PLAN_ITEM_WEIGHT`) for the endpoint/client layer, and
-§1.1 adds `Item.unit_weight_kg` / `unit_volume_m3` as the extension
-point. This core neither reads the ledger nor invents weights.
+Demands are derived client-side from request lines ×
+`Item.unit_weight_kg`/`unit_volume_m3` (`apps/web/src/lib/planner/derive.ts`),
+refusing with `ERR_PLAN_ITEM_WEIGHT` when a referenced item lacks them.
+This core still receives explicit `demand_kg`/`demand_m3` and reads no
+ledger. Seeded fixture items have no weight/volume values yet, so the
+live planning button refuses on demo data.
 
 Fractional demands/capacities are supported without truncation:
 integral inputs (the spike scenario) go through the spike's exact
@@ -85,9 +87,9 @@ no wheel for Python 3.15+):
 ```bash
 python3.11 -m venv .venv && .venv/bin/pip install -r server/planner/requirements.txt
 .venv/bin/python -m unittest discover -s server/planner/tests -v
-# Ran 21 tests — OK  (committed spike matrix+scenario: 8/8, windows,
+# Ran 26 tests — OK  (committed spike matrix+scenario: 8/8, windows,
 # capacities, two-run determinism; synthetic infeasible-capacity and
-# empty-request cases; verifier failure modes)
+# empty-request cases; input limits; verifier failure modes)
 ```
 
 No OSM extract, network, or `data/` directory is needed.
@@ -106,25 +108,26 @@ receipt/issue/browse/print stay browser-only) live in `p0-contracts.md`
 §5.1–§5.8, which this module follows. This README does not re-litigate
 that decision.
 
-### Later endpoint shape (not implemented here)
+### Implemented endpoint shape
 
-`POST /plan` on the hub (contracts §5.5): request `{seed,
-service_time_min, solver_time_limit_s, depot, vehicles[], stops[]}` —
-stops carry `drop_point_id, lat, lng, windows, demand_kg, demand_m3`
-windows in minutes-after-midnight (the spike shape this core accepts,
-plus lat/lng for the graph layer). Responses: `200 feasible`
-(`status`, `seed`, `extract_sha256`, `graph_cache`, `stages_s`,
-`routes[]` with per-stop `eta_at`/`load_*_after`, `violations: []`);
-`422 ERR_PLAN_INFEASIBLE {unserved[]}`; `422 ERR_PLAN_INPUT {field}`;
-`503 ERR_PLANNER_GRAPH_NOT_READY`; `409 ERR_PLAN_BUSY` (single-flight).
-A `200` must pass server-side re-verification (`violations: []`) before
-responding — this core's `verify_plan` is that self-check.
+`POST /plan` is wired in `server/main.py` and consumed by the Requests
+page. Request: `{matrix, scenario}` (spike shape) or contracts shape
+`{matrix, seed, depot, vehicles, stops[]}`; the prepared `matrix` is
+required — the hub builds no graph/cache. Responses: `200` planner
+result; `422 ERR_PLAN_INFEASIBLE {plan, unserved, violations}`;
+`422 ERR_PLAN_INPUT` (missing/invalid matrix or input,
+`solver_time_limit_s` must be in (0, 30]; planner caps 256 nodes /
+255 drops / 100 vehicles, finite non-negative numbers);
+`503 ERR_PLANNER_UNAVAILABLE` if ortools is unavailable; `413` for
+bodies over 2 MiB. A `200` must pass server-side re-verification
+(`violations: []`) before responding — this core's `verify_plan` is that
+self-check.
 
-Cache layout (hub data volume, git-ignored): `extract/` (PBF + recorded
-SHA-256), `clip/`, `graph/` (keyed by extract SHA + bbox + speed-model
-version), `matrices/` (keyed by node-coord hash + extract SHA + model
-version). Lazy preparation on first `/plan`; progress via repeated
-`503` polling (no websockets in P0).
+ADR cache layout (not implemented; hub data volume, git-ignored):
+`extract/` (PBF + recorded SHA-256), `clip/`, `graph/` (keyed by extract
+SHA + bbox + speed-model version), `matrices/` (keyed by node-coord hash
++ extract SHA + model version), with lazy preparation on first `/plan`
+and progress via repeated `503` polling (no websockets in P0).
 
 ### Persistence it implies (Plan / PlanStop, contracts §5.6)
 
@@ -138,19 +141,12 @@ that stop — this core emits exactly those as `load_kg_after` /
 local artefacts in v1 (excluded from the sync envelope; they ride in
 backup JSON/SQLite). None of this exists yet — see below.
 
-## Explicitly NOT-YET
+## Still NOT-YET
 
-- **No endpoint wiring:** `server/main.py` has no `/plan`; this package
-  is importable by the hub later, untouched by this change.
-- **No graph preparation:** no extract/clip/graph/cache code here;
-  spike-side only until the endpoint slice.
-- **No persistence:** no Plan/PlanStop writes, no request status edits.
-- **No web changes:** no demand derivation from ledger lines, no
-  `ERR_PLAN_ITEM_WEIGHT` client refusal, no planner UI.
-- **No dependency merge:** `ortools==9.15.6755` is pinned in
-  `server/planner/requirements.txt` only; folding it into
-  `server/requirements.txt` and pinning the hub image to Python 3.11 is
-  an integration step for whoever wires the endpoint.
+- **No graph preparation/cache on the hub:** the caller supplies the
+  matrix (the web sends the bundled spike matrix); graph building stays
+  spike-side.
+- **No persistence:** no Plan/PlanStop writes, no request-status writes.
 - Feasible ≠ optimal; <60 s remains machine/cache-state specific
   (contracts §5.7). Research prototype; OSM data © OpenStreetMap
   contributors, ODbL (via the spike extract).

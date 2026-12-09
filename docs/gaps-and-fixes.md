@@ -1,5 +1,7 @@
 # Military logistics software — what breaks, and what to add
 
+> **Dated plan/decision document — for current state see the root README honest limits.**
+
 Merged from Cited Brief (sourced failures), Competitor Watch (9-system teardown), Spec Writer (v1 spec).
 8 December 2026. Every failure figure below comes from an audit or the vendor's own documentation.
 

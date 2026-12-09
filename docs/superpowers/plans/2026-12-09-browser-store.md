@@ -1,5 +1,8 @@
 # Browser Store Slice 1 Implementation Plan
 
+> **Status: implemented 2026-12-09 (slice 1; later slices superseded
+> parts — see root README honest limits). Kept as the design record.**
+
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
 **Goal:** Replace fixture JSON as the ledger's runtime source with a persisted in-browser SQLite (WASM) store seeded from fixtures, with an append-only receipt/issue write path on the Ledger page.

@@ -1,5 +1,7 @@
 # Best project to build — verdict after the 8-bot MAX re-study
 
+> **Dated plan/decision document — for current state see the root README honest limits.**
+
 9 December 2026. All 8 concerned bots re-ran on Muse Ember 1.1 Free (variant MAX)
 with one shared 100-point rubric, scoring only the 8 subjects from Aymen's photo.
 This file merges their reports; it is advice, not built software.

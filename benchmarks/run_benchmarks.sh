@@ -10,7 +10,7 @@
 # Dependencies (created once, gitignored):
 #   * Python 3.11 venv at benchmarks/.venv with server/requirements.txt
 #     + server/requirements-dev.txt (OR-Tools pin lives in
-#     server/planner/requirements.txt / the server install in CI).
+#     server/requirements.txt and server/planner/requirements.txt).
 #     Override the interpreter with PYTHON=... (must be 3.11 for the
 #     OR-Tools 9.15 wheel; B-2 alone works on newer Pythons).
 #   * apps/web node_modules for sql.js (B-3 LedgerStore case) via

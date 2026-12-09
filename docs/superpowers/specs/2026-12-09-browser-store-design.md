@@ -1,5 +1,8 @@
 # Tamwin browser store (slice 1) — design
 
+> **Status: implemented 2026-12-09 (slice 1; later slices superseded
+> parts — see root README honest limits). Kept as the design record.**
+
 **Date:** 2026-12-09 · **Status:** approved by go-ahead ("Go ahead start and
 commit everytime u finish something", following the 2026-12-09 gap audit
 `tamwin-project-gap-audit`) · **Spec:** `docs/v1-spec.md` M-1, M-2

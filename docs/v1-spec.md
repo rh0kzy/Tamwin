@@ -1,5 +1,7 @@
 # Tamwin (تموين): v1 Feature Specification
 
+> **Dated plan/decision document — for current state see the root README honest limits.**
+
 **Status: READY_FOR_APPROVAL · Version: v1**
 
 ## 1. Promise
