@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import {
+  MAX_CSV_CHARS,
+  MAX_CSV_ROWS,
   canonicalEventsJson,
   createBackup,
   exportEventsCsv,
@@ -45,6 +47,34 @@ test('serializeCsv quotes fields containing comma, quote or newline', () => {
     '"a,b","x""y","line\nbreak",plain\r\n',
   );
   assert.deepEqual(parseCsv(serializeCsv([['a,b', 'x"y']])), [['a,b', 'x"y']]);
+});
+
+test('serializeCsv escapes formula-leading fields (CSV injection guard)', () => {
+  assert.equal(
+    serializeCsv([['=cmd', '+cmd', '-2+3+cmd', '@SUM(A1)', '\t=cmd', ' =cmd']]),
+    "'=cmd,'+cmd,'-2+3+cmd,'@SUM(A1),'\t=cmd,' =cmd\r\n",
+  );
+});
+
+test('serializeCsv leaves plain signed numbers untouched (qty round-trip)', () => {
+  assert.equal(
+    serializeCsv([['-45', '+120', '0', '-3.5', 'safe']]),
+    '-45,+120,0,-3.5,safe\r\n',
+  );
+});
+
+test('parseCsv rejects oversized input and rows beyond the caps', () => {
+  assert.throws(
+    () => parseCsv('x'.repeat(MAX_CSV_CHARS + 1)),
+    /too large.*character limit/,
+  );
+  const tooManyRows = Array.from({ length: MAX_CSV_ROWS + 1 }, () => 'a').join('\n');
+  assert.throws(() => parseCsv(tooManyRows), /too large.*row limit/);
+});
+
+test('stock-level wrappers surface oversized input as csv_parse_error', () => {
+  const { errors } = parseItemsCsv('x'.repeat(MAX_CSV_CHARS + 1));
+  assert.ok(errors.some((e) => e.code === 'csv_parse_error' && e.row === 1));
 });
 
 test('sha256Hex matches the published SHA-256 test vector for "abc"', async () => {

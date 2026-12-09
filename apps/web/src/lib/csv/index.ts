@@ -1,4 +1,11 @@
-export { parseCsv, serializeCsv, isIsoDateOrDateTime, normalizeIsoDateTime } from './parser.ts';
+export {
+  MAX_CSV_CHARS,
+  MAX_CSV_ROWS,
+  parseCsv,
+  serializeCsv,
+  isIsoDateOrDateTime,
+  normalizeIsoDateTime,
+} from './parser.ts';
 export { sha256Hex } from './sha256.ts';
 export {
   canonicalEventsJson,

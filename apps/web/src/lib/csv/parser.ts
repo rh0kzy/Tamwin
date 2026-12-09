@@ -7,8 +7,18 @@
  * numbers: the header is row 1, the first data record is row 2, even
  * when a quoted field spans physical lines.
  */
+/** Hardening caps (repo-hardening audit F12): refuse oversized imports
+ * instead of holding an unbounded file in memory. */
+export const MAX_CSV_CHARS = 5_000_000;
+export const MAX_CSV_ROWS = 10_000;
+
 export function parseCsv(text: string): string[][] {
   const input = text.startsWith('\uFEFF') ? text.slice(1) : text;
+  if (input.length > MAX_CSV_CHARS) {
+    throw new Error(
+      `CSV input too large: ${input.length} characters exceeds the ${MAX_CSV_CHARS} character limit`,
+    );
+  }
   const rows: string[][] = [];
   let row: string[] = [];
   let field = '';
@@ -24,6 +34,11 @@ export function parseCsv(text: string): string[][] {
     endField();
     rows.push(row);
     row = [];
+    if (rows.length > MAX_CSV_ROWS) {
+      throw new Error(
+        `CSV input too large: exceeds the ${MAX_CSV_ROWS} row limit`,
+      );
+    }
   };
 
   for (let i = 0; i < input.length; i += 1) {
@@ -68,10 +83,21 @@ export function parseCsv(text: string): string[][] {
 }
 
 function escapeField(field: string): string {
-  if (/[",\r\n]/.test(field)) {
-    return `"${field.replaceAll('"', '""')}"`;
+  // CSV formula injection (audit F12): a cell starting with =, +, - or @
+  // (optionally after leading blanks/tabs) can execute as a formula when
+  // the export is opened in a spreadsheet. Prefix it with a quote so it
+  // stays text. Plain signed numbers (e.g. qty -45/+120 in exports) are
+  // left alone so export -> import round-trips keep working.
+  const trimmedStart = field.replace(/^[ \t]+/, '');
+  const isPlainNumber = /^[+-]?(\d+\.?\d*|\.\d+)([eE][+-]?\d+)?$/.test(trimmedStart);
+  const startsWithFormulaChar =
+    /^[=+\-@]/.test(trimmedStart) || field.startsWith('\t') || field.startsWith('\r');
+  const safe =
+    startsWithFormulaChar && !isPlainNumber ? `'${field}` : field;
+  if (/[",\r\n]/.test(safe)) {
+    return `"${safe.replaceAll('"', '""')}"`;
   }
-  return field;
+  return safe;
 }
 
 /** Serialize rows with CRLF endings (Excel-friendly) and RFC quoting. */
