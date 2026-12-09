@@ -1,0 +1,5 @@
+sku,type,qty_signed,ref_doc,actor,occurred_at,note
+CIM-425,receipt,+120,BON-101,S. Belkadi,2026-12-09T09:14:00+01:00,"Réception initiale, quai 2"
+ACI-HA10,issue,-45,REQ-004,S. Belkadi,2026-12-09T09:22:00+01:00,
+CAB-325,receipt,+80,BON-102,K. Mansouri,2026-12-09T09:31:00+01:00,
+BOU-M12,issue,-200,REQ-005,S. Belkadi,2026-12-09T09:45:00+01:00,"Chantier ""Nord"""
