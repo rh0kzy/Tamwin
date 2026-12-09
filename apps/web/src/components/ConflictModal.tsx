@@ -55,6 +55,7 @@ export function ConflictModal() {
   const { lang, t } = useLang();
   const { ready, items, depots, appendEvent } = useStore();
   const [picked, setPicked] = useState<'A' | 'B' | null>(null);
+  const [confirming, setConfirming] = useState<'A' | 'B' | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const dialogRef = useRef<HTMLDivElement | null>(null);
@@ -63,6 +64,11 @@ export function ConflictModal() {
   // Focus trap + Escape + return focus (WCAG 2.4.3 / gov pattern):
   // capture the invoking element when the dialog opens, move focus
   // inside, keep Tab cycling within the dialog, restore on close.
+  const closeModal = useCallback((): void => {
+    setConfirming(null);
+    closeConflict();
+  }, [closeConflict]);
+
   useEffect(() => {
     if (!open) return;
     returnFocusRef.current =
@@ -79,7 +85,7 @@ export function ConflictModal() {
   const onDialogKeyDown = (e: React.KeyboardEvent<HTMLDivElement>): void => {
     if (e.key === 'Escape') {
       e.preventDefault();
-      closeConflict();
+      closeModal();
       return;
     }
     if (e.key !== 'Tab') return;
@@ -156,19 +162,22 @@ export function ConflictModal() {
       aria-modal="true"
       aria-label={t('conf.title')}
       onClick={(e) => {
-        if (e.target === e.currentTarget) closeConflict();
+        if (e.target === e.currentTarget) closeModal();
       }}
       onKeyDown={onDialogKeyDown}
     >
       <div className="modal" ref={dialogRef}>
         <div className="modal-head">
           <h3>{t('conf.title')}</h3>
-          <button type="button" className="btn icon ghost" onClick={closeConflict} aria-label={t('conf.close')}>
+          <button type="button" className="btn icon ghost" onClick={closeModal} aria-label={t('conf.close')}>
             <Icon id="icon-x" variant="stroke" />
           </button>
         </div>
         <div className="modal-body">
           <p style={{ fontSize: 12, marginBottom: 10 }}>{t('conf.sub')}</p>
+          <div className="strip warn" role="note" style={{ marginBottom: 12 }}>
+            <span>{t('conf.warning')}</span>
+          </div>
           <div className="conflict">
             <div className="conf-head">
               {side('A')}
@@ -203,7 +212,7 @@ export function ConflictModal() {
               <button
                 type="button"
                 className="btn sm"
-                onClick={() => void resolve('A')}
+                onClick={() => setConfirming('A')}
                 disabled={picked !== null || submitting}
               >
                 {t('conf.pickA')}
@@ -211,12 +220,35 @@ export function ConflictModal() {
               <button
                 type="button"
                 className="btn primary sm"
-                onClick={() => void resolve('B')}
+                onClick={() => setConfirming('B')}
                 disabled={picked !== null || submitting}
               >
                 {t('conf.pickB')}
               </button>
             </div>
+            {confirming !== null && picked === null ? (
+              <div className="actions" role="group" aria-label={t('conf.confirmChoice')}>
+                <span style={{ fontWeight: 700, fontSize: 13, marginInlineEnd: 'auto' }}>
+                  {confirming === 'A' ? t('conf.pickA') : t('conf.pickB')}
+                </span>
+                <button
+                  type="button"
+                  className="btn"
+                  onClick={() => setConfirming(null)}
+                  disabled={submitting}
+                >
+                  {t('common.cancel')}
+                </button>
+                <button
+                  type="button"
+                  className="btn primary"
+                  onClick={() => void resolve(confirming)}
+                  disabled={submitting}
+                >
+                  {t('conf.confirmChoice')}
+                </button>
+              </div>
+            ) : null}
             {submitting ? (
               <div className="note" role="status">
                 {t('conf.saving')}
@@ -235,7 +267,7 @@ export function ConflictModal() {
           </div>
         </div>
         <div className="modal-foot">
-          <button type="button" className="btn" onClick={closeConflict}>
+          <button type="button" className="btn" onClick={closeModal}>
             {t('conf.close')}
           </button>
         </div>

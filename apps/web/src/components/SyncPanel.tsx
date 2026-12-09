@@ -24,6 +24,7 @@ import {
   type HubConflict,
 } from '@/lib/sync/hubClient';
 import { useStore } from './StoreProvider';
+import { LAST_SYNC_EVENT, LAST_SYNC_KEY } from './Shell';
 
 /**
  * Sync panel (P0 integration): push queued (unsynced) store events to
@@ -56,7 +57,7 @@ export default function SyncPanel() {
   const [msgErr, setMsgErr] = useState(false);
   const [conflicts, setConflicts] = useState<SyncConflict[]>([]);
   const [fieldEdits, setFieldEdits] = useState<SyncFieldEditEvent[]>([]);
-  const [actor, setActor] = useState('S. Belkadi');
+  const [actor, setActor] = useState('');
 
   const pendingCount = events.filter((e) => !e.synced).length;
 
@@ -187,6 +188,14 @@ export default function SyncPanel() {
       }
       setConflicts([...byId.values()]);
       await refresh();
+      // Persist last-successful-sync for the topbar pill (accepted
+      // push/pull cycle completed above).
+      try {
+        window.localStorage.setItem(LAST_SYNC_KEY, new Date().toISOString());
+        window.dispatchEvent(new Event(LAST_SYNC_EVENT));
+      } catch {
+        // topbar simply keeps its previous last-sync value
+      }
       setMsg(
         `${t('sync.done')} · ${t('sync.pushed')} ${pushed} · ${t('sync.duplicates')} ${duplicated} · ${t('sync.pulled')} ${missingInputs.length}` +
           (skippedUnknown > 0 ? ` · ${t('sync.skippedUnknown')} ${skippedUnknown}` : ''),
@@ -247,9 +256,15 @@ export default function SyncPanel() {
         <h2>{t('sync.title')}</h2>
       </div>
       <p style={{ fontSize: 13 }}>
-        {t('sync.hint')} <bdi dir="ltr">{HUB_URL}</bdi> ·{' '}
+        {t('sync.hint')} ·{' '}
         <span className="num" dir="ltr">{pendingCount}</span> {t('sync.pending')}
       </p>
+      <details style={{ marginBottom: 10 }}>
+        <summary style={{ fontSize: 13, fontWeight: 700, cursor: 'pointer', minHeight: 44, display: 'flex', alignItems: 'center' }}>
+          {t('sync.localServer')}
+        </summary>
+        <bdi dir="ltr">{HUB_URL}</bdi>
+      </details>
       <label
         style={{
           display: 'flex',
@@ -261,7 +276,7 @@ export default function SyncPanel() {
           marginBottom: 10,
         }}
       >
-        {t('qr.actor')}
+        {t('sync.actor')}
         <input
           value={actor}
           onChange={(e) => setActor(e.target.value)}

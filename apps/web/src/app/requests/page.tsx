@@ -1,7 +1,6 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { useConflict } from '@/components/ConflictModal';
 import { Icon } from '@/components/Icon';
 import { useStore } from '@/components/StoreProvider';
 import { Code, DesignNotes, ScreenHead, Strip } from '@/components/ui';
@@ -43,7 +42,6 @@ const PLAN_STORAGE_KEY = 'tamwin-last-plan';
  */
 export default function RequestsPage() {
   const { lang, t } = useLang();
-  const { openConflict } = useConflict();
   const { ready, error, requests, requestLines, items, dropPoints } = useStore();
   const [planBusy, setPlanBusy] = useState(false);
   const [planMsg, setPlanMsg] = useState('');
@@ -220,12 +218,12 @@ export default function RequestsPage() {
 
       {ready && !error ? (
         <div className="tablewrap">
-          <table>
+          <table className="data-table">
             <thead>
               <tr>
                 <th>{t('col.req')}</th>
                 <th>{t('col.unit')}</th>
-                <th>{t('col.drop')}</th>
+                <th className="col-drop">{t('col.drop')}</th>
                 <th>{t('col.prio')}</th>
                 <th>{t('col.need')}</th>
                 <th>{t('col.state')}</th>
@@ -238,25 +236,25 @@ export default function RequestsPage() {
                   r.priority === 'urgent' ? 'bad' : r.priority === 'high' ? 'warn' : 'neutral';
                 return (
                   <tr key={r.id}>
-                    <td>
+                    <td className="cell-meta" data-label={t('col.req')}>
                       <Code>{r.id}</Code>
                     </td>
-                    <td>{lang === 'ar' ? r.unitAr : r.unitFr}</td>
-                    <td>{dropLabelById.get(r.dropPointId) ?? r.dropPointId}</td>
-                    <td>
+                    <td className="cell-title">{lang === 'ar' ? r.unitAr : r.unitFr}</td>
+                    <td className="cell-meta col-drop" data-label={t('col.drop')}>{dropLabelById.get(r.dropPointId) ?? r.dropPointId}</td>
+                    <td className="cell-type">
                       <span className={`chip ${prioCls}`}>{t(`prio.${r.priority}`)}</span>
                     </td>
-                    <td>{lang === 'ar' ? r.neededByAr : r.neededByFr}</td>
-                    <td>
+                    <td className="cell-meta" data-label={t('col.need')}>{lang === 'ar' ? r.neededByAr : r.neededByFr}</td>
+                    <td className="cell-state">
                       <span className={`chip ${r.status === 'planned' ? 'ok' : 'neutral'}`}>
                         {t(`reqState.${r.status}`)}
                       </span>
                     </td>
-                    <td>
-                      <button type="button" className="btn sm" onClick={openConflict}>
+                    <td className="cell-action">
+                      <a className="btn sm" href="#planner">
                         <Icon id="icon-route" variant="stroke" size="sm" />
                         {t('req.plan')}
-                      </button>
+                      </a>
                     </td>
                   </tr>
                 );
@@ -381,7 +379,7 @@ export default function RequestsPage() {
         </div>
       </div>
 
-      <div className="section" style={{ marginTop: 18 }}>
+      <div className="section" style={{ marginTop: 18 }} id="planner">
         <div className="sec-head">
           <h2>{t('plan.title')}</h2>
         </div>

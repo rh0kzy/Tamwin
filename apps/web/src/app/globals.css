@@ -20,6 +20,7 @@
   --ok:#167A4A;
   --warn:#B45309;
   --bad:#B91C1C;
+  --topbar-h:74px;
   --radius:10px;
   --shadow:0 1px 3px rgba(16,24,35,.06), 0 4px 12px rgba(16,24,35,.04);
   --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans Arabic", "Segoe UI Arabic", Tahoma, sans-serif;
@@ -106,9 +107,19 @@ a:hover{ text-decoration:underline; }
    below 1260px viewport it shrinks with the row (min-width:0). */
 .shell{ display:flex; align-items:flex-start; width:100%; }
 .sidebar{
-  position:sticky; top:74px; flex:0 0 240px; width:240px;
+  position:sticky; top:var(--topbar-h,74px); flex:0 0 240px; width:240px;
   padding:14px 10px; display:flex; flex-direction:column; gap:4px;
 }
+.skip-link{
+  position:absolute; left:16px; top:-60px; z-index:200;
+  background:var(--green); color:#fff; font-weight:800;
+  padding:10px 16px; border-radius:8px; min-height:44px;
+  display:inline-flex; align-items:center;
+}
+.skip-link:focus{ top:8px; color:#fff; }
+[dir="rtl"] .skip-link{ left:auto; right:16px; }
+main:focus{ outline:none; }
+.mobilenav{ display:none; }
 .navbtn{
   display:flex; align-items:center; gap:10px; width:100%; min-height:52px;
   padding:9px 12px; border:1px solid transparent; border-radius:var(--radius);
@@ -130,8 +141,8 @@ a:hover{ text-decoration:underline; }
   border-radius:var(--radius); padding:12px; font-size:13px; color:var(--muted); box-shadow:var(--shadow);
 }
 [dir="rtl"] .sidebox{ font-size:14px; line-height:1.7; }
-.sidebox h3{ margin:0 0 8px; font-size:13px; color:var(--ink); }
-[dir="rtl"] .sidebox h3{ font-size:14px; }
+.sidebox-title{ margin:0 0 8px; font-size:13px; font-weight:700; color:var(--ink); }
+[dir="rtl"] .sidebox-title{ font-size:14px; }
 .switchrow{ display:flex; align-items:center; gap:8px; min-height:44px; }
 .switchrow .grow{ flex:1; }
 main{ flex:0 1 1020px; min-width:0; margin-inline:auto; padding:24px 20px 56px; }
@@ -340,4 +351,83 @@ a.navbtn{ text-decoration:none; }
 a.navbtn:hover{ text-decoration:none; }
 @media print{
   .scr-head{ display:none !important; }
+}
+
+/* ---------- P1 gov-service: mobile nav, card tables, print header ---------- */
+/* <=900px: compact 56px topbar + sticky horizontal chip row (Designer spec §1).
+   Sidebar hidden; H1 lands ~132px from top at 360px. */
+@media (max-width:900px){
+  .topbar{ height:56px; min-height:56px; flex-wrap:nowrap; padding:6px 12px; gap:10px; overflow:hidden; }
+  .brand{ min-height:0; min-width:0; flex:0 1 auto; }
+  .brand img.mark{ width:32px; height:32px; flex:0 0 32px; }
+  .brandtext{ min-width:0; }
+  .brand .name{ font-size:16px; font-weight:600; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .brand .sub{ display:none; }
+  .protochip{ display:none; }
+  .synccluster{ flex-wrap:nowrap; margin-inline-start:auto; flex:0 0 auto; }
+  .synccluster .badge{ min-height:44px; font-size:12px; font-weight:600; padding:5px 10px; white-space:nowrap; }
+  .synccluster .badge .synclast{ display:none; }
+  .langtoggle button{ min-height:44px; min-width:44px; padding:6px 8px; }
+  .sidebar{ display:none; }
+  .mobilenav{
+    position:sticky; top:56px; z-index:30; height:60px;
+    background:var(--paper); border-bottom:1px solid var(--line);
+    display:flex; align-items:center; gap:8px; padding:8px 12px;
+    overflow-x:auto; overscroll-behavior-x:contain; scrollbar-width:none;
+    scroll-snap-type:x proximity;
+  }
+  .mobilenav::-webkit-scrollbar{ display:none; }
+  .mobilenav-chip{
+    display:inline-flex; align-items:center; gap:8px; min-height:44px;
+    padding-inline:14px; border-radius:999px; border:1px solid var(--line);
+    background:var(--surface); color:var(--ink); font-size:15px; font-weight:700;
+    white-space:nowrap; flex:0 0 auto; scroll-snap-align:start; text-decoration:none;
+  }
+  .mobilenav-chip:hover{ text-decoration:none; }
+  .mobilenav-chip[aria-current="page"]{ background:var(--green); border-color:var(--green); color:#fff; font-weight:600; }
+  .mobilenav-chip[aria-current="page"] svg{ color:#fff; }
+}
+/* 601-900px: real tables, secondary columns hidden (Designer spec §2.5). */
+@media (min-width:601px) and (max-width:900px){
+  .data-table .col-ulid{ display:none; }
+  .data-table .col-owner{ display:none; }
+  .data-table .col-drop{ display:none; }
+  .data-table td.cell-qty, .data-table td.cell-state, .data-table td.cell-action{ white-space:nowrap; }
+}
+/* <=600px: card-rows, no horizontal scroll for primary data (Designer spec §2.1-2.4). */
+@media (max-width:600px){
+  .tablewrap:has(> table.data-table){ overflow:visible; border:none; background:transparent; }
+  .data-table{ background:transparent; }
+  .data-table thead{
+    position:absolute; width:1px; height:1px; overflow:hidden;
+    clip:rect(0 0 0 0); clip-path:inset(50%); white-space:nowrap;
+  }
+  .data-table, .data-table tbody, .data-table tr, .data-table td{ display:block; width:100%; }
+  .data-table tbody{ display:flex; flex-direction:column; gap:10px; }
+  .data-table tr{
+    display:flex; flex-wrap:wrap; column-gap:12px; row-gap:4px;
+    background:var(--surface); border:1px solid var(--line); border-radius:var(--radius);
+    box-shadow:var(--shadow); padding:12px 14px;
+  }
+  .data-table td{ width:auto; border-bottom:none; padding:2px 0; vertical-align:top; }
+  .data-table td.cell-title{ order:1; flex:1 1 55%; min-width:0; font-size:16px; font-weight:600; overflow-wrap:anywhere; }
+  .data-table td.cell-qty{ order:2; margin-inline-start:auto; font-size:18px; font-weight:800; flex:0 0 auto; }
+  .data-table td.cell-type{ order:3; flex:0 1 auto; }
+  .data-table td.cell-state{ order:4; flex:0 1 auto; }
+  .data-table td.cell-meta{ order:5; flex:0 1 auto; font-size:12px; color:var(--muted); }
+  .data-table td.cell-meta::before{
+    content:attr(data-label); display:block; font-size:11px; font-weight:800;
+    text-transform:uppercase; letter-spacing:.06em; color:var(--muted);
+  }
+  .data-table td.cell-action{ order:6; flex:1 1 100%; margin-top:8px; }
+  .data-table td.cell-action .btn{ width:100%; min-height:48px; justify-content:center; }
+  .data-table .chip{ white-space:normal; flex-shrink:0; min-height:28px; padding:4px 10px; font-size:12px; font-weight:600; }
+  /* Ledger: ULID last, small mono muted (still in DOM for AT/search). */
+  .data-table td.cell-ulid{ order:7; flex:1 1 100%; font-size:11px; font-family:ui-monospace, monospace; color:var(--muted); }
+  .data-table td.cell-ulid::before{ text-transform:none; letter-spacing:0; }
+}
+@media print{
+  .vhead{ display:flex; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+  .vcode{ print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+  .vbody, .vfoot{ display:block; }
 }

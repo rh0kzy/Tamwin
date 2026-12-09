@@ -226,12 +226,12 @@ export default function DashboardPage() {
               </Link>
             </div>
             <div className="tablewrap">
-              <table>
+              <table className="data-table">
                 <thead>
                   <tr>
                     <th>{t('col.item')}</th>
                     <th>{t('col.type')}</th>
-                    <th>{t('col.owner')}</th>
+                    <th className="col-owner">{t('col.owner')}</th>
                     <th>{t('col.action')}</th>
                     <th>{t('col.state')}</th>
                   </tr>
@@ -239,16 +239,16 @@ export default function DashboardPage() {
                 <tbody>
                   {derived.queue.map((row) => (
                     <tr key={row.key}>
-                      <td>
+                      <td className="cell-title">
                         <Code>{row.itemLabel}</Code>
                       </td>
-                      <td>
+                      <td className="cell-type">
                         <span className={`chip ${row.chipCls}`}>{t(row.typeKey)}</span>
                       </td>
-                      <td>
+                      <td className="cell-meta col-owner" data-label={t('col.owner')}>
                         <Code>{row.owner}</Code>
                       </td>
-                      <td>
+                      <td className="cell-action">
                         {row.opensConflict ? (
                           <button type="button" className="btn sm ghost" onClick={openConflict}>
                             {row.action}
@@ -257,7 +257,7 @@ export default function DashboardPage() {
                           row.action
                         )}
                       </td>
-                      <td>
+                      <td className="cell-state">
                         <SyncChip state={row.syncState} label={t(`state.${row.syncState}`)} />
                       </td>
                     </tr>
@@ -280,7 +280,7 @@ export default function DashboardPage() {
               </Link>
             </div>
             <div className="tablewrap">
-              <table>
+              <table className="data-table">
                 <thead>
                   <tr>
                     <th>{t('col.time')}</th>
@@ -294,18 +294,18 @@ export default function DashboardPage() {
                 <tbody>
                   {derived.recent.map((e) => (
                     <tr key={e.id}>
-                      <td>
+                      <td className="cell-meta" data-label={t('col.time')}>
                         <bdi className="num" dir="ltr">{formatLedgerTime(e.occurredAt)}</bdi>
                       </td>
-                      <td>{t(`type.${e.type}`)}</td>
-                      <td>
+                      <td className="cell-type">{t(`type.${e.type}`)}</td>
+                      <td className="cell-title">
                         <Code>{derived.itemName(e.itemId)}</Code>
                       </td>
-                      <td className="num" dir="ltr">{formatSigned(e.qtySigned)}</td>
-                      <td>
+                      <td className="num cell-qty" dir="ltr">{formatSigned(e.qtySigned)}</td>
+                      <td className="cell-meta" data-label={t('col.ref')}>
                         <Code>{e.refDoc}</Code>
                       </td>
-                      <td>
+                      <td className="cell-state">
                         <SyncChip
                           state={e.synced ? 'synced' : 'local'}
                           label={t(e.synced ? 'state.synced' : 'state.local')}

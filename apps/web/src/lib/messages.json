@@ -1206,5 +1206,41 @@
   "form.errorSummaryTitle": {
     "fr": "Vérifiez les champs suivants",
     "ar": "تحقق من الحقول التالية"
+  },
+  "sync.online": {
+    "fr": "En ligne",
+    "ar": "متصل"
+  },
+  "sync.localServer": {
+    "fr": "Serveur local",
+    "ar": "الخادم المحلي"
+  },
+  "sync.actor": {
+    "fr": "Agent effectuant la synchronisation",
+    "ar": "العامل الذي يجري المزامنة"
+  },
+  "common.skipToMain": {
+    "fr": "Aller au contenu principal",
+    "ar": "تخطَّ إلى المحتوى الرئيسي"
+  },
+  "common.cancel": {
+    "fr": "Annuler",
+    "ar": "إلغاء"
+  },
+  "led.saved": {
+    "fr": "Mouvement enregistré au journal local.",
+    "ar": "سُجّلت الحركة في السجل المحلي."
+  },
+  "conf.warning": {
+    "fr": "Choisir une version enregistre la résolution dans le journal : aucune ligne existante n'est modifiée, mais cet événement ne peut pas être retiré.",
+    "ar": "اختيار نسخة يسجّل الحل في الدفتر: لا يُعدَّل أي سطر موجود، لكن لا يمكن حذف هذا الحدث."
+  },
+  "conf.confirmChoice": {
+    "fr": "Confirmer ce choix",
+    "ar": "تأكيد هذا الاختيار"
+  },
+  "form.requiredHint": {
+    "fr": "* champ requis",
+    "ar": "* حقل مطلوب"
   }
 }

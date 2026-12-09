@@ -45,7 +45,11 @@ export default function VoucherPage() {
   const manualRef = useRef<HTMLTextAreaElement | null>(null);
   const [scanMsg, setScanMsg] = useState('');
   const [pending, setPending] = useState<QrPayloadV1 | null>(null);
-  const [scanActor, setScanActor] = useState('S. Belkadi');
+  const confirmHeadingRef = useRef<HTMLHeadingElement | null>(null);
+  useEffect(() => {
+    if (pending) confirmHeadingRef.current?.focus();
+  }, [pending]);
+  const [scanActor, setScanActor] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const submitGuardRef = useRef(createSubmitGuard());
   const [cameraOn, setCameraOn] = useState(false);
@@ -522,8 +526,10 @@ export default function VoucherPage() {
           </p>
         ) : null}
         {pending ? (
-          <div role="alert" style={{ marginTop: 14, border: '1px solid var(--line)', borderRadius: 8, padding: 12 }}>
-            <p style={{ fontWeight: 800, marginTop: 0 }}>{t('qr.confirmTitle')}</p>
+          <div role="group" aria-labelledby="qr-confirm-title" style={{ marginTop: 14, border: '1px solid var(--line)', borderRadius: 8, padding: 12 }}>
+            <h3 id="qr-confirm-title" tabIndex={-1} ref={confirmHeadingRef} style={{ fontWeight: 800, marginTop: 0 }}>
+              {t('qr.confirmTitle')}
+            </h3>
             <p style={{ fontSize: 13 }}>
               <Code>{pending.sku}</Code> · <bdi dir="ltr">{pending.qty}</bdi> ·{' '}
               {t(`type.${pending.type}`)} · <Code>{pending.ref_doc}</Code>

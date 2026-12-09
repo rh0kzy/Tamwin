@@ -59,11 +59,12 @@ export default function LedgerPage() {
   const [destDepotId, setDestDepotId] = useState('');
   const [itemId, setItemId] = useState('');
   const [qty, setQty] = useState('');
-  const [actor, setActor] = useState('S. Belkadi');
+  const [actor, setActor] = useState('');
   const [refDoc, setRefDoc] = useState('');
   const [note, setNote] = useState('');
   const [fieldErrors, setFieldErrors] = useState<Partial<Record<string, string>>>({});
   const [formSummaryError, setFormSummaryError] = useState('');
+  const [savedMsg, setSavedMsg] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const clearField = (key: string): void => {
     setFieldErrors((prev) => {
@@ -228,6 +229,7 @@ export default function LedgerPage() {
       setQty('');
       setRefDoc('');
       setNote('');
+      setSavedMsg(t('led.saved'));
     } catch {
       setFieldErrors({});
       setFormSummaryError(t('store.formError'));
@@ -257,6 +259,12 @@ export default function LedgerPage() {
             <div className="sec-head">
               <h2>{t('ledger.appendTitle')}</h2>
             </div>
+            <p style={{ fontSize: 12, marginBottom: 8 }} aria-hidden="true">{t('form.requiredHint')}</p>
+            {savedMsg ? (
+              <p role="status" style={{ fontWeight: 700, marginBottom: 10 }}>
+                {savedMsg}
+              </p>
+            ) : null}
             {Object.keys(fieldErrors).length > 0 || formSummaryError ? (
               <div className="error-summary" role="alert" tabIndex={-1} id="led-error-summary">
                 <p>{t('form.errorSummaryTitle')}</p>
@@ -272,7 +280,7 @@ export default function LedgerPage() {
             ) : null}
             <form onSubmit={onSubmit} style={{ display: 'flex', gap: 12, flexWrap: 'wrap', alignItems: 'end' }}>
               <label style={labelStyle}>
-                {t('form.type')}
+                {t('form.type')} <span aria-hidden="true">*</span>
                 <select
                   id="led-type"
                   style={controlStyle}
@@ -287,9 +295,10 @@ export default function LedgerPage() {
                 </select>
               </label>
               <label style={labelStyle}>
-                {t('form.item')}
+                {t('form.item')} <span aria-hidden="true">*</span>
                 <select
                   id="led-item"
+                  aria-required={true}
                   style={controlStyle}
                   value={effectiveItemId}
                   onChange={(e) => {
@@ -311,9 +320,10 @@ export default function LedgerPage() {
               </label>
               {formType === 'transfer' ? (
                 <label style={labelStyle}>
-                  {t('form.destDepot')}
+                  {t('form.destDepot')} <span aria-hidden="true">*</span>
                   <select
                     id="led-dest"
+                    aria-required={true}
                     style={controlStyle}
                     value={destDepotId}
                     onChange={(e) => {
@@ -339,9 +349,10 @@ export default function LedgerPage() {
                 </label>
               ) : null}
               <label style={labelStyle}>
-                {formType === 'adjust' ? t('form.qtySigned') : t('form.qty')}
+                {formType === 'adjust' ? t('form.qtySigned') : t('form.qty')} <span aria-hidden="true">*</span>
                 <input
                   id="led-qty"
+                  aria-required={true}
                   style={controlStyle}
                   type="number"
                   min={formType === 'adjust' ? undefined : '1'}
@@ -360,9 +371,10 @@ export default function LedgerPage() {
                 ) : null}
               </label>
               <label style={labelStyle}>
-                {t('form.actor')}
+                {t('form.actor')} <span aria-hidden="true">*</span>
                 <input
                   id="led-actor"
+                  aria-required={true}
                   style={controlStyle}
                   type="text"
                   value={actor}
@@ -378,9 +390,10 @@ export default function LedgerPage() {
                 ) : null}
               </label>
               <label style={labelStyle}>
-                {t('form.ref')}
+                {t('form.ref')} <span aria-hidden="true">*</span>
                 <input
                   id="led-ref"
+                  aria-required={true}
                   style={controlStyle}
                   type="text"
                   value={refDoc}
@@ -396,9 +409,10 @@ export default function LedgerPage() {
                 ) : null}
               </label>
               <label style={labelStyle}>
-                {t('form.note')}
+                {t('form.note')}{(formType === 'adjust' || formType === 'expire') ? <span aria-hidden="true">*</span> : null}
                 <input
                   id="led-note"
+                  aria-required={formType === 'adjust' || formType === 'expire' ? true : undefined}
                   style={controlStyle}
                   type="text"
                   value={note}
@@ -448,11 +462,11 @@ export default function LedgerPage() {
           </div>
 
           <div className="tablewrap">
-            <table>
+            <table className="data-table">
               <thead>
                 <tr>
                   <th>{t('col.time')}</th>
-                  <th>{t('col.event')}</th>
+                  <th className="col-ulid">{t('col.event')}</th>
                   <th>{t('col.item')}</th>
                   <th>{t('col.type')}</th>
                   <th>{t('col.qty')}</th>
@@ -464,26 +478,26 @@ export default function LedgerPage() {
               <tbody>
                 {filtered.map((e) => (
                   <tr key={e.id}>
-                    <td>
+                    <td className="cell-meta" data-label={t('col.time')}>
                       <bdi className="num" dir="ltr">{e.time}</bdi>
                     </td>
-                    <td>
+                    <td className="cell-meta cell-ulid col-ulid" data-label={t('col.event')}>
                       <Code>{e.id}</Code>
                     </td>
-                    <td>
+                    <td className="cell-title">
                       <Code>{e.item}</Code>
                     </td>
-                    <td>
+                    <td className="cell-type">
                       <span className={`chip ${e.qtySigned >= 0 ? 'ok' : 'bad'}`}>{t(`type.${e.type}`)}</span>
                     </td>
-                    <td className="num" dir="ltr">{formatSigned(e.qtySigned)}</td>
-                    <td>
+                    <td className="num cell-qty" dir="ltr">{formatSigned(e.qtySigned)}</td>
+                    <td className="cell-meta" data-label={t('col.actor')}>
                       <Code>{e.actor}</Code>
                     </td>
-                    <td>
+                    <td className="cell-meta" data-label={t('col.ref')}>
                       <Code>{e.ref}</Code>
                     </td>
-                    <td>
+                    <td className="cell-state">
                       <SyncChip state={e.state} label={t(`state.${e.state}`)} />
                     </td>
                   </tr>
