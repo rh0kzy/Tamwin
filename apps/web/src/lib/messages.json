@@ -192,8 +192,8 @@
     "ar": "معاينة قابلة للطباعة للإيصال مع رمز QR وكتلة الإرجاع للمسح الضوئي."
   },
   "vou.strip": {
-    "fr": "Le QR est un emplacement de démonstration (« zone à valider ») — à remplacer par un vrai générateur QR lors de l'implémentation.",
-    "ar": "رمز QR هو مساحة تجريبية (« مساحة للتأكيد ») — يُستبدل بمولد QR حقيقي عند التنفيذ."
+    "fr": "QR réel généré depuis l'événement choisi ci-dessous. Le checksum détecte les fautes de frappe — ce n'est pas une signature.",
+    "ar": "رمز QR حقيقي مُنشأ من الحدث المختار أدناه. المجموع الاختباري يكشف أخطاء الكتابة — وليس توقيعاً."
   },
   "vou.bon": {
     "fr": "Bon de sortie — Échantillon",
@@ -216,8 +216,8 @@
     "ar": "الوجهة"
   },
   "vou.qr": {
-    "fr": "Code QR de retour à scanner — emplacement de démo",
-    "ar": "رمز QR للإرجاع للمسح الضوئي — مساحة تجريبية"
+    "fr": "Code QR de retour à scanner (payload v1 ci-dessous)",
+    "ar": "رمز QR للإرجاع للمسح الضوئي (الحمولة v1 أدناه)"
   },
   "vou.note": {
     "fr": "Données d'exemple (fixture) — prototype de recherche",
@@ -236,8 +236,8 @@
     "ar": "طباعة الإيصال"
   },
   "vou.btnScan": {
-    "fr": "Simuler le scan-retour",
-    "ar": "محاكاة المسح العكسي"
+    "fr": "Démarrer la caméra (scan-retour)",
+    "ar": "بدء الكاميرا (المسح العكسي)"
   },
   "vou.total": {
     "fr": "Total des articles",
@@ -504,8 +504,8 @@
     "ar": "في الانتظار"
   },
   "vou.scanDone": {
-    "fr": "Scan simulé : aucun retour enregistré (prototype)",
-    "ar": "مسح محاكى: لم يُسجّل أي إرجاع (نموذج أولي)"
+    "fr": "Retour enregistré au registre local.",
+    "ar": "سُجّل الإرجاع في السجل المحلي."
   },
   "common.vs": {
     "fr": "VS",
@@ -612,12 +612,12 @@
     "ar": "قاعدة @media print: يخرج على الورق قسم الإيصال وحده؛ وتُخفى الواجهة والتنقّل."
   },
   "notes.voucher.2.lead": {
-    "fr": "QR clairement identifié comme démo.",
-    "ar": "QR معرَّف بوضوح كعرض تجريبي."
+    "fr": "QR réel, checksum honnête.",
+    "ar": "QR حقيقي، مجموع اختباري صادق."
   },
   "notes.voucher.2.body": {
-    "fr": "Aucun faussairement : la zone QR est étiquetée « emplacement à valider ».",
-    "ar": "لا رمز QR مزيف: منطقة QR موسومة «مساحة للتحقق»."
+    "fr": "Le checksum détecte les erreurs de recopie — jamais présenté comme une signature.",
+    "ar": "المجموع الاختباري يكشف أخطاء النسخ — لا يُقدَّم أبداً كتوقيع."
   },
   "notes.voucher.3.lead": {
     "fr": "Bilingue AR/FR.",
@@ -922,5 +922,121 @@
   "csv.err.unknown_dest_depot": {
     "fr": "Dépôt de destination inconnu.",
     "ar": "مستودع وجهة غير معروف."
+  },
+  "vou.qrEvent": {
+    "fr": "Événement du QR",
+    "ar": "حدث رمز QR"
+  },
+  "vou.qrPayload": {
+    "fr": "Code texte du payload (saisie manuelle)",
+    "ar": "نص الحمولة (إدخال يدوي)"
+  },
+  "qr.scanTitle": {
+    "fr": "Scan-retour : confirmer un code scanné",
+    "ar": "المسح العكسي: تأكيد رمز ممسوح"
+  },
+  "qr.scanHint": {
+    "fr": "Caméra (contexte sécurisé Chromium) ou saisie manuelle du code imprimé sous le QR. Un code valide s'affiche pour confirmation avant toute écriture.",
+    "ar": "الكاميرا (سياق آمن في Chromium) أو إدخال يدوي للرمز المطبوع تحت QR. يُعرض الرمز الصالح للتأكيد قبل أي كتابة."
+  },
+  "qr.manualLabel": {
+    "fr": "Code scanné / collé",
+    "ar": "الرمز الممسوح / الملصق"
+  },
+  "qr.manualBtn": {
+    "fr": "Valider le code",
+    "ar": "التحقق من الرمز"
+  },
+  "qr.cameraBtn": {
+    "fr": "Démarrer la caméra",
+    "ar": "بدء الكاميرا"
+  },
+  "qr.cameraStop": {
+    "fr": "Arrêter la caméra",
+    "ar": "إيقاف الكاميرا"
+  },
+  "qr.actor": {
+    "fr": "Acteur (confirmant)",
+    "ar": "العامل (المؤكِّد)"
+  },
+  "qr.confirmTitle": {
+    "fr": "Confirmer ce retour ?",
+    "ar": "تأكيد هذا الإرجاع؟"
+  },
+  "qr.confirmBtn": {
+    "fr": "Confirmer et enregistrer",
+    "ar": "تأكيد والتسجيل"
+  },
+  "qr.cancelBtn": {
+    "fr": "Annuler",
+    "ar": "إلغاء"
+  },
+  "qr.alreadyScanned": {
+    "fr": "Déjà enregistré : ce code a déjà produit un événement, aucun doublon écrit.",
+    "ar": "مسجّل سابقاً: أنتج هذا الرمز حدثاً بالفعل، لم يُكتب أي تكرار."
+  },
+  "qr.unknownSku": {
+    "fr": "SKU inconnu dans le registre local : importez l'article d'abord, rien n'est écrit.",
+    "ar": "SKU غير معروف في السجل المحلي: استورد العنصر أولاً، لم يُكتب شيء."
+  },
+  "qr.transferUnsupported": {
+    "fr": "Transfert non enregistré par scan : le payload v1 ne porte pas de dépôt de destination.",
+    "ar": "لا يُسجَّل التحويل بالمسح: حمولة v1 لا تحمل مستودع وجهة."
+  },
+  "qr.checksumHonest": {
+    "fr": "Checksum = détection de fautes de frappe uniquement, pas une signature ni une authentification.",
+    "ar": "المجموع الاختباري = كشف أخطاء الكتابة فقط، ليس توقيعاً ولا مصادقة."
+  },
+  "qr.err.generic": {
+    "fr": "Code invalide, rien n'a été enregistré.",
+    "ar": "رمز غير صالح، لم يُسجَّل شيء."
+  },
+  "qr.err.too_large": {
+    "fr": "Payload trop grand pour un QR v1.",
+    "ar": "الحمولة كبيرة جداً لرمز QR v1."
+  },
+  "qr.err.malformed_json": {
+    "fr": "Le code n'est pas un payload QR Tamwin lisible.",
+    "ar": "الرمز ليس حمولة QR Tamwin قابلة للقراءة."
+  },
+  "qr.err.invalid_shape": {
+    "fr": "Forme du payload invalide.",
+    "ar": "شكل الحمولة غير صالح."
+  },
+  "qr.err.unsupported_version": {
+    "fr": "Version du payload non prise en charge (v1 attendue).",
+    "ar": "إصدار الحمولة غير مدعوم (يُتوقع v1)."
+  },
+  "qr.err.missing_field": {
+    "fr": "Champ manquant dans le payload.",
+    "ar": "حقل مفقود في الحمولة."
+  },
+  "qr.err.unknown_field": {
+    "fr": "Champ inconnu dans le payload.",
+    "ar": "حقل غير معروف في الحمولة."
+  },
+  "qr.err.invalid_field": {
+    "fr": "Valeur invalide dans le payload.",
+    "ar": "قيمة غير صالحة في الحمولة."
+  },
+  "qr.err.checksum_mismatch": {
+    "fr": "Checksum incorrect : code altéré ou mal recopié, rien n'est enregistré.",
+    "ar": "مجموع اختباري خاطئ: رمز معدَّل أو منسوخ خطأ، لم يُسجَّل شيء."
+  },
+  "qr.err.detector_unavailable": {
+    "fr": "Caméra indisponible ici (Chromium + contexte sécurisé requis) : utilisez la saisie manuelle.",
+    "ar": "الكاميرا غير متاحة هنا (يلزم Chromium وسياق آمن): استخدم الإدخال اليدوي."
+  },
+  "qr.err.no_barcode_found": {
+    "fr": "Aucun QR détecté dans l'image.",
+    "ar": "لم يُكتشف أي QR في الصورة."
+  },
+  "qr.err.detector_error": {
+    "fr": "Le détecteur caméra a échoué : réessayez ou saisissez le code à la main.",
+    "ar": "فشل كاشف الكاميرا: حاول مجدداً أو أدخل الرمز يدوياً."
+  },
+  "qr.err.generation_failed": {
+    "fr": "La génération du QR a échoué.",
+    "ar": "فشل إنشاء رمز QR."
   }
 }

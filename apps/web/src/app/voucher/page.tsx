@@ -4,24 +4,45 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useStore } from '@/components/StoreProvider';
 import { Code, DesignNotes, ScreenHead, Strip } from '@/components/ui';
 import { useLang } from '@/lib/i18n';
+import {
+  detectQrCode,
+  encodePayload,
+  generateQrDataUrl,
+  isBarcodeDetectorAvailable,
+  parseManualEntry,
+  type ParseScannedResult,
+  type QrPayloadV1,
+} from '@/lib/qr';
 
 /**
  * Voucher (P0): derived from the store, not the voucher fixture. A
  * voucher is every `issue` event sharing one ref_doc (the bon it left
  * on), newest ref selected by default; code/clerk/date/destination and
  * quantities all come from those events + the items/depot tables.
- * QR stays the labelled demo placeholder (real QR is the QR slice).
+ * QR is real (P0): generated from the chosen issue event (payload v1).
+ * Scan-back validates the keyless checksum (typo detection only, NOT a
+ * signature), shows a confirm screen, then writes one event with a
+ * duplicate guard by payload event_id.
  */
 export default function VoucherPage() {
   const { lang, t } = useLang();
-  const { ready, error, events, items, depots } = useStore();
+  const { ready, error, events, items, depots, appendEvent } = useStore();
   const [selectedRef, setSelectedRef] = useState('');
+  const [selectedEventId, setSelectedEventId] = useState('');
+  const [qrData, setQrData] = useState<{
+    eventId: string;
+    url: string;
+    text: string;
+    error: string;
+  } | null>(null);
+  const [manualText, setManualText] = useState('');
   const [scanMsg, setScanMsg] = useState('');
-  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => () => {
-    if (timer.current) clearTimeout(timer.current);
-  }, []);
+  const [pending, setPending] = useState<QrPayloadV1 | null>(null);
+  const [scanActor, setScanActor] = useState('S. Belkadi');
+  const [cameraOn, setCameraOn] = useState(false);
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const scanTimerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   const issueEvents = useMemo(
     () => events.filter((e) => e.type === 'issue'),
@@ -69,9 +90,159 @@ export default function VoucherPage() {
   });
   const total = lines.reduce((a, i) => a + i.qty, 0);
 
-  const scanSim = () => {
-    setScanMsg(`${t('vou.btnScan')}…`);
-    timer.current = setTimeout(() => setScanMsg(t('vou.scanDone')), 900);
+  const payloadEvent =
+    voucherEvents.find((e) => e.id === selectedEventId) ?? voucherEvents[0];
+  const payloadItem = payloadEvent ? itemById.get(payloadEvent.itemId) : undefined;
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!payloadEvent || !payloadItem) return;
+    const eventId = payloadEvent.id;
+    void (async () => {
+      try {
+        const text = await encodePayload({
+          event_id: payloadEvent.id,
+          ref_doc: payloadEvent.refDoc,
+          sku: payloadItem.sku,
+          qty: payloadEvent.qtySigned,
+          type: payloadEvent.type,
+          issued_at: payloadEvent.occurredAt,
+          device_id: payloadEvent.originDeviceId,
+        });
+        const url = await generateQrDataUrl(text);
+        if (!cancelled) setQrData({ eventId, url, text, error: '' });
+      } catch {
+        if (!cancelled)
+          setQrData({ eventId, url: '', text: '', error: t('qr.err.generation_failed') });
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [payloadEvent, payloadItem, t]);
+
+  const qrForCurrent =
+    qrData && payloadEvent && qrData.eventId === payloadEvent.id ? qrData : null;
+  const qrUrl = qrForCurrent?.url ?? '';
+  const payloadText = qrForCurrent?.text ?? '';
+  const qrError = qrForCurrent?.error ?? '';
+
+  const scannedIds = (): string[] => {
+    try {
+      const raw = window.localStorage.getItem('tamwin-qr-scanned');
+      const parsed = raw ? (JSON.parse(raw) as unknown) : [];
+      return Array.isArray(parsed) ? parsed.filter((x) => typeof x === 'string') : [];
+    } catch {
+      return [];
+    }
+  };
+
+  const errFor = (code: string): string => {
+    const key = `qr.err.${code}`;
+    const localized = t(key);
+    return localized === key ? t('qr.err.generic') : localized;
+  };
+
+  const handleScanResult = (result: ParseScannedResult): boolean => {
+    if (!result.ok) {
+      if (result.error.code !== 'no_barcode_found') setScanMsg(errFor(result.error.code));
+      return false;
+    }
+    const payload = result.payload;
+    setManualText('');
+    if (payload.type === 'transfer') {
+      setPending(null);
+      setScanMsg(t('qr.transferUnsupported'));
+      return false;
+    }
+    if (!items.some((i) => i.sku === payload.sku)) {
+      setPending(null);
+      setScanMsg(t('qr.unknownSku'));
+      return false;
+    }
+    const duplicate =
+      events.some((e) => e.id === payload.event_id) ||
+      events.some((e) => e.note === `qr-scan:${payload.event_id}`) ||
+      scannedIds().includes(payload.event_id);
+    if (duplicate) {
+      setPending(null);
+      setScanMsg(t('qr.alreadyScanned'));
+      return false;
+    }
+    setPending(payload);
+    setScanMsg('');
+    return true;
+  };
+
+  const stopCamera = (): void => {
+    if (scanTimerRef.current) clearInterval(scanTimerRef.current);
+    scanTimerRef.current = null;
+    streamRef.current?.getTracks().forEach((track) => track.stop());
+    streamRef.current = null;
+    setCameraOn(false);
+  };
+
+  useEffect(() => stopCamera, []);
+
+  const startCamera = async (): Promise<void> => {
+    if (!isBarcodeDetectorAvailable()) {
+      setScanMsg(errFor('detector_unavailable'));
+      return;
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: 'environment' },
+      });
+      streamRef.current = stream;
+      if (videoRef.current) videoRef.current.srcObject = stream;
+      setCameraOn(true);
+      scanTimerRef.current = setInterval(() => {
+        const video = videoRef.current;
+        if (!video) return;
+        void detectQrCode(video).then((result) => {
+          if (result.ok) {
+            stopCamera();
+            handleScanResult(result);
+          }
+        });
+      }, 600);
+    } catch {
+      setScanMsg(errFor('detector_error'));
+    }
+  };
+
+  const confirmScan = async (): Promise<void> => {
+    if (!pending || !depots[0]) return;
+    if (handleScanResult({ ok: true, payload: pending }) === false && pending) {
+      // handleScanResult re-checks duplicates/sku and may clear pending.
+      if (!pending) return;
+    }
+    const item = items.find((i) => i.sku === pending.sku);
+    if (!item) return;
+    try {
+      await appendEvent({
+        depotId: depots[0].id,
+        itemId: item.id,
+        type: pending.type,
+        qtySigned: pending.qty,
+        refDoc: pending.ref_doc,
+        actor: scanActor.trim() || pending.device_id,
+        occurredAt: pending.issued_at,
+        note: `qr-scan:${pending.event_id}`,
+      });
+      try {
+        window.localStorage.setItem(
+          'tamwin-qr-scanned',
+          JSON.stringify([...scannedIds(), pending.event_id]),
+        );
+      } catch {
+        // device-local guard is best-effort; store note guard still applies
+      }
+      setPending(null);
+      setScanMsg(t('vou.scanDone'));
+    } catch {
+      setScanMsg(t('qr.err.generic'));
+    }
   };
 
   return (
@@ -191,11 +362,41 @@ export default function VoucherPage() {
                   </tr>
                 </tbody>
               </table>
+              {voucherEvents.length > 1 ? (
+                <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontWeight: 700, fontSize: 13, marginBottom: 10 }}>
+                  {t('vou.qrEvent')}
+                  <select
+                    style={{ minHeight: 44, padding: '9px 10px', border: '1px solid var(--line)', borderRadius: 8, background: 'var(--surface)', color: 'var(--ink)', font: 'inherit', fontSize: 14 }}
+                    value={payloadEvent?.id ?? ''}
+                    onChange={(e) => setSelectedEventId(e.target.value)}
+                  >
+                    {voucherEvents.map((e) => {
+                      const it = itemById.get(e.itemId);
+                      return (
+                        <option key={e.id} value={e.id}>
+                          <bdi dir="ltr">{it?.sku ?? e.itemId} · {e.qtySigned}</bdi>
+                        </option>
+                      );
+                    })}
+                  </select>
+                </label>
+              ) : null}
               <div className="qrblock">
-                <svg width="70" height="70" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h6v6h-6zM9 9h6v6H9z" fill="#167A4A" />
-                </svg>
+                {qrUrl ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={qrUrl} alt={t('vou.qr')} width={140} height={140} />
+                ) : (
+                  <span>{qrError || t('vou.qr')}</span>
+                )}
                 <span>{t('vou.qr')}</span>
+                {payloadText ? (
+                  <span style={{ fontSize: 11 }}>
+                    {t('vou.qrPayload')}:{' '}
+                    <code dir="ltr" style={{ wordBreak: 'break-all' }}>
+                      {payloadText}
+                    </code>
+                  </span>
+                ) : null}
               </div>
             </div>
             <div className="vfoot">
@@ -215,13 +416,85 @@ export default function VoucherPage() {
         <button type="button" className="btn" onClick={() => window.print()}>
           {t('vou.btnPrint')}
         </button>{' '}
-        <button type="button" className="btn ghost" onClick={scanSim}>
-          {t('vou.btnScan')}
-        </button>
+      </div>
+
+      <div className="section no-print" style={{ marginTop: 14 }}>
+        <div className="sec-head">
+          <h2>{t('qr.scanTitle')}</h2>
+        </div>
+        <p style={{ fontSize: 13 }}>{t('qr.scanHint')}</p>
+        <p style={{ fontSize: 12, color: 'var(--muted)' }}>{t('qr.checksumHonest')}</p>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontWeight: 700, fontSize: 13, maxWidth: 520 }}>
+          {t('qr.manualLabel')}
+          <textarea
+            value={manualText}
+            onChange={(e) => setManualText(e.target.value)}
+            rows={3}
+            dir="ltr"
+            style={{ minHeight: 64, padding: '9px 10px', border: '1px solid var(--line)', borderRadius: 8, background: 'var(--surface)', color: 'var(--ink)', font: 'inherit', fontSize: 12 }}
+          />
+        </label>
+        <label style={{ display: 'flex', flexDirection: 'column', gap: 6, fontWeight: 700, fontSize: 13, maxWidth: 320, marginTop: 10 }}>
+          {t('qr.actor')}
+          <input
+            value={scanActor}
+            onChange={(e) => setScanActor(e.target.value)}
+            style={{ minHeight: 44, padding: '9px 10px', border: '1px solid var(--line)', borderRadius: 8, background: 'var(--surface)', color: 'var(--ink)', font: 'inherit', fontSize: 14 }}
+          />
+        </label>
+        <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 12 }}>
+          <button
+            type="button"
+            className="btn primary"
+            onClick={() => void parseManualEntry(manualText).then(handleScanResult)}
+          >
+            {t('qr.manualBtn')}
+          </button>
+          {cameraOn ? (
+            <button type="button" className="btn ghost" onClick={stopCamera}>
+              {t('qr.cameraStop')}
+            </button>
+          ) : (
+            <button type="button" className="btn ghost" onClick={() => void startCamera()}>
+              {t('vou.btnScan')}
+            </button>
+          )}
+        </div>
+        <video
+          ref={videoRef}
+          autoPlay
+          muted
+          playsInline
+          style={{ display: cameraOn ? 'block' : 'none', maxWidth: 320, marginTop: 12 }}
+        />
         {scanMsg ? (
-          <span style={{ fontSize: 13, color: 'var(--green-dark)', fontWeight: 800, marginInlineStart: 10 }} role="status">
+          <p style={{ fontSize: 13, fontWeight: 800, marginTop: 10 }} role="alert">
             {scanMsg}
-          </span>
+          </p>
+        ) : null}
+        {pending ? (
+          <div role="alert" style={{ marginTop: 14, border: '1px solid var(--line)', borderRadius: 8, padding: 12 }}>
+            <p style={{ fontWeight: 800, marginTop: 0 }}>{t('qr.confirmTitle')}</p>
+            <p style={{ fontSize: 13 }}>
+              <Code>{pending.sku}</Code> · <bdi dir="ltr">{pending.qty}</bdi> ·{' '}
+              {t(`type.${pending.type}`)} · <Code>{pending.ref_doc}</Code>
+            </p>
+            <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+              <button type="button" className="btn primary" onClick={() => void confirmScan()}>
+                {t('qr.confirmBtn')}
+              </button>
+              <button
+                type="button"
+                className="btn ghost"
+                onClick={() => {
+                  setPending(null);
+                  setScanMsg('');
+                }}
+              >
+                {t('qr.cancelBtn')}
+              </button>
+            </div>
+          </div>
         ) : null}
       </div>
 
